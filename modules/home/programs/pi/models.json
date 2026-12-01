@@ -121,7 +121,7 @@
         {
           "id": "inkling",
           "name": "Inkling 2 Mini",
-          "input": ["text"],
+          "input": ["text", "image"],
           "contextWindow": 98304,
           "maxTokens": 32768,
           "reasoning": true,
@@ -147,7 +147,7 @@
         {
           "id": "inkling-coding",
           "name": "Inkling 2 Mini coding",
-          "input": ["text"],
+          "input": ["text", "image"],
           "contextWindow": 98304,
           "maxTokens": 32768,
           "reasoning": true,
@@ -173,7 +173,7 @@
         {
           "id": "inkling-uncensored",
           "name": "Inkling 2 Mini uncensored",
-          "input": ["text"],
+          "input": ["text", "image"],
           "contextWindow": 98304,
           "maxTokens": 32768,
           "reasoning": true,
@@ -199,7 +199,7 @@
         {
           "id": "inkling-uncensored-coding",
           "name": "Inkling 2 Mini uncensored coding",
-          "input": ["text"],
+          "input": ["text", "image"],
           "contextWindow": 98304,
           "maxTokens": 32768,
           "reasoning": true,
