@@ -263,7 +263,7 @@ in
   };
 
   home.packages = [
-    (pkgs.writeShellScriptBin "librewolf-app" '''
+    (pkgs.writeShellScriptBin "librewolf-app" ''
       # open a page as an app window: a firefox popup, no tabs, no toolbar,
       # no sidebar. the placeholder window is swapped for the popup by the
       # app-window add-on, which reads the marker
@@ -276,7 +276,7 @@ in
       esac
       enc=$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$url")
       exec librewolf --new-window "about:blank#tf-app=$enc" "$@"
-    ''')
+    '')
   ];
 
   # Custom keyboard shortcuts in every profile of both browsers
