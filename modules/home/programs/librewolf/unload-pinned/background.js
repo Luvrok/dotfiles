@@ -11,10 +11,15 @@ async function unloadPinned() {
   const ids = tabs
     .filter(t => !t.active && !t.audible && !opened.has(t.id))
     .map(t => t.id);
-  if (ids.length) await browser.tabs.discard(ids);
+  if (ids.length) await browser.tabs.discard(ids).catch(() => {});
 }
 
-// the session comes back after the extensions start, so look a few times
-browser.runtime.onStartup.addListener(() => {
-  for (const ms of [1000, 3000, 6000]) setTimeout(unloadPinned, ms);
-});
+function watchRestoredPinned() {
+  for (const ms of [1000, 3000, 6000, 10000]) setTimeout(unloadPinned, ms);
+}
+
+// the session comes back after the extensions start, so look a few times.
+// the checks also run when the background page loads: with a persistent
+// background page onStartup is not reliably delivered (159 never fired it)
+watchRestoredPinned();
+browser.runtime.onStartup.addListener(watchRestoredPinned);
