@@ -309,6 +309,9 @@ let
     # For the unsigned rofi tab switcher. Only LibreWolf honors this,
     # Firefox release builds always require signed add-ons.
     "xpinstall.signatures.required" = false;
+    # unsigned add-ons installed from a file (the local ones) are sideloads,
+    # and firefox disables sideloads unless every scope is allowed
+    "extensions.autoDisableScopes" = 0;
 
     # Fonts
     "font.default.x-western" = "sans-serif";
