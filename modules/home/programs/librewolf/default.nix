@@ -287,7 +287,7 @@ in
         *) url="https://$url" ;;
       esac
       enc=$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$url")
-      exec librewolf --new-window "about:blank#tf-app=$enc" "$@"
+      exec librewolf --new-window "about:blank#app-window=$enc" "$@"
     '')
   ];
 

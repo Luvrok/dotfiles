@@ -1,11 +1,14 @@
 {
   "manifest_version": 2,
-  "name": "app window",
-  "description": "Turns a window opened on about:blank#tf-app=<url> into a bare app window.",
-  "version": "1.0",
+  "name": "App Window",
+  "description": "Turns a page into a bare window: no tabs, no toolbar, no sidebar.",
+  "version": "1.1",
   "browser_specific_settings": {
     "gecko": {
-      "id": "app-window@textfoxy"
+      "id": "app-window@textfoxy",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
     }
   },
   "background": {
@@ -15,7 +18,8 @@
   },
   "permissions": [
     "tabs",
-    "cookies"
+    "cookies",
+    "menus"
   ],
   "commands": {
     "open-app": {
@@ -24,5 +28,9 @@
       },
       "description": "Open this page as an app window"
     }
+  },
+  "icons": {
+    "48": "icon.svg",
+    "96": "icon.svg"
   }
 }
