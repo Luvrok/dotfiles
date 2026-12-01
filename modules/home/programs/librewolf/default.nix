@@ -27,6 +27,14 @@ let
     mkdir $out && (cd ext && zip -q -X -r -9 $out/unload-pinned.xpi .)
   '';
 
+  # a page in a firefox popup window: no tabs, no toolbar, no sidebar, the
+  # page takes the whole window (app-window/)
+  appWindow = pkgs.runCommand "app-window-xpi" { nativeBuildInputs = [ pkgs.zip ]; } ''
+    mkdir ext && cp ${./app-window}/* ext/
+    find ext -exec touch -d @315532800 {} +
+    mkdir $out && (cd ext && zip -q -X -r -9 $out/app-window.xpi .)
+  '';
+
   mkProfile = id: {
     inherit id;
     isDefault = id == 0;
@@ -131,6 +139,10 @@ let
         install_url = "file://${rofiTabs.xpi}/rofi-tab-switcher.xpi";
         installation_mode = "force_installed";
         allowed_in_private_browsing = true;
+      };
+      "app-window@textfoxy" = {
+        install_url = "file://${appWindow}/app-window.xpi";
+        installation_mode = "force_installed";
       };
       "@unload.pinned" = {
         install_url = "file://${unloadPinned}/unload-pinned.xpi";
@@ -249,6 +261,23 @@ in
       '';
     };
   };
+
+  home.packages = [
+    (pkgs.writeShellScriptBin "librewolf-app" '''
+      # open a page as an app window: a firefox popup, no tabs, no toolbar,
+      # no sidebar. the placeholder window is swapped for the popup by the
+      # app-window add-on, which reads the marker
+      [ $# -ge 1 ] || { echo "usage: librewolf-app <url>" >&2; exit 2; }
+      url=$1
+      shift
+      case $url in
+        *://*) ;;
+        *) url="https://$url" ;;
+      esac
+      enc=$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$url")
+      exec librewolf --new-window "about:blank#tf-app=$enc" "$@"
+    ''')
+  ];
 
   # Custom keyboard shortcuts in every profile of both browsers
   home.file = lib.mkMerge (

@@ -1,0 +1,15 @@
+{
+  "manifest_version": 2,
+  "name": "app window",
+  "description": "Turns a window opened on about:blank#tf-app=<url> into a bare app window.",
+  "version": "1.0",
+  "browser_specific_settings": { "gecko": { "id": "app-window@textfoxy" } },
+  "background": { "scripts": ["background.js"] },
+  "permissions": ["tabs"],
+  "commands": {
+    "open-app": {
+      "suggested_key": { "default": "Ctrl+Alt+A" },
+      "description": "Open this page as an app window"
+    }
+  }
+}
