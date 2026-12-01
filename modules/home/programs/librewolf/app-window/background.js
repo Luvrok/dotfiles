@@ -32,16 +32,19 @@ browser.tabs.onUpdated.addListener((id, info, tab) => {
 });
 browser.tabs.onCreated.addListener(tab => openApp(tab));
 
-// Ctrl+Alt+A in any window: the current page as an app window
+// Ctrl+Alt+A in any window: the current page as an app window, in the tab's
+// own container, so cookies, localStorage and the container's proxy stay
 browser.commands.onCommand.addListener(async command => {
   if (command !== "open-app") return;
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
   if (!tab || !tab.url) return;
   const win = await browser.windows.getCurrent();
-  await browser.windows.create({
+  const options = {
     url: tab.url,
     type: "popup",
     width: win.width,
     height: win.height,
-  });
+  };
+  if (tab.cookieStoreId) options.cookieStoreId = tab.cookieStoreId;
+  await browser.windows.create(options);
 });
