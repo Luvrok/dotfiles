@@ -1,0 +1,15 @@
+{
+  "manifest_version": 2,
+  "name": "container toggle",
+  "description": "Moves the current tab into the vpn container and back.",
+  "version": "1.0",
+  "browser_specific_settings": { "gecko": { "id": "container-toggle@textfoxy" } },
+  "background": { "scripts": ["background.js"] },
+  "permissions": ["tabs", "contextualIdentities", "cookies"],
+  "commands": {
+    "toggle-container": {
+      "suggested_key": { "default": "Ctrl+Alt+Q" },
+      "description": "Toggle this tab between the default and the vpn container"
+    }
+  }
+}

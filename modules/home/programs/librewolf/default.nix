@@ -35,6 +35,14 @@ let
     mkdir $out && (cd ext && zip -q -X -r -9 $out/app-window.xpi .)
   '';
 
+  # Ctrl+Alt+Q: the current tab in and out of the vpn container
+  # (container-toggle/)
+  containerToggle = pkgs.runCommand "container-toggle-xpi" { nativeBuildInputs = [ pkgs.zip ]; } ''
+    mkdir ext && cp ${./container-toggle}/* ext/
+    find ext -exec touch -d @315532800 {} +
+    mkdir $out && (cd ext && zip -q -X -r -9 $out/container-toggle.xpi .)
+  '';
+
   mkProfile = id: {
     inherit id;
     isDefault = id == 0;
@@ -139,6 +147,10 @@ let
         install_url = "file://${rofiTabs.xpi}/rofi-tab-switcher.xpi";
         installation_mode = "force_installed";
         allowed_in_private_browsing = true;
+      };
+      "container-toggle@textfoxy" = {
+        install_url = "file://${containerToggle}/container-toggle.xpi";
+        installation_mode = "force_installed";
       };
       "app-window@textfoxy" = {
         install_url = "file://${appWindow}/app-window.xpi";
