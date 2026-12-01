@@ -28,6 +28,10 @@
 - Never read or print secrets: `/run/secrets`, sops files, `.env`, ssh and gpg keys, tokens.
 - Ask before deleting or overwriting anything git can't restore.
 
+## Git
+
+- Commits go under the identity from the user's git config. Never pass `-c user.name` or `-c user.email`, never copy an author from the repository history, and never add a Claude, AI or assistant co-author line.
+
 ## Web search
 
 Searches go through a self-hosted SearXNG behind a VPN. Search engines rate-limit it: a burst of queries gets it banned for minutes and every search fails. So search like a person, not a crawler:
