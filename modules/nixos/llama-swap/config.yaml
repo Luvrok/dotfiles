@@ -168,7 +168,7 @@ models:
     cmd: |
       ${inkling-args}
       -m ${models}/inkling-2-mini/Inkling-2-Mini-UD-IQ3_XXS.gguf
-      --ctx-size 98304
+      --ctx-size 131072
     <<: *inkling-filters
 
   "inkling-coding":
@@ -184,7 +184,7 @@ models:
     cmd: |
       ${inkling-uc-args}
       -m ${models}/inkling-2-mini/Inkling-2-Mini-Uncensored-AD-IQ3_S.gguf
-      --ctx-size 98304
+      --ctx-size 131072
     <<: *inkling-filters
 
   "inkling-uncensored-coding":
