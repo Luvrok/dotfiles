@@ -25,12 +25,12 @@
         "inkling": {
           "name": "Inkling 2 Mini",
           "tool_call": true,
-          "limit": { "context": 65536, "output": 32768 }
+          "limit": { "context": 131072, "output": 32768 }
         },
         "inkling-uncensored": {
           "name": "Inkling 2 Mini uncensored",
           "tool_call": true,
-          "limit": { "context": 65536, "output": 32768 }
+          "limit": { "context": 131072, "output": 32768 }
         },
         "qwen-coding": {
           "name": "Qwen3.8 27B coding",
@@ -40,12 +40,12 @@
         "inkling-coding": {
           "name": "Inkling 2 Mini coding",
           "tool_call": true,
-          "limit": { "context": 65536, "output": 32768 }
+          "limit": { "context": 98304, "output": 32768 }
         },
         "inkling-uncensored-coding": {
           "name": "Inkling 2 Mini uncensored coding",
           "tool_call": true,
-          "limit": { "context": 65536, "output": 32768 }
+          "limit": { "context": 98304, "output": 32768 }
         },
         "qwen": {
           "name": "Qwen3.8 27B",
