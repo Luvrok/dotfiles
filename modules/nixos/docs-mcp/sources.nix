@@ -46,6 +46,9 @@
     nixpkgs-manual = "${pkgs.nixpkgs-manual}/share/doc/nixpkgs/index.html";
     # only the manual itself, without options.html and the release notes
     nixos-manual = "${config.system.build.manual.manualHTML}/share/doc/nixos/index.html";
+    # the 7 core pages from the package: attrs, shapes, colors, arrows,
+    # command, lang, output
+    graphviz = "${pkgs.graphviz}/share/doc/graphviz/info";
   };
 
   # one plain page, only when nothing above has it

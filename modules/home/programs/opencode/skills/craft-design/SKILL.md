@@ -36,7 +36,7 @@ Make the artifact serve its purpose, not the process. Match the amount of planni
 | PDF inspection/editing | PDFCraft | — |
 | Animation | EffectCraft | Use the `effectcraft-motion` skill |
 
-Graphviz is a strong default for repeatable, data-driven diagrams because the source is diffable and the render reproducible. It is not automatically best for every visual.
+Graphviz is a strong default for repeatable, data-driven diagrams because the source is diffable and the render reproducible. It is not automatically best for every visual. For `.dot` layout, debugging and the render/verify loop, use the `graphviz` skill.
 
 ## Load on demand
 
