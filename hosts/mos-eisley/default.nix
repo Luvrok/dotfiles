@@ -15,10 +15,10 @@
 
   dotfiles.small-disk.enable = true;
 
-  # the virtual disk is virtio; disko puts the device into grub.devices
+  # the provider's disk is sata; disko puts /dev/sda into grub.devices
   boot.loader.grub.enable = true;
 
-  # 1 GB of ram
+  # the host has 2 GB of ram and no provider swap
   swapDevices = [
     {
       device = "/swapfile";

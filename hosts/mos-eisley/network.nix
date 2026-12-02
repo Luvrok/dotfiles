@@ -7,6 +7,10 @@
   networking = {
     hostName = "mos-eisley";
     useNetworkd = true;
+    useDHCP = false;
+    # the provider's NIC is virtio, predictable names would be ens3/enp0s3;
+    # eth0 matches the address the control panel hands out
+    usePredictableInterfaceNames = false;
     wireless.enable = false;
     enableIPv6 = true;
 
@@ -28,14 +32,24 @@
     wait-online.anyInterface = true;
 
     networks."10-eth" = {
-      matchConfig.Name = "ens3";
-      address = [ "5.8.11.25/26" ];
+      matchConfig.Name = "eth0";
+      address = [
+        "78.17.72.115/24"
+        "2a12:89c0:3:1b::1/64"
+      ];
       routes = [
         {
-          Gateway = "5.8.11.1";
+          Gateway = "78.17.72.1";
+          GatewayOnLink = true;
+        }
+        {
+          Gateway = "fe80::1";
           GatewayOnLink = true;
         }
       ];
+      # the provider also sends a default route over RA; the static one
+      # above is the source of truth
+      networkConfig.IPv6AcceptRA = false;
     };
   };
 

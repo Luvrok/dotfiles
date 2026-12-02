@@ -6,7 +6,7 @@ keys:
   - &kessel   age1wd64fju9x2gspe5shqtu7nyl9yh5cawns0l5txtjr2lde0ztacts4aqar8
   # mos-eisley: derived from /etc/ssh/ssh_host_ed25519_key (ssh-to-age).
   # sops.age.sshKeyPaths in hosts/mos-eisley reads the same key, no key file
-  - &mos-eisley age1w86nd0zuxhn4khumhy3k0krqcykz7t5wyywmdrkzqc3a5avncuessvhfcc
+  - &mos-eisley age1h64mnajzv5wf994aezyw48lp9km7kvzehvkevphq6rssv0vr8y3s7d982q
 
 creation_rules:
   - path_regex: secrets/(barnard|jedha)\.yaml$

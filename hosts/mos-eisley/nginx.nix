@@ -1,6 +1,16 @@
-{ lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
+  # the vpn sni and the camouflage vhost live together: the domain is
+  # git-crypt'd (acme needs it at build time), the vhost itself (and its
+  # server_name) is in sops and included at runtime
+  inherit (import ./camouflage-domain.nix) domain;
+
   # one Let's Encrypt certificate per host. the vhosts themselves are in
   # nginx/http.conf, so this list has to stay in sync with it
   domains = [
@@ -27,20 +37,40 @@ let
     builtins.replaceStrings [ "@BOT_URL@" ] [ cutlabBotUrl ] (builtins.readFile ./cutlab/index.html)
   );
 
-  certServices = map (domain: "acme-${domain}.service") domains;
+  certServices = map (domain: "acme-${domain}.service") domains ++ [ "acme-camouflage.service" ];
 in
 {
   security.acme = {
     acceptTerms = true;
     defaults.email = "an0ni442@yandex.ru";
 
-    certs = lib.genAttrs domains (domain: {
-      group = "nginx";
-      reloadServices = [ "nginx.service" ];
-      # the same public directory the vhosts in http.conf answer challenges from
-      webroot = "/var/lib/acme/acme-challenge";
-      extraDomainNames = lib.optional (domain == "vxrnt.ru") "www.vxrnt.ru";
-    });
+    certs =
+      lib.genAttrs domains (domain: {
+        group = "nginx";
+        reloadServices = [ "nginx.service" ];
+        # the same public directory the vhosts in http.conf answer challenges from
+        webroot = "/var/lib/acme/acme-challenge";
+        extraDomainNames = lib.optional (domain == "vxrnt.ru") "www.vxrnt.ru";
+      })
+      // {
+        # the reality target has to look like an ordinary host: a trusted cert,
+        # h2 and a real page. the name is not in the stream map, so the client's
+        # handshake reaches xray and reality forwards unknown probes here
+        camouflage = {
+          inherit domain;
+          group = "nginx";
+          reloadServices = [ "nginx.service" ];
+          webroot = "/var/lib/acme/acme-challenge";
+        };
+      };
+  };
+
+  # the vhost's server_name is the sni, so it lives in sops; nginx reads it
+  # on start and on every reload
+  sops.secrets.nginx_conf = {
+    owner = "nginx";
+    mode = "0400";
+    restartUnits = [ "nginx.service" ];
   };
 
   # TODO: sops. once mos-eisley has an age key, read this from
@@ -70,6 +100,11 @@ in
       /var/www/cutlab/apple-touch-icon.png
   '';
 
+  systemd.tmpfiles.rules = [
+    "C+ /var/www/camouflage/index.html 0644 root root - ${./www/camouflage/index.html}"
+    "C+ /var/www/camouflage/robots.txt 0644 root root - ${./www/camouflage/robots.txt}"
+  ];
+
   services.nginx = {
     enable = true;
     recommendedProxySettings = true;
@@ -81,6 +116,7 @@ in
       add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
 
       include ${./nginx/http.conf};
+      include ${config.sops.secrets.nginx_conf.path};
     '';
 
     streamConfig = ''
@@ -91,8 +127,10 @@ in
   # with the vhosts in a plain file the module cannot see them, so nginx has
   # to be ordered after the certificate services by hand
   systemd.services.nginx = {
-    wants = certServices;
-    after = certServices;
-    before = map (domain: "acme-order-renew-${domain}.service") domains;
+    wants = certServices ++ [ "sops-install-secrets.service" ];
+    after = certServices ++ [ "sops-install-secrets.service" ];
+    before = map (domain: "acme-order-renew-${domain}.service") domains ++ [
+      "acme-order-renew-camouflage.service"
+    ];
   };
 }

@@ -43,7 +43,7 @@ in
     # hyprland nix menu. jedha by wifi like jedha-tunnel.nix, its eth is .216
     hosts = {
       "192.168.0.217" = [ "jedha" ];
-      "5.8.11.25" = [ "mos-eisley" ];
+      "78.17.72.115" = [ "mos-eisley" ];
     };
 
     firewall = {
