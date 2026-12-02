@@ -86,10 +86,7 @@ in
     ];
     serviceConfig.Type = "oneshot";
     script = ''
-      profile=kessel
-      if [ -r /var/lib/xray/profile ]; then
-        read -r profile < /var/lib/xray/profile
-      fi
+      profile=$(cat /var/lib/xray/profile 2>/dev/null || echo kessel)
       case "$profile" in
         kessel|finland) ;;
         *) profile=kessel ;;
@@ -107,10 +104,7 @@ in
     ];
     serviceConfig.Type = "oneshot";
     script = ''
-      profile=kessel
-      if [ -r /var/lib/xray/profile ]; then
-        read -r profile < /var/lib/xray/profile
-      fi
+      profile=$(cat /var/lib/xray/profile 2>/dev/null || echo kessel)
       case "$profile" in
         kessel|finland) ;;
         *) profile=kessel ;;
