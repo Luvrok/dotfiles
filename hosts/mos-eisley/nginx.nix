@@ -73,8 +73,11 @@ in
     restartUnits = [ "nginx.service" ];
   };
 
-  # TODO: sops. once mos-eisley has an age key, read this from
-  # sops.secrets.metube_htpasswd instead of /var/lib/metube-htpasswd
+  # metube's basic auth, read by the worker on each request
+  sops.secrets.metube_htpasswd = {
+    owner = "nginx";
+    mode = "0400";
+  };
 
   system.activationScripts.vxrntSite = ''
     mkdir -p /var/www/vxrnt.ru
