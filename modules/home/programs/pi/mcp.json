@@ -28,6 +28,8 @@
         "/run/current-system/sw/bin/chromium",
         "--no-sandbox",
         "--headless",
+        "--idle-timeout",
+        "300000",
         "--isolated",
         "--ignore-roots",
         "--allow-unrestricted-file-access",
