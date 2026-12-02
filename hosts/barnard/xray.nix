@@ -20,17 +20,18 @@ in
     sopsFile = ../../secrets/barnard-xray.yaml;
     key = "kessel";
     mode = "0400";
-    restartUnits = [ "xray-kessel.service" ];
+    restartUnits = [ "xray-selected-restart.service" ];
   };
   sops.secrets."xray/finland" = {
     sopsFile = ../../secrets/barnard-xray.yaml;
     key = "finland";
     mode = "0400";
-    restartUnits = [ "xray-finland.service" ];
+    restartUnits = [ "xray-selected-restart.service" ];
   };
 
   systemd.tmpfiles.rules = [
     "d /var/lib/xray 0755 root root -"
+    "f /var/lib/xray/profile 0644 root root - kessel"
   ];
 
   # kessel, the us exit
@@ -38,6 +39,7 @@ in
     description = "xray vpn, kessel (us)";
     after = [ "network-online.target" ];
     wants = [ "network-online.target" ];
+    conflicts = [ "xray-finland.service" ];
     startLimitIntervalSec = 0;
     serviceConfig = {
       ExecStart = "${pkgs.xray}/bin/xray -config \"\${CREDENTIALS_DIRECTORY}\"/config.json";
@@ -57,6 +59,7 @@ in
     description = "xray vpn, finland (mos-eisley)";
     after = [ "network-online.target" ];
     wants = [ "network-online.target" ];
+    conflicts = [ "xray-kessel.service" ];
     startLimitIntervalSec = 0;
     serviceConfig = {
       ExecStart = "${pkgs.xray}/bin/xray -config \"\${CREDENTIALS_DIRECTORY}\"/config.json";
@@ -92,6 +95,27 @@ in
         *) profile=kessel ;;
       esac
       systemctl start --no-block "xray-$profile.service"
+    '';
+  };
+
+  # a profile secret changed: restart the selected service, never the other
+  systemd.services.xray-selected-restart = {
+    description = "Restart the selected xray vpn profile";
+    path = [
+      pkgs.coreutils
+      pkgs.systemd
+    ];
+    serviceConfig.Type = "oneshot";
+    script = ''
+      profile=kessel
+      if [ -r /var/lib/xray/profile ]; then
+        read -r profile < /var/lib/xray/profile
+      fi
+      case "$profile" in
+        kessel|finland) ;;
+        *) profile=kessel ;;
+      esac
+      systemctl restart "xray-$profile.service"
     '';
   };
 
