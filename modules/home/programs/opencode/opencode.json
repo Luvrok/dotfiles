@@ -260,6 +260,42 @@
       ],
       "enabled": true,
       "timeout": 120000
+    },
+    "playwright": {
+      "type": "local",
+      "command": [
+        "npx",
+        "-y",
+        "@playwright/mcp@0.0.86",
+        "--executable-path",
+        "/run/current-system/sw/bin/chromium",
+        "--no-sandbox",
+        "--headless",
+        "--isolated",
+        "--ignore-roots",
+        "--allow-unrestricted-file-access",
+        "--viewport-size",
+        "1600x900",
+        "--console-level",
+        "warning",
+        "--snapshot-mode",
+        "none"
+      ],
+      "enabled": true,
+      "timeout": 120000
+    },
+    "electron": {
+      "type": "local",
+      "command": [
+        "sh",
+        "-c",
+        "mkdir -p \"$HOME/.local/state/electron-mcp-server\" && cd \"$HOME/.local/state/electron-mcp-server\" && exec npx -y @laststance/electron-mcp-server@2.0.1"
+      ],
+      "environment": {
+        "SECURITY_LEVEL": "balanced"
+      },
+      "enabled": true,
+      "timeout": 120000
     }
   },
   "permission": {

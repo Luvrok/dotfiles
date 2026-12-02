@@ -88,6 +88,8 @@ in
     "opencode/skills/wiki".source = ./skills/wiki;
     "opencode/skills/memory".source = ./skills/memory;
     "opencode/skills/qwen-generate".source = ./skills/qwen-generate;
+    "opencode/skills/web-screenshot".source = ./skills/web-screenshot;
+    "opencode/skills/electron-app".source = ./skills/electron-app;
     "opencode/AGENTS.md".source = ./AGENTS.md;
     "opencode/commands".source = ./commands;
     # a notification when a permission rule says "ask"
