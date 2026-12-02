@@ -46,7 +46,8 @@
         "browser_navigate": "direct",
         "browser_wait_for": "direct",
         "browser_take_screenshot": "direct",
-        "browser_console_messages": "direct"
+        "browser_console_messages": "direct",
+        "browser_close": "direct"
       },
       "timeout": 120
     },

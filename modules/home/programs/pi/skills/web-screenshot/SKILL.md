@@ -13,6 +13,7 @@ The `playwright` MCP server runs headless Chromium at 1600x900 and allows `file:
 - `mcp__playwright__browser_wait_for` — `{"time": 3}` seconds (max 30), or `{"text": "..."}`, or `{"textGone": "..."}`.
 - `mcp__playwright__browser_take_screenshot` — without `filename` the image comes back in the result; with `filename` it is saved in the session directory and must be read with `read`.
 - `mcp__playwright__browser_console_messages` — `{"level": "error"}`; `{"all": true}` for everything since navigation.
+- `mcp__playwright__browser_close` — close the browser when the task is done. The server keeps it for an hour otherwise, and a page with an animation can spin the headless GPU at hundreds of percent CPU.
 
 Other Playwright tools (click, evaluate, network) are configured but hidden in pi; do not look for them.
 
@@ -22,6 +23,7 @@ Other Playwright tools (click, evaluate, network) are configured but hidden in p
 2. Wait for animations or async drawing. Never sleep in bash.
 3. Screenshot without `filename` when you only need to look at it.
 4. For an error, report the exact message and source line from the console.
+5. Call `mcp__playwright__browser_close` at the end, even after a failed page. Do not leave the browser for the idle timeout.
 
 ## Failures
 
