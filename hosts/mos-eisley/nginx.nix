@@ -18,7 +18,6 @@ let
     "navidrome.vxrnt.ru"
     "obsidian.vxrnt.ru"
     "qbt.vxrnt.ru"
-    "rss.vxrnt.ru"
     "vxrnt.ru"
   ];
 
