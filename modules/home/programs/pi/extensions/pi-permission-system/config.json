@@ -46,7 +46,9 @@
     "mcp": {
       "*": "ask",
       "docs": "allow",
-      "notes": "allow"
+      "notes": "allow",
+      "playwright": "allow",
+      "electron": "allow"
     },
 
     "bash": {

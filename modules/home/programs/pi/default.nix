@@ -38,6 +38,8 @@ in
     ".pi/agent/skills/docs".source = ./skills/docs;
     ".pi/agent/skills/deep-research".source = ./skills/deep-research;
     ".pi/agent/skills/qwen-generate".source = ./skills/qwen-generate;
+    ".pi/agent/skills/web-screenshot".source = ./skills/web-screenshot;
+    ".pi/agent/skills/electron-app".source = ./skills/electron-app;
   };
 
   # pi writes these itself (/model, /thinking, /mcp, lastChangelogVersion),

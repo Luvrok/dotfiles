@@ -18,6 +18,53 @@
         "list_libraries": "hidden"
       },
       "timeout": 120
+    },
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@0.0.86",
+        "--executable-path",
+        "/run/current-system/sw/bin/chromium",
+        "--no-sandbox",
+        "--headless",
+        "--isolated",
+        "--ignore-roots",
+        "--allow-unrestricted-file-access",
+        "--viewport-size",
+        "1600x900",
+        "--console-level",
+        "warning",
+        "--snapshot-mode",
+        "none"
+      ],
+      "description": "Open a local web page, wait, take screenshots and read browser console errors.",
+      "exposure": "hidden",
+      "toolExposure": {
+        "browser_navigate": "direct",
+        "browser_wait_for": "direct",
+        "browser_take_screenshot": "direct",
+        "browser_console_messages": "direct"
+      },
+      "timeout": 120
+    },
+    "electron": {
+      "command": "sh",
+      "args": [
+        "-c",
+        "mkdir -p \"$HOME/.local/state/electron-mcp-server\" && cd \"$HOME/.local/state/electron-mcp-server\" && exec npx -y @laststance/electron-mcp-server@2.0.1"
+      ],
+      "env": {
+        "SECURITY_LEVEL": "balanced"
+      },
+      "description": "Screenshot a running Electron app and read its console over CDP on ports 9222-9225.",
+      "exposure": "hidden",
+      "toolExposure": {
+        "get_electron_window_info": "direct",
+        "electron_take_screenshot": "direct",
+        "read_electron_logs": "direct"
+      },
+      "timeout": 120
     }
   }
 }
