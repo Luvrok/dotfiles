@@ -21,6 +21,12 @@ creation_rules:
       - age:
           - *barnard
 
+  # barnard's xray profiles (kessel and finland), the desktop only
+  - path_regex: secrets/barnard-xray\.yaml$
+    key_groups:
+      - age:
+          - *barnard
+
   - path_regex: secrets/kessel\.yaml$
     key_groups:
       - age:

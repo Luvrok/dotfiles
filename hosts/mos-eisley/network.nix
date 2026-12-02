@@ -1,5 +1,9 @@
 { ... }:
 
+let
+  # the public address, prefix and gateways live in a git-crypt'd file
+  net = import ./address.nix;
+in
 {
   # DNS: resolved -> dnscrypt-proxy -> DoH
   dotfiles.doh.enable = true;
@@ -34,16 +38,16 @@
     networks."10-eth" = {
       matchConfig.Name = "eth0";
       address = [
-        "78.17.72.115/24"
-        "2a12:89c0:3:1b::1/64"
+        "${net.address}/${toString net.prefixLength}"
+        "${net.ipv6Address}/${toString net.ipv6PrefixLength}"
       ];
       routes = [
         {
-          Gateway = "78.17.72.1";
+          Gateway = net.gateway;
           GatewayOnLink = true;
         }
         {
-          Gateway = "fe80::1";
+          Gateway = net.ipv6Gateway;
           GatewayOnLink = true;
         }
       ];

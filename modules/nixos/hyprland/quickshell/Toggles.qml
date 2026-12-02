@@ -5,11 +5,13 @@ import Quickshell
 import Quickshell.Io
 
 // what the switches menu turns on and off, and the bar shows while it's
-// on: vpn (xray.service, hosts/barnard/xray.nix), zapret, dnscrypt-proxy,
-// rutracker-proxy. a check says if it's on, on and off do it. xray has a
-// polkit rule, so plain systemctl, the other system units go through
-// scripts/units and sudo asks in the askpass menu. a new switch is a line
-// in `list`: restart is what the menu's r key runs on the selected one
+// on: vpn (xray-kessel/xray-finland, hosts/barnard/xray.nix), zapret,
+// dnscrypt-proxy, rutracker-proxy. a check says if it's on, on and off do
+// it. the vpn profile is picked in the vpn menu (menus/Vpn.qml), the toggle
+// uses the selected one. xray has a polkit rule, so plain systemctl, the
+// other system units go through scripts/units and sudo asks in the askpass
+// menu. a new switch is a line in `list`: restart is what the menu's r key
+// runs on the selected one
 Singleton {
     id: root
 
@@ -20,10 +22,10 @@ Singleton {
             id: "vpn",
             name: "vpn",
             icon: "\u{f0582}",
-            check: "systemctl is-active -q xray",
-            on: "systemctl start xray",
-            off: "systemctl stop xray",
-            restart: "systemctl restart xray"
+            check: "systemctl is-active -q xray-kessel || systemctl is-active -q xray-finland",
+            on: "systemctl start xray-$(cat /var/lib/xray/profile 2>/dev/null || echo kessel)",
+            off: "systemctl stop xray-kessel xray-finland",
+            restart: "systemctl restart xray-$(cat /var/lib/xray/profile 2>/dev/null || echo kessel)"
         },
         {
             key: "z",

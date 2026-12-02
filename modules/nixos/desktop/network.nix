@@ -39,13 +39,6 @@ in
     usePredictableInterfaceNames = true;
     networkmanager.enable = false;
 
-    # the servers by name (/etc/hosts): ssh root@jedha, sapply HOST, the
-    # hyprland nix menu. jedha by wifi like jedha-tunnel.nix, its eth is .216
-    hosts = {
-      "192.168.0.217" = [ "jedha" ];
-      "78.17.72.115" = [ "mos-eisley" ];
-    };
-
     firewall = {
       enable = true;
       trustedInterfaces = [ "virbr0" ];

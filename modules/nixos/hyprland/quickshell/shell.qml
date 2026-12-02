@@ -399,6 +399,15 @@ ShellRoot {
         }
     }
     LazyLoader {
+        active: shell.menu === "vpn"
+        Vpn {
+            screen: shell.menuScreen
+            parentMenu: shell.menuParent
+            onDone: shell.close("vpn")
+            onGoTo: name => shell.swap(name)
+        }
+    }
+    LazyLoader {
         active: shell.menu === "windows"
         Windows {
             screen: shell.menuScreen

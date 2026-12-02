@@ -1,26 +1,9 @@
 {
-  lib,
   pkgs,
   ...
 }:
 
 let
-  # one Let's Encrypt certificate per host. the vhosts themselves are in
-  # nginx/http.conf, so this list has to stay in sync with it
-  domains = [
-    "anki.vxrnt.ru"
-    "betanin.vxrnt.ru"
-    "cutlab.vxrnt.ru"
-    "kavita.vxrnt.ru"
-    "koito.vxrnt.ru"
-    "lt.vxrnt.ru"
-    "metube.vxrnt.ru"
-    "navidrome.vxrnt.ru"
-    "obsidian.vxrnt.ru"
-    "qbt.vxrnt.ru"
-    "vxrnt.ru"
-  ];
-
   # the cutlab landing: the bot link lives in the page, nginx only serves it
   cutlabBotUrl = "https://t.me/cutlabot";
 
@@ -29,21 +12,70 @@ let
   cutlabIndex = pkgs.writeText "cutlab-index.html" (
     builtins.replaceStrings [ "@BOT_URL@" ] [ cutlabBotUrl ] (builtins.readFile ./cutlab/index.html)
   );
-
-  certServices = map (domain: "acme-${domain}.service") domains;
 in
 {
   security.acme = {
     acceptTerms = true;
     defaults.email = "an0ni442@yandex.ru";
 
-    certs = lib.genAttrs domains (domain: {
+    # one certificate per name. the vhosts themselves are in
+    # nginx/http.conf, keep this list in sync with it
+    certs."anki.vxrnt.ru" = {
       group = "nginx";
       reloadServices = [ "nginx.service" ];
-      # the same public directory the vhosts in http.conf answer challenges from
       webroot = "/var/lib/acme/acme-challenge";
-      extraDomainNames = lib.optional (domain == "vxrnt.ru") "www.vxrnt.ru";
-    });
+    };
+    certs."betanin.vxrnt.ru" = {
+      group = "nginx";
+      reloadServices = [ "nginx.service" ];
+      webroot = "/var/lib/acme/acme-challenge";
+    };
+    certs."cutlab.vxrnt.ru" = {
+      group = "nginx";
+      reloadServices = [ "nginx.service" ];
+      webroot = "/var/lib/acme/acme-challenge";
+    };
+    certs."kavita.vxrnt.ru" = {
+      group = "nginx";
+      reloadServices = [ "nginx.service" ];
+      webroot = "/var/lib/acme/acme-challenge";
+    };
+    certs."koito.vxrnt.ru" = {
+      group = "nginx";
+      reloadServices = [ "nginx.service" ];
+      webroot = "/var/lib/acme/acme-challenge";
+    };
+    certs."lt.vxrnt.ru" = {
+      group = "nginx";
+      reloadServices = [ "nginx.service" ];
+      webroot = "/var/lib/acme/acme-challenge";
+    };
+    certs."metube.vxrnt.ru" = {
+      group = "nginx";
+      reloadServices = [ "nginx.service" ];
+      webroot = "/var/lib/acme/acme-challenge";
+    };
+    certs."navidrome.vxrnt.ru" = {
+      group = "nginx";
+      reloadServices = [ "nginx.service" ];
+      webroot = "/var/lib/acme/acme-challenge";
+    };
+    certs."obsidian.vxrnt.ru" = {
+      group = "nginx";
+      reloadServices = [ "nginx.service" ];
+      webroot = "/var/lib/acme/acme-challenge";
+    };
+    certs."qbt.vxrnt.ru" = {
+      group = "nginx";
+      reloadServices = [ "nginx.service" ];
+      webroot = "/var/lib/acme/acme-challenge";
+    };
+    certs."vxrnt.ru" = {
+      group = "nginx";
+      reloadServices = [ "nginx.service" ];
+      webroot = "/var/lib/acme/acme-challenge";
+      extraDomainNames = [ "www.vxrnt.ru" ];
+    };
   };
 
   # metube's basic auth, read by the worker on each request
@@ -97,8 +129,44 @@ in
   # with the vhosts in a plain file the module cannot see them, so nginx has
   # to be ordered after the certificate services by hand
   systemd.services.nginx = {
-    wants = certServices;
-    after = certServices;
-    before = map (domain: "acme-order-renew-${domain}.service") domains;
+    wants = [
+      "acme-anki.vxrnt.ru.service"
+      "acme-betanin.vxrnt.ru.service"
+      "acme-cutlab.vxrnt.ru.service"
+      "acme-kavita.vxrnt.ru.service"
+      "acme-koito.vxrnt.ru.service"
+      "acme-lt.vxrnt.ru.service"
+      "acme-metube.vxrnt.ru.service"
+      "acme-navidrome.vxrnt.ru.service"
+      "acme-obsidian.vxrnt.ru.service"
+      "acme-qbt.vxrnt.ru.service"
+      "acme-vxrnt.ru.service"
+    ];
+    after = [
+      "acme-anki.vxrnt.ru.service"
+      "acme-betanin.vxrnt.ru.service"
+      "acme-cutlab.vxrnt.ru.service"
+      "acme-kavita.vxrnt.ru.service"
+      "acme-koito.vxrnt.ru.service"
+      "acme-lt.vxrnt.ru.service"
+      "acme-metube.vxrnt.ru.service"
+      "acme-navidrome.vxrnt.ru.service"
+      "acme-obsidian.vxrnt.ru.service"
+      "acme-qbt.vxrnt.ru.service"
+      "acme-vxrnt.ru.service"
+    ];
+    before = [
+      "acme-order-renew-anki.vxrnt.ru.service"
+      "acme-order-renew-betanin.vxrnt.ru.service"
+      "acme-order-renew-cutlab.vxrnt.ru.service"
+      "acme-order-renew-kavita.vxrnt.ru.service"
+      "acme-order-renew-koito.vxrnt.ru.service"
+      "acme-order-renew-lt.vxrnt.ru.service"
+      "acme-order-renew-metube.vxrnt.ru.service"
+      "acme-order-renew-navidrome.vxrnt.ru.service"
+      "acme-order-renew-obsidian.vxrnt.ru.service"
+      "acme-order-renew-qbt.vxrnt.ru.service"
+      "acme-order-renew-vxrnt.ru.service"
+    ];
   };
 }

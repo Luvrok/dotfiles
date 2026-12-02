@@ -56,9 +56,9 @@ in
     # off for now, the settings stay for when it's back
     roblox = {
       enable = false;
-      proxy = lib.mkIf config.services.xray.enable "http://127.0.0.1:10808";
+      proxy = "http://127.0.0.1:10808";
       # roblox-player and roblox-studio go through xray's mixed inbound
-      netns.enable = config.services.xray.enable;
+      netns.enable = true;
     };
   };
 
@@ -76,7 +76,7 @@ in
     user = username;
     # radarr, sonarr, prowlarr and bazarr: their servers are behind
     # cloudflare, the provider stalls it
-    proxy = lib.mkIf config.services.xray.enable "http://127.0.0.1:10808";
+    proxy = "http://127.0.0.1:10808";
     arr.secrets = lib.mkIf hasArrSecrets config.sops.secrets.arr.path;
     # jedha's subtitle-translator through jedha-tunnel.nix, then the same
     # from outside

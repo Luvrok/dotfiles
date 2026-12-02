@@ -60,6 +60,12 @@ Menu {
             menu: "switches"
         },
         {
+            key: "n",
+            name: "vpn",
+            icon: "\u{f0582}",
+            menu: "vpn"
+        },
+        {
             key: "s",
             name: "shot",
             icon: "\u{f0e51}",

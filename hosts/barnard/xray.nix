@@ -1,35 +1,134 @@
-{ lib, username, ... }:
+{
+  config,
+  pkgs,
+  username,
+  ...
+}:
 
 let
-  hasConfig = builtins.pathExists ./xray.json;
+  # the geosite/geoip data, the routing rules need it (modules/nixos/
+  # xray-geodata.nix only covers services.xray)
+  assets = pkgs.runCommand "xray-geodata" { } ''
+    mkdir -p $out
+    ln -s ${pkgs.v2ray-geoip}/share/v2ray/geoip.dat $out/geoip.dat
+    ln -s ${pkgs.v2ray-domain-list-community}/share/v2ray/geosite.dat $out/geosite.dat
+  '';
 in
 {
-  warnings = lib.optional (
-    !hasConfig
-  ) "hosts/barnard/xray.json is missing (or not git added), xray is off";
-
-  services.xray = lib.mkIf hasConfig {
-    enable = true;
-    settingsFile = ./xray.json;
+  # the two full xray configs live in sops, barnard's own file
+  sops.secrets."xray/kessel" = {
+    sopsFile = ../../secrets/barnard-xray.yaml;
+    key = "kessel";
+    mode = "0400";
+    restartUnits = [ "xray-kessel.service" ];
+  };
+  sops.secrets."xray/finland" = {
+    sopsFile = ../../secrets/barnard-xray.yaml;
+    key = "finland";
+    mode = "0400";
+    restartUnits = [ "xray-finland.service" ];
   };
 
-  systemd.services.xray = lib.mkIf hasConfig {
-    wants = [ "network-online.target" ];
+  systemd.tmpfiles.rules = [
+    "d /var/lib/xray 0755 root root -"
+  ];
+
+  # kessel, the us exit
+  systemd.services.xray-kessel = {
+    description = "xray vpn, kessel (us)";
     after = [ "network-online.target" ];
+    wants = [ "network-online.target" ];
     startLimitIntervalSec = 0;
     serviceConfig = {
+      ExecStart = "${pkgs.xray}/bin/xray -config \"\${CREDENTIALS_DIRECTORY}\"/config.json";
+      DynamicUser = true;
+      LoadCredential = "config.json:${config.sops.secrets."xray/kessel".path}";
+      CapabilityBoundingSet = "CAP_NET_ADMIN CAP_NET_BIND_SERVICE";
+      AmbientCapabilities = "CAP_NET_ADMIN CAP_NET_BIND_SERVICE";
+      NoNewPrivileges = true;
       Restart = "always";
       RestartSec = 10;
+      Environment = [ "XRAY_LOCATION_ASSET=${assets}" ];
     };
   };
 
-  security.polkit.extraConfig = lib.mkIf hasConfig ''
-    polkit.addRule(function (action, subject) {
+  # finland, the mos-eisley exit
+  systemd.services.xray-finland = {
+    description = "xray vpn, finland (mos-eisley)";
+    after = [ "network-online.target" ];
+    wants = [ "network-online.target" ];
+    startLimitIntervalSec = 0;
+    serviceConfig = {
+      ExecStart = "${pkgs.xray}/bin/xray -config \"\${CREDENTIALS_DIRECTORY}\"/config.json";
+      DynamicUser = true;
+      LoadCredential = "config.json:${config.sops.secrets."xray/finland".path}";
+      CapabilityBoundingSet = "CAP_NET_ADMIN CAP_NET_BIND_SERVICE";
+      AmbientCapabilities = "CAP_NET_ADMIN CAP_NET_BIND_SERVICE";
+      NoNewPrivileges = true;
+      Restart = "always";
+      RestartSec = 10;
+      Environment = [ "XRAY_LOCATION_ASSET=${assets}" ];
+    };
+  };
+
+  # at boot start the profile stored in /var/lib/xray/profile, kessel by default
+  systemd.services.xray-vpn = {
+    description = "Start the selected xray vpn profile";
+    wantedBy = [ "multi-user.target" ];
+    after = [ "network-online.target" ];
+    wants = [ "network-online.target" ];
+    path = [
+      pkgs.coreutils
+      pkgs.systemd
+    ];
+    serviceConfig.Type = "oneshot";
+    script = ''
+      profile=kessel
+      if [ -r /var/lib/xray/profile ]; then
+        read -r profile < /var/lib/xray/profile
+      fi
+      case "$profile" in
+        kessel|finland) ;;
+        *) profile=kessel ;;
+      esac
+      systemctl start --no-block "xray-$profile.service"
+    '';
+  };
+
+  # select a profile and switch the running exit
+  systemd.services."xray-profile@" = {
+    description = "Switch the xray vpn profile to %i";
+    path = [
+      pkgs.coreutils
+      pkgs.systemd
+    ];
+    serviceConfig.Type = "oneshot";
+    script = ''
+      case "%i" in
+        kessel|finland) ;;
+        *)
+          echo "unknown vpn profile: %i" >&2
+          exit 2
+          ;;
+      esac
+      install -d -m 0755 /var/lib/xray
+      printf '%s\n' "%i" > /var/lib/xray/profile
+      chmod 0644 /var/lib/xray/profile
+      systemctl stop xray-kessel.service xray-finland.service
+      systemctl start "xray-%i.service"
+    '';
+  };
+
+  security.polkit.extraConfig = ''
+    polkit.addRule(function(action, subject) {
       if (action.id == "org.freedesktop.systemd1.manage-units" &&
-          action.lookup("unit") == "xray.service" &&
           subject.user == "${username}") {
+        var unit = action.lookup("unit");
         var verb = action.lookup("verb");
-        if (verb == "start" || verb == "stop" || verb == "restart")
+        if ((unit == "xray-kessel.service" ||
+             unit == "xray-finland.service" ||
+             unit.indexOf("xray-profile@") === 0) &&
+            (verb == "start" || verb == "stop" || verb == "restart"))
           return polkit.Result.YES;
       }
     });

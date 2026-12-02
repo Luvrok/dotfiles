@@ -19,7 +19,7 @@ Menu {
     statusAccent: true
     lines: 0
     menuWidth: Math.max(ch(40), 26 + columns * ch(12) + (columns - 1) * 10)
-    hints: [["h/l", "pick"], ["enter", "on/off"], ["r", "reload"], ["key", "switch"], ...upHint, ["esc", "close"]]
+    hints: [["h/l", "pick"], ["enter", "on/off"], ["r", "reload"], ["c", "country"], ["key", "switch"], ...upHint, ["esc", "close"]]
 
     function move(step) {
         const n = Toggles.list.length;
@@ -37,6 +37,8 @@ Menu {
             Toggles.toggle(Toggles.list[selected]);
         else if (key(e, "r"))
             Toggles.reload(Toggles.list[selected]);
+        else if (key(e, "c"))
+            goTo("vpn");
         else {
             const t = Toggles.list.find(t => key(e, t.key));
             if (!t)
