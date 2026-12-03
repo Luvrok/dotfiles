@@ -9,7 +9,7 @@ pi's global context (~/.pi/agent/AGENTS.md, modules/home/programs/pi), loaded in
 
 ## Diagrams
 
-- Graphviz `.dot` schemas, maps and flows: the `graphviz` skill; `9-files/render-map.sh` builds the SVG and PNG.
+- Graphviz `.dot` schemas, maps and flows: the `graphviz` skill. `9-files/render-map.sh` is ortho-only; sequences use the skill's `neato -n` path, plain dot uses `dot` + `rsvg`.
 
 ## Web search
 

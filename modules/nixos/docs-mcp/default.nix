@@ -91,6 +91,7 @@ let
   # a plain string is the short form of each kind's attrset
   github = lib.mapAttrs (_: s: if lib.isString s then { url = s; } else s) sources.github;
   local = lib.mapAttrs (_: s: if lib.isString s then { path = s; } else s) sources.local;
+  web = lib.mapAttrs (_: s: if lib.isString s then { url = s; } else s) sources.web;
 
   # how each kind is scraped. the args are part of the key, so a change
   # here scrapes every source of that kind again
@@ -133,15 +134,15 @@ let
       ]
       ++ lib.concatMap (p: [ "--include-pattern=${p}" ]) (docPatterns ++ s.include or [ ]);
     }) github
-    ++ lib.mapAttrsToList (name: url: {
+    ++ lib.mapAttrsToList (name: s: {
       kind = "web";
       inherit name;
       args = [
-        url
+        s.url
         "--scrape-mode=fetch"
-        "--max-pages=1"
+        "--max-pages=${toString (s.pages or 1)}"
       ];
-    }) sources.web;
+    }) web;
 
   sourcesJson = pkgs.writeText "docs-mcp-sources.json" (
     builtins.toJSON (
