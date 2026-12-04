@@ -22,29 +22,10 @@
     inputs.chair-rental-bot.nixosModules.default
   ];
 
-  services.dispatch = {
-    enable = true;
-    port = 8180;
-    settings = {
-      fetch.proxy = "http://127.0.0.1:10808";
-      # RSSHub runs on 127.0.0.1:1200. Loopback requests bypass the proxy;
-      # this flag only lifts the SSRF guard for local feed URLs.
-      fetch.allow_private_networks = true;
-    };
-  };
-
-  # The old Miniflux port 8180 is already exposed through xray on mos-eisley;
-  # starting after the tunnel and RSSHub avoids a noisy first poll.
-  systemd.services.dispatch.after = [
-    "network-online.target"
-    "xray.service"
-    "rsshub.service"
-  ];
-  systemd.services.dispatch.wants = [
-    "network-online.target"
-    "xray.service"
-    "rsshub.service"
-  ];
+  # Dispatch is off. The host settings and the nginx vhost are kept in the
+  # newsfeed repo: deploy/nixos/jedha.nix and deploy/nginx/rss.vxrnt.ru.conf.
+  # The module stays imported so the option keeps evaluating.
+  services.dispatch.enable = false;
 
   # The Miniflux service is gone; the secret file is still used by polymarket
   # for its ntfy topic. Do not delete the sops entry.

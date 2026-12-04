@@ -23,7 +23,8 @@
     # xray gets its own snapshot: `nix flake update xray`
     xray.url = "github:nixos/nixpkgs/nixos-unstable";
 
-    # the news collector, services.dispatch (Luvrok/newsfeed)
+    # the news collector, services.dispatch (Luvrok/newsfeed). disabled; the
+    # host config and nginx vhost live in the repo's deploy/ directory
     dispatch.url = "github:Luvrok/newsfeed";
     dispatch.inputs.nixpkgs.follows = "nixpkgs";
 
