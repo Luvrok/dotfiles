@@ -128,7 +128,6 @@ models:
     cmd: |
       ${qwen-args}
       -m ${models}/Qwen3.8-27B-UD-IQ3_XXS.gguf
-      --mmproj ${models}/qwen3.8-27b-UC/mmproj/mmproj-Qwen3.8-27B-BF16.gguf
       --ctx-size 98304
     <<: *qwen-filters
 
@@ -138,7 +137,6 @@ models:
     cmd: |
       ${qwen-args}
       -m ${models}/Qwen3.8-27B-UD-Q3_K_XL.gguf
-      --mmproj ${models}/qwen3.8-27b-UC/mmproj/mmproj-Qwen3.8-27B-BF16.gguf
       --ctx-size 65536
     <<: *qwen-filters
 
