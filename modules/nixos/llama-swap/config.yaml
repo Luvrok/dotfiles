@@ -195,6 +195,23 @@ models:
       --ctx-size 98304
     <<: *inkling-filters
 
+  # qwen4: 35B total, 3B active, hybrid attention (10 of 40 layers keep kv),
+  # so 120k in q4_0 is about 0.7 GiB. mainline llama.cpp has no mtp path for
+  # qwen4 yet, so only ngram-mod drafts. the engram shard is the second file
+  # and stays file-backed on the ssd; -m takes the first shard, llama.cpp
+  # opens the second itself
+  "qwen4":
+    description: "Qwen4-35B-A3B UD-Q3_K_XL, ROCm, 120K. Vision, 3B active."
+    cmd: |
+      ${chat-rocm}
+      -m ${models}/qwen4-35b-a3b/UD-Q3_K_XL/Qwen4-35B-A3B-UD-Q3_K_XL-00001-of-00002.gguf
+      --mmproj ${models}/qwen4-35b-a3b/mmproj-BF16.gguf
+      --ctx-size 122880
+      -fa on --cache-type-k q4_0 --cache-type-v q4_0
+      --spec-type ngram-mod
+      --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0 --presence-penalty 0
+    <<: *qwen-filters
+
   # a 128k f16 kv cache made --fit push part of each gemma to the cpu: 56 t/s
   # for the 26b and the 12b alike (llama-bench, empty context: 129 for the
   # 26b). q8_0 halves it, gemma barely notices
