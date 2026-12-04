@@ -16,7 +16,6 @@
     ./subtitle-translator
     ./obsidian-livesync.nix
     ./rsshub.nix
-    ./polymarket.nix
     ./chair-rental-bot.nix
     inputs.dispatch.nixosModules.default
     inputs.chair-rental-bot.nixosModules.default
@@ -26,10 +25,6 @@
   # newsfeed repo: deploy/nixos/jedha.nix and deploy/nginx/rss.vxrnt.ru.conf.
   # The module stays imported so the option keeps evaluating.
   services.dispatch.enable = false;
-
-  # The Miniflux service is gone; the secret file is still used by polymarket
-  # for its ntfy topic. Do not delete the sops entry.
-  sops.secrets."miniflux/admin" = { };
 
   sops.defaultSopsFile = ../../secrets/barnard.yaml;
   sops.defaultSopsFormat = "yaml";
