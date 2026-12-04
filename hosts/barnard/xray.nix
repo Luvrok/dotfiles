@@ -121,19 +121,22 @@ in
       pkgs.systemd
     ];
     serviceConfig.Type = "oneshot";
+    # %i is expanded by systemd in ExecStart, not inside the script body
+    scriptArgs = "%i";
     script = ''
-      case "%i" in
+      profile="$1"
+      case "$profile" in
         kessel|finland) ;;
         *)
-          echo "unknown vpn profile: %i" >&2
+          echo "unknown vpn profile: $profile" >&2
           exit 2
           ;;
       esac
       install -d -m 0755 /var/lib/xray
-      printf '%s\n' "%i" > /var/lib/xray/profile
+      printf '%s\n' "$profile" > /var/lib/xray/profile
       chmod 0644 /var/lib/xray/profile
       systemctl stop xray-kessel.service xray-finland.service
-      systemctl start "xray-%i.service"
+      systemctl start "xray-$profile.service"
     '';
   };
 
