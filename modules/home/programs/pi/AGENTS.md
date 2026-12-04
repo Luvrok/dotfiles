@@ -9,7 +9,7 @@ pi's global context (~/.pi/agent/AGENTS.md, modules/home/programs/pi), loaded in
 
 ## Diagrams
 
-- Graphviz `.dot` schemas, maps and flows: the `graphviz` skill. `9-files/render-map.sh` is ortho-only; sequences use the skill's `neato -n` path, plain dot uses `dot` + `rsvg`.
+- Diagrams, dashboards, card grids and infographics: the `web-diagrams` skill (HTML/CSS, Cytoscape.js, Chart.js), rendered with `web-screenshot`.
 
 ## Web search
 

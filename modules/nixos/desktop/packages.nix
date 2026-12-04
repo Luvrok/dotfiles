@@ -170,8 +170,6 @@
       syncthing
       telegram-desktop
       veracrypt
-      graphviz
-      xdot
       worldpainter
       typstwriter
       anki

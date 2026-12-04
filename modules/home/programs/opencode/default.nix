@@ -91,7 +91,7 @@ in
     "opencode/skills/qwen-generate".source = ./skills/qwen-generate;
     "opencode/skills/web-screenshot".source = ./skills/web-screenshot;
     "opencode/skills/electron-app".source = ./skills/electron-app;
-    "opencode/skills/graphviz".source = ./skills/graphviz;
+    "opencode/skills/web-diagrams".source = ./skills/web-diagrams;
     "opencode/AGENTS.md".source = ./AGENTS.md;
     "opencode/commands".source = ./commands;
     # a notification when a permission rule says "ask"

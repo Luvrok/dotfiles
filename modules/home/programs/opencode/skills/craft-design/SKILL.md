@@ -1,6 +1,6 @@
 ---
 name: craft-design
-description: Create or revise visual artifacts with StoryTold Craft apps or Graphviz. Covers brief, tool choice, design, building, and proportionate visual verification. Use for interfaces, mockups, slides, illustrations, logos, diagrams, infographics, SVGs, макеты, схемы, презентации, and other visual work made with Craft tools or dot.
+description: Create or revise visual artifacts with StoryTold Craft apps, HTML/CSS and web diagram libraries. Covers brief, tool choice, design, building, and proportionate visual verification. Use for interfaces, mockups, slides, illustrations, logos, diagrams, dashboards, infographics, SVGs, макеты, схемы, презентации, and other visual work made with Craft tools, HTML or web diagrams.
 ---
 
 # Craft design
@@ -28,22 +28,22 @@ Make the artifact serve its purpose, not the process. Match the amount of planni
 
 | Artifact | Good default | Use another tool when |
 |---|---|---|
-| Diagram, graph, network, schema, flow | Graphviz (`.dot`) | The result needs hand-drawn detail or precise one-off illustration: VectorCraft |
-| Screen, dashboard, landing page, component, mockup | FigCraft | The user requests another format/tool |
+| Diagram, graph, network, schema, flow, dashboard, infographic | HTML/CSS + web libraries (the `web-diagrams` skill) | The result needs a native app: VectorCraft for hand-drawn detail, DeckCraft for a slide |
+| Screen, landing page, UI component, mockup | FigCraft | The user requests another format/tool |
 | Slides or presentation | DeckCraft | The user requests another format/tool |
 | Photo retouch or composite | PhotoCraft | — |
 | Text document | WordCraft | — |
 | PDF inspection/editing | PDFCraft | — |
 | Animation | EffectCraft | Use the `effectcraft-motion` skill |
 
-Sequences and timelines are not graphs to auto-layout: hand-build the SVG, see the `graphviz` skill for the geometry and the design system.
+Sequences and timelines are not auto-laid graphs: hand-build the SVG, see the `web-diagrams` skill for the geometry and the design system.
 
-Graphviz is a strong default for repeatable, data-driven diagrams because the source is diffable and the render reproducible. It is not automatically best for every visual. For `.dot` layout, debugging and the render/verify loop, use the `graphviz` skill.
+Diagrams and dashboards are web pages: HTML/CSS for cards, Cytoscape.js for topology, Chart.js for charts. The `web-diagrams` skill owns the templates, the design contract and the Playwright render/check loop.
 
 ## Load on demand
 
 | Situation | Reference |
 |---|---|
-| Build, inspect, render, and save with each app; Graphviz | `references/apps.md` |
+| Build, inspect, render, and save with each app; HTML/CSS diagrams | `references/apps.md` |
 | Artifact-specific quality checks | `references/review.md` |
 | Motion on top of a still | `effectcraft-motion` skill |

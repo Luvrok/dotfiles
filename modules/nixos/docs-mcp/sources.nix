@@ -48,14 +48,8 @@
     nixos-manual = "${config.system.build.manual.manualHTML}/share/doc/nixos/index.html";
   };
 
-  # a page or a small crawl; pages defaults to 1. graphviz.org because the
-  # graphviz package ships 7 redirect stubs in share/doc/graphviz/info, not
-  # the actual attrs/arrows/shapes/colors pages
+  # a page or a small crawl; pages defaults to 1
   web = {
     i3 = "https://i3wm.org/docs/userguide.html";
-    graphviz = {
-      url = "https://graphviz.org/documentation/";
-      pages = 10;
-    };
   };
 }

@@ -19,7 +19,7 @@
 - Images: the `qwen-generate` skill, it runs the local Qwen model on this machine for a picture from text or from a reference photo.
 - A web page screenshot or its console errors: the `web-screenshot` skill (Playwright MCP). Never start chromium by hand.
 - A running Electron app: the `electron-app` skill; it must run with `--remote-debugging-port=9222`.
-- A Graphviz `.dot` diagram (schema, network map, flow): the `graphviz` skill; it has the render, debug and visual check loop. `render-map.sh` is ortho-only; sequences use the skill's `neato -n` path.
+- A diagram, dashboard, card grid or infographic: the `web-diagrams` skill (HTML/CSS, Cytoscape.js, Chart.js), rendered with `web-screenshot`.
 - Any other visual (screen, slide, poster, logo, mockup): the `craft-design` skill before the first shape.
 - Thorough research with a cited report: the `deep-research` skill, only when the user asks for it.
 - Something is broken and the cause is not obvious: the `debugging` skill before any fix.

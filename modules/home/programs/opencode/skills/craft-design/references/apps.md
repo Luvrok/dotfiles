@@ -2,17 +2,9 @@
 
 Tool names and parameters can change. Treat the current command list, tool descriptions, and app state as the source of truth; discover commands before calling them. Inspect returns structure and geometry, while a render shows the pixels.
 
-## Graphviz
+## Web diagrams
 
-Keep the `.dot` source with the exported render when reproducibility matters. Common checks:
-
-```sh
-dot -Tsvg diagram.dot -o diagram.svg
-dot -Tpng -Gdpi=192 diagram.dot -o diagram.png
-dot -Tplain diagram.dot
-```
-
-Use plain output to check canvas and node geometry; view the SVG/PNG at its actual reading size to check labels, clipping, and edge collisions. If Graphviz is unavailable, follow the machine's package/tooling instructions rather than assuming it is installed.
+Cards, dashboards, topology and charts are HTML/CSS/JS pages, rendered with Playwright. The templates, the design contract and the render/check loop live in the `web-diagrams` skill; load it before building one. Existing `.dot` sources are legacy and are not the default.
 
 ## Craft apps
 
