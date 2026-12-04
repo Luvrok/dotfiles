@@ -87,31 +87,65 @@ zstyle ":fzf-tab:complete:cd:*" fzf-preview "ls --color=always \${realpath}"
 
 function _ps_aux_grep() { command ps aux | grep --color=auto "$1" }
 
-# a hugging face file with aria2: 8 connections, resumable (run it again
-# after a break), through xray. hf download goes through the hub's xet,
-# that crawls through a proxy, a plain resolve url doesn't
-#   hfget unsloth/Qwen3.5-4B-GGUF Qwen3.5-4B-UD-Q4_K_XL.gguf [dir]
-#   hfget https://huggingface.co/<repo>/resolve/main/<file> [dir]
-# dir is /var/lib/models, with sudo when it isn't writable. no proxy:
-# HFGET_PROXY= hfget ...
+# a hugging face repo through aria2: one connection, one file at a time,
+# resumable. the proxy crawls when aria2 opens many connections, so this is
+# deliberately -x1 -s1 -j1; 24 connections gave 0.3 MiB/s where one gave 17.
+# repo subfolders are kept, the layout matches what --local-dir would make.
+#   hfget [-d DIR] <repo> <file>...   DIR defaults to /var/lib/models
+#   hfget [-d DIR] <url>              a single file, flat
+# HFGET_PROXY= hfget ... disables the proxy
 function hfget() {
-  local url dir
+  emulate -L zsh
+  local dest=/var/lib/models
+  if [[ $1 == -d ]]; then
+    dest=$2
+    shift 2
+  fi
+  (( $# )) || { print -u2 "usage: hfget [-d DIR] <repo> <file>... | hfget [-d DIR] <url>"; return 2 }
+
+  local list=${TMPDIR:-/tmp}/hfget.$$.$RANDOM
+  local -a dirs
+  local url f d
   if [[ $1 == https://* ]]; then
     url=$1
-    dir=${2:-/var/lib/models}
-  elif [[ -n $1 && -n $2 ]]; then
-    url="https://huggingface.co/$1/resolve/main/$2"
-    dir=${3:-/var/lib/models}
+    shift
+    print -r -- "$url" >>$list
+    print -r -- "  dir=$dest" >>$list
+    print -r -- "  out=${${url%%\?*}:t}" >>$list
+    dirs=($dest)
   else
-    echo "hfget <repo> <file> [dir]  or  hfget <url> [dir]" >&2
-    return 2
+    local repo=$1
+    shift
+    for f in "$@"; do
+      url="https://huggingface.co/$repo/resolve/main/$f"
+      d=$dest/${f:h}
+      print -r -- "$url" >>$list
+      print -r -- "  dir=$d" >>$list
+      print -r -- "  out=${f:t}" >>$list
+      dirs+=($d)
+    done
   fi
-  local file=${${url%%\?*}:t}
+
   local proxy=${HFGET_PROXY-http://127.0.0.1:10808}
-  local -a sudo args
-  [[ -w $dir ]] || sudo=(sudo)
-  [[ -n $proxy ]] && args=(--all-proxy=$proxy)
-  $sudo aria2c -x 8 -s 8 -c --file-allocation=falloc $args -d $dir -o $file $url
+  local -a pargs sudo
+  [[ -n $proxy ]] && pargs=(--all-proxy=$proxy)
+  # create the tree as the user when it allows it, as root otherwise
+  local need_root=0
+  mkdir -p -- ${(u)dirs} 2>/dev/null || need_root=1
+  for d in ${(u)dirs}; do
+    [[ -w $d ]] || need_root=1
+  done
+  if (( need_root )); then
+    sudo=(sudo)
+    ${sudo[@]} mkdir -p -- ${(u)dirs}
+  fi
+
+  ${sudo[@]} aria2c -i $list -c -x1 -s1 -j1 -k1M \
+    --file-allocation=none --max-tries=0 --retry-wait=5 \
+    $pargs --console-log-level=warn --summary-interval=15
+  local rc=$?
+  rm -f -- $list
+  return $rc
 }
 
 alias ll='ls -lah --color'
