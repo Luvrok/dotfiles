@@ -24,7 +24,8 @@ Singleton {
             icon: "\u{f0582}",
             check: "systemctl is-active -q xray-kessel || systemctl is-active -q xray-finland",
             on: "systemctl start xray-$(cat /var/lib/xray/profile 2>/dev/null || echo kessel)",
-            off: "systemctl stop xray-kessel xray-finland",
+            // two calls: systemctl denies EnqueueUnitJobMany to a plain user
+            off: "systemctl stop xray-kessel; systemctl stop xray-finland",
             restart: "systemctl restart xray-$(cat /var/lib/xray/profile 2>/dev/null || echo kessel)"
         },
         {
