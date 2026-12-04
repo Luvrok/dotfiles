@@ -73,55 +73,55 @@ in
 
   vectorcraft = craftApp {
     pname = "vectorcraft";
-    version = "0.24.1";
-    hash = "sha256-vc5+gumB+fTtC/JfpvJeb+T6sn6JZB5vlIiZ4BsTpRQ=";
+    version = "0.25.2";
+    hash = "sha256-KiDo2H95zOlrJtHt7z5e70Sq+lpoe120KXXdRGXc5Tk=";
   };
 
   wordcraft = craftApp {
     pname = "wordcraft";
-    version = "0.18.1";
-    hash = "sha256-u8XBWwbUQDz9WllHW9+SZKScK88fktEjMRtQqdzjyIg=";
+    version = "0.20.0";
+    hash = "sha256-wcf4dK1rTNz/xiAU6vRPfwtYKWPZamzcNYhsxFzCB0E=";
   };
 
   gridcraft = craftApp {
     pname = "gridcraft";
-    version = "0.19.1";
-    hash = "sha256-WxzhCtbHotOJJJ39JZAQAUqF/OGqQsYn/EzaVxZx4iE=";
+    version = "0.20.0";
+    hash = "sha256-Hbv48Rp6Ovbf8rfQlBB6JuL/KlAU1fualVNwfA8dIjU=";
   };
 
   pdfcraft = craftApp {
     pname = "pdfcraft";
-    version = "0.22.0";
-    hash = "sha256-dx9hsHqvjMF+c8sfk/vohSbyewqoL/MtBxDiw3X0kkg=";
+    version = "0.23.2";
+    hash = "sha256-jZL9p9L20MYct1PwJUVBl6X0ttD+kPps6If9Kgp6VFk=";
   };
 
   deckcraft = craftApp {
     pname = "deckcraft";
-    version = "0.18.1";
-    hash = "sha256-aN+fBA0/bEzkqQSq3sYzlh+hmSSPChqjZvpkWXrgmGc=";
+    version = "0.20.0";
+    hash = "sha256-VTQ/s7Lcsf/KNWI7D4Mhze5ZY57frSxmowv7qWAFjtA=";
   };
 
   soundcraft = craftApp {
     pname = "soundcraft";
-    version = "0.20.1";
-    hash = "sha256-TbtAKkE+wqUxA7n6d9Y1bm/usIbZSXXJXmNcdLQ02vg=";
+    version = "0.21.0";
+    hash = "sha256-JoRKKPuQoEkbnRcKnULBAvdb4tIzQTCbZnof1FzvYhA=";
   };
 
   effectcraft = craftApp {
     pname = "effectcraft";
-    version = "0.25.1";
-    hash = "sha256-faFPXKggJ+LLcJ3JGAbHDOQf9DKt8n0tCjeInSG3obo=";
+    version = "0.26.0";
+    hash = "sha256-NLs6oo4HrZEGUTN7VkiNjyMeXo/GQ9pmeCeeZgeyXos=";
   };
 
   figcraft = craftApp {
     pname = "figcraft";
-    version = "0.18.1";
-    hash = "sha256-lYaULdYxuWtMVSKYjp6AITkHuAIv+vvKYko/wRrnqek=";
+    version = "0.19.0";
+    hash = "sha256-O/VnzbN2zKAq2BP+ewu3Vk4tFOuU/6n4f+1YjnkdW1E=";
   };
 
   filmcraft = craftApp {
     pname = "filmcraft";
-    version = "0.20.1";
-    hash = "sha256-SiWuyy6UgbZec1NSi8qeSoxTiN1V8Uhv/mRQLgi9+gI=";
+    version = "0.21.0";
+    hash = "sha256-NHm1QTJfDOtjU6gyKvhbbk8U/gNfMiGQkG+NPPijuaU=";
   };
 }
