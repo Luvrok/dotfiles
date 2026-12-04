@@ -212,6 +212,33 @@ models:
       --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0 --presence-penalty 0
     <<: *qwen-filters
 
+  # the 4-bit picks: iq4_xs for coding, q4_k_xl for quality. both reuse the
+  # engram shard of qwen4 through a hardlink after the move, so only the
+  # first shard is downloaded
+  "qwen4-coding":
+    description: "Qwen4-35B-A3B UD-IQ4_XS, ROCm, 96K. Coding, 4-bit."
+    cmd: |
+      ${chat-rocm}
+      -m ${models}/qwen4-35b-a3b/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf
+      --mmproj ${models}/qwen4-35b-a3b/mmproj-BF16.gguf
+      --ctx-size 98304
+      -fa on --cache-type-k q4_0 --cache-type-v q4_0
+      --spec-type ngram-mod
+      --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0 --presence-penalty 0
+    <<: *qwen-filters
+
+  "qwen4-q4":
+    description: "Qwen4-35B-A3B UD-Q4_K_XL, ROCm, 96K. Best 4-bit quality."
+    cmd: |
+      ${chat-rocm}
+      -m ${models}/qwen4-35b-a3b/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
+      --mmproj ${models}/qwen4-35b-a3b/mmproj-BF16.gguf
+      --ctx-size 98304
+      -fa on --cache-type-k q4_0 --cache-type-v q4_0
+      --spec-type ngram-mod
+      --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0 --presence-penalty 0
+    <<: *qwen-filters
+
   # a 128k f16 kv cache made --fit push part of each gemma to the cpu: 56 t/s
   # for the 26b and the 12b alike (llama-bench, empty context: 129 for the
   # 26b). q8_0 halves it, gemma barely notices
