@@ -119,10 +119,150 @@
           }
         },
         {
+          "id": "qwen4",
+          "name": "Qwen4 35B-A3B",
+          "input": ["text", "image"],
+          "contextWindow": 122880,
+          "maxTokens": 65536,
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "minimal": null,
+            "high": "xhigh"
+          },
+          "compat": {
+            "chatTemplateKwargs": {
+              "enable_thinking": { "$var": "thinking.enabled" },
+              "reasoning_effort": { "$var": "thinking.effort", "omitWhenOff": true },
+              "preserve_thinking": false
+            }
+          },
+          "samplingParams": {
+            "temperature": 1.0,
+            "top_p": 0.95,
+            "top_k": 20,
+            "min_p": 0.0
+          },
+          "samplingParamsByThinkingLevel": {
+            "off": {
+              "temperature": 0.7,
+              "top_p": 0.8,
+              "top_k": 20,
+              "min_p": 0.0,
+              "presence_penalty": 1.5,
+              "thinking_budget_tokens": 0
+            }
+          }
+        },
+        {
+          "id": "qwen4-coding",
+          "name": "Qwen4 35B-A3B coding",
+          "input": ["text", "image"],
+          "contextWindow": 98304,
+          "maxTokens": 65536,
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "minimal": null,
+            "high": "xhigh"
+          },
+          "compat": {
+            "chatTemplateKwargs": {
+              "enable_thinking": { "$var": "thinking.enabled" },
+              "reasoning_effort": { "$var": "thinking.effort", "omitWhenOff": true },
+              "preserve_thinking": false
+            }
+          },
+          "samplingParams": {
+            "temperature": 1.0,
+            "top_p": 0.95,
+            "top_k": 20,
+            "min_p": 0.0
+          },
+          "samplingParamsByThinkingLevel": {
+            "off": {
+              "temperature": 0.7,
+              "top_p": 0.8,
+              "top_k": 20,
+              "min_p": 0.0,
+              "presence_penalty": 1.5,
+              "thinking_budget_tokens": 0
+            }
+          }
+        },
+        {
+          "id": "qwen4-q4",
+          "name": "Qwen4 35B-A3B quality",
+          "input": ["text", "image"],
+          "contextWindow": 98304,
+          "maxTokens": 65536,
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "minimal": null,
+            "high": "xhigh"
+          },
+          "compat": {
+            "chatTemplateKwargs": {
+              "enable_thinking": { "$var": "thinking.enabled" },
+              "reasoning_effort": { "$var": "thinking.effort", "omitWhenOff": true },
+              "preserve_thinking": false
+            }
+          },
+          "samplingParams": {
+            "temperature": 1.0,
+            "top_p": 0.95,
+            "top_k": 20,
+            "min_p": 0.0
+          },
+          "samplingParamsByThinkingLevel": {
+            "off": {
+              "temperature": 0.7,
+              "top_p": 0.8,
+              "top_k": 20,
+              "min_p": 0.0,
+              "presence_penalty": 1.5,
+              "thinking_budget_tokens": 0
+            }
+          }
+        },
+        {
+          "id": "qwen4-fast",
+          "name": "Qwen4 35B-A3B fast",
+          "input": ["text"],
+          "contextWindow": 98304,
+          "maxTokens": 65536,
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "minimal": null,
+            "high": "xhigh"
+          },
+          "compat": {
+            "chatTemplateKwargs": {
+              "enable_thinking": { "$var": "thinking.enabled" },
+              "reasoning_effort": { "$var": "thinking.effort", "omitWhenOff": true },
+              "preserve_thinking": false
+            }
+          },
+          "samplingParams": {
+            "temperature": 1.0,
+            "top_p": 0.95,
+            "top_k": 20,
+            "min_p": 0.0
+          },
+          "samplingParamsByThinkingLevel": {
+            "off": {
+              "temperature": 0.7,
+              "top_p": 0.8,
+              "top_k": 20,
+              "min_p": 0.0,
+              "presence_penalty": 1.5,
+              "thinking_budget_tokens": 0
+            }
+          }
+        },
+        {
           "id": "inkling",
           "name": "Inkling 2 Mini",
           "input": ["text", "image"],
-          "contextWindow": 98304,
+          "contextWindow": 131072,
           "maxTokens": 32768,
           "reasoning": true,
           "thinkingLevelMap": {
@@ -148,7 +288,7 @@
           "id": "inkling-coding",
           "name": "Inkling 2 Mini coding",
           "input": ["text", "image"],
-          "contextWindow": 98304,
+          "contextWindow": 131072,
           "maxTokens": 32768,
           "reasoning": true,
           "thinkingLevelMap": {
@@ -174,7 +314,7 @@
           "id": "inkling-uncensored",
           "name": "Inkling 2 Mini uncensored",
           "input": ["text", "image"],
-          "contextWindow": 98304,
+          "contextWindow": 131072,
           "maxTokens": 32768,
           "reasoning": true,
           "thinkingLevelMap": {
