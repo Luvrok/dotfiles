@@ -132,6 +132,7 @@ models:
       -m ${models}/Qwen3.8-27B-UD-IQ3_XXS.gguf
       --mmproj ${models}/qwen3.8-27b-UC/mmproj/mmproj-Qwen3.8-27B-BF16.gguf
       --no-mmproj-offload
+      --image-min-tokens 1024
       --ctx-size 98304
     <<: *qwen-filters
 
@@ -143,6 +144,7 @@ models:
       -m ${models}/Qwen3.8-27B-UD-Q3_K_XL.gguf
       --mmproj ${models}/qwen3.8-27b-UC/mmproj/mmproj-Qwen3.8-27B-BF16.gguf
       --no-mmproj-offload
+      --image-min-tokens 1024
       --ctx-size 65536
     <<: *qwen-filters
 
@@ -156,6 +158,7 @@ models:
       ${qwen-uc-args}
       --mmproj ${models}/qwen3.8-27b-UC/mmproj/mmproj-Qwen3.8-27B-BF16.gguf
       --no-mmproj-offload
+      --image-min-tokens 1024
       --ctx-size 98304
     <<: *qwen-filters
 
@@ -166,6 +169,7 @@ models:
       ${qwen-uc-args}
       --mmproj ${models}/qwen3.8-27b-UC/mmproj/mmproj-Qwen3.8-27B-BF16.gguf
       --no-mmproj-offload
+      --image-min-tokens 1024
       --ctx-size 65536
     <<: *qwen-filters
 
@@ -216,6 +220,7 @@ models:
       -m ${models}/qwen4-35b-a3b/UD-Q3_K_XL/Qwen4-35B-A3B-UD-Q3_K_XL-00001-of-00002.gguf
       --mmproj ${models}/qwen4-35b-a3b/mmproj-BF16.gguf
       --no-mmproj-offload
+      --image-min-tokens 1024
       --ctx-size 122880
       -fa on --cache-type-k q4_0 --cache-type-v q4_0
       --spec-type ngram-mod
@@ -232,6 +237,7 @@ models:
       -m ${models}/qwen4-35b-a3b/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf
       --mmproj ${models}/qwen4-35b-a3b/mmproj-BF16.gguf
       --no-mmproj-offload
+      --image-min-tokens 1024
       --ctx-size 98304
       -fa on --cache-type-k q4_0 --cache-type-v q4_0
       --spec-type ngram-mod
@@ -245,6 +251,7 @@ models:
       -m ${models}/qwen4-35b-a3b/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
       --mmproj ${models}/qwen4-35b-a3b/mmproj-BF16.gguf
       --no-mmproj-offload
+      --image-min-tokens 1024
       --ctx-size 98304
       -fa on --cache-type-k q4_0 --cache-type-v q4_0
       --spec-type ngram-mod
