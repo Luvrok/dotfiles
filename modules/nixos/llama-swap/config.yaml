@@ -489,6 +489,10 @@ routing:
             - qwen-coding
             - qwen-uncensored
             - qwen-uncensored-vision
+            - qwen4
+            - qwen4-coding
+            - qwen4-q4
+            - qwen4-fast
             - inkling
             - inkling-coding
             - inkling-uncensored
