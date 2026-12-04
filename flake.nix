@@ -32,6 +32,14 @@
     chair-rental-bot.url = "git+ssh://git@github.com/Luvrok/chair-rental-bot.git";
     chair-rental-bot.inputs.nixpkgs.follows = "nixpkgs";
 
+    # llama.cpp comes from its own git, so a model or a fix does not wait
+    # for a nixpkgs release. bump with `nix flake update llama-src`;
+    # nixpkgs-llama-cpp still provides the dependencies and llama-swap
+    llama-src = {
+      url = "github:ggml-org/llama.cpp";
+      flake = false;
+    };
+
     # the local ai stack moves as one: llama.cpp and the proxy that parses
     # its flags share a snapshot, so `nix flake update nixpkgs` never moves
     # them. bump with `nix flake update nixpkgs-llama-cpp`; only a bare
@@ -68,6 +76,7 @@
       nixpkgs,
       nixpkgs-hypr,
       nixpkgs-llama-cpp,
+      llama-src,
       nixpkgs-sd,
       home-manager,
       disko,
@@ -90,6 +99,19 @@
       llamaPkgs = import nixpkgs-llama-cpp {
         inherit system;
         config.allowUnfree = true;
+      };
+
+      # the engine from llama-src, packaged by upstream's own nix file with
+      # this snapshot's dependencies: no second nixpkgs and no npm hash, the
+      # web ui is off. rocm targets gfx1101 only, the full clr list takes
+      # far longer to compile
+      llama-cpp-src = llamaPkgs.callPackage "${llama-src}/.devops/nix/package.nix" {
+        useWebUi = false;
+      };
+      llama-cpp-vulkan = llama-cpp-src.override { useVulkan = true; };
+      llama-cpp-rocm = llama-cpp-src.override {
+        useRocm = true;
+        rocmGpuTargets = "gfx1101";
       };
 
       # stable-diffusion.cpp and nothing else
@@ -128,11 +150,8 @@
                 filmcraft
                 ;
               inherit (xrayPkgs) xray;
-              inherit (llamaPkgs)
-                llama-cpp-vulkan
-                llama-cpp-rocm
-                llama-swap
-                ;
+              inherit llama-cpp-vulkan llama-cpp-rocm;
+              inherit (llamaPkgs) llama-swap;
               stable-diffusion-cpp = sdPkgs.stable-diffusion-cpp.override { vulkanSupport = true; };
             }
           )
@@ -192,6 +211,12 @@
             text = builtins.readFile ./modules/nixos/desktop/update-craft-apps.sh;
           }
         }/bin/update-craft-apps";
+      };
+
+      # the engine alone can be built and tested before a switch:
+      # `nix build .#llama-cpp-rocm` or `.#llama-cpp-vulkan`
+      packages.${system} = {
+        inherit llama-cpp-vulkan llama-cpp-rocm;
       };
 
       nixosConfigurations.barnard = nixpkgs.lib.nixosSystem {
