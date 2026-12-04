@@ -36,6 +36,8 @@ Make the artifact serve its purpose, not the process. Match the amount of planni
 | PDF inspection/editing | PDFCraft | — |
 | Animation | EffectCraft | Use the `effectcraft-motion` skill |
 
+Sequences and timelines are not graphs to auto-layout: hand-build the SVG, see the `graphviz` skill for the geometry and the design system.
+
 Graphviz is a strong default for repeatable, data-driven diagrams because the source is diffable and the render reproducible. It is not automatically best for every visual. For `.dot` layout, debugging and the render/verify loop, use the `graphviz` skill.
 
 ## Load on demand
