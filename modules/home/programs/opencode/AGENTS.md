@@ -12,7 +12,7 @@
 
 ## Tools
 
-- Web search: the `searxng_*` tools, by the rules below.
+- Web search: the `searxng_web_search` MCP tool (page text via `web_url_read`), by the rules below. Never `searxng_search` or the built-in websearch.
 - Library docs: the `docs` skill first (the local index, then the `context7_*` tools), web search after.
 - The user's Obsidian notes: the `notes` skill to find and answer from them, the `obsidian` skill to write or change them.
 - Animation in EffectCraft: the `effectcraft-motion` skill before keying anything, and the `effectcraft` MCP tools to run it.
