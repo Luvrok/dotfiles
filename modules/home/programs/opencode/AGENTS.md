@@ -30,10 +30,12 @@
 
 - Never read or print secrets: `/run/secrets`, sops files, `.env`, ssh and gpg keys, tokens.
 - Ask before deleting or overwriting anything git can't restore.
+- The dotfiles are public: VPN exits, routing exceptions, internal hosts, domains, IPs and ports stay in sops or git-crypt, not in plaintext files or comments.
 
 ## Git
 
 - Commits go under the identity from the user's git config. Never pass `-c user.name` or `-c user.email`, never copy an author from the repository history, and never add a Claude, AI or assistant co-author line.
+- Commit messages in the public dotfiles stay neutral: say which area changed, never a host, domain, IP, port, VPN exit or routing rule.
 
 ## Web search
 
