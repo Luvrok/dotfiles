@@ -81,6 +81,7 @@ in
     "opencode/skills/docs".source = ./skills/docs;
     "opencode/skills/deep-research".source = ./skills/deep-research;
     "opencode/skills/news".source = ./skills/news;
+    "opencode/skills/letterboxd".source = ./skills/letterboxd;
     "opencode/skills/debugging".source = ./skills/debugging;
     "opencode/skills/verify".source = ./skills/verify;
     "opencode/skills/effectcraft-motion".source = ./skills/effectcraft-motion;
