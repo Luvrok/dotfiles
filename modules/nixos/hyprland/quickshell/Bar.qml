@@ -254,9 +254,8 @@ PanelWindow {
                 id: llama
                 barHeight: bar.height
             }
-            Sep {
-                visible: llama.visible
-            }
+            // also the left edge of the mcp buttons while no model is up
+            Sep {}
 
             // the manual notes/docs index updates (widgets/McpBar.qml)
             McpBar {
