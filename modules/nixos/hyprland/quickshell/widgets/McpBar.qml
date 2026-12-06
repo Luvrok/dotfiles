@@ -37,6 +37,8 @@ Item {
             ]
 
             delegate: Text {
+                id: label
+
                 required property var modelData
 
                 text: modelData.icon
@@ -51,7 +53,8 @@ Item {
                     y: 0
                 }
 
-                // a slow bounce, not a linear spin
+                // a slow bounce and pulse, not a linear spin. two pixels
+                // vanished against a 24 px bar, this is the minimum that reads
                 SequentialAnimation {
                     running: modelData.run
                     loops: Animation.Infinite
@@ -60,15 +63,32 @@ Item {
                     NumberAnimation {
                         target: shift
                         property: "y"
-                        to: -2
-                        duration: 220
+                        to: -3
+                        duration: 180
                         easing.type: Easing.OutQuad
                     }
                     NumberAnimation {
                         target: shift
                         property: "y"
                         to: 0
-                        duration: 320
+                        duration: 260
+                        easing.type: Easing.InOutSine
+                    }
+                }
+
+                SequentialAnimation on opacity {
+                    running: modelData.run
+                    loops: Animation.Infinite
+                    onRunningChanged: if (!running)
+                        label.opacity = 1
+                    NumberAnimation {
+                        to: 0.35
+                        duration: 450
+                        easing.type: Easing.InOutSine
+                    }
+                    NumberAnimation {
+                        to: 1
+                        duration: 450
                         easing.type: Easing.InOutSine
                     }
                 }

@@ -34,11 +34,17 @@ Singleton {
     function start(what) {
         if (notesRun || docsRun)
             return;
+        // the unit takes a moment to show up as active; start the animation
+        // now and let the poll correct a failed start
+        if (what === "notes")
+            notesRun = true;
+        else
+            docsRun = true;
         Quickshell.execDetached(["systemctl", "start", "--no-block", `${what}-mcp-update.service`]);
     }
 
     Timer {
-        interval: 2000
+        interval: 1000
         running: true
         repeat: true
         triggeredOnStart: true
@@ -68,7 +74,7 @@ Singleton {
         command: [
             "bash",
             "-c",
-            "systemctl is-active -q notes-mcp-update.service && echo 1 || echo 0; systemctl is-active -q docs-mcp-update.service && echo 1 || echo 0"
+            "for u in notes docs; do s=$(systemctl show -p ActiveState --value \"$u-mcp-update.service\"); case \"$s\" in active|activating|reloading) echo 1;; *) echo 0;; esac; done"
         ]
         stdout: StdioCollector {
             id: runOut

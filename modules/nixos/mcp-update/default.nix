@@ -203,7 +203,7 @@ in
           KillMode = "mixed";
           TimeoutStartSec = "2h";
           Environment = [ "MCP_LIBRARIES_KEY=${notes.librariesKey}" ];
-          ExecStopPost = "-${podman} stop --filter label=notes-mcp-unit=notes-mcp-sync; ${lib.getExe cleanup}";
+          ExecStopPost = "-${podman} ps -q --filter label=notes-mcp-unit=notes-mcp-sync | xargs -r ${podman} stop; ${lib.getExe cleanup}";
           Nice = 10;
         };
       };
@@ -229,7 +229,7 @@ in
             "MCP_SOURCES_KEY=${docs.sourcesKey}"
           ]
           ++ lib.optional (docs.proxy != null) "https_proxy=${docs.proxy}";
-          ExecStopPost = "-${podman} stop --filter label=docs-mcp-unit=docs-mcp-refresh; ${lib.getExe cleanup}";
+          ExecStopPost = "-${podman} ps -q --filter label=docs-mcp-unit=docs-mcp-refresh | xargs -r ${podman} stop; ${lib.getExe cleanup}";
           Nice = 10;
         };
       };
