@@ -46,8 +46,13 @@ let
       inherit embeddingModel;
     };
     scraper.security.fileAccess.allowedRoots = [ mount ];
-    # embed is one llama-server, docs-mcp and pi-memory use it too
-    embeddings.requestTimeoutMs = 300000;
+    # embed is one cpu llama-server, docs-mcp and pi-memory use it too.
+    # small batches keep a search from waiting minutes behind a docs scrape
+    embeddings = {
+      requestTimeoutMs = 600000;
+      batchSize = 8;
+      batchChars = 4000;
+    };
   };
 
   environment = {

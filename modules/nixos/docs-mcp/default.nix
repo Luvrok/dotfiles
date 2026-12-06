@@ -32,8 +32,14 @@ let
       inherit embeddingModel;
     };
     scraper.security.fileAccess.allowedRoots = [ filesMount ];
-    # embed is one llama-server, pi-memory uses it too
-    embeddings.requestTimeoutMs = 300000;
+    # embed is one cpu llama-server, notes-mcp and pi-memory use it too.
+    # 100 chunks/50k chars per request is minutes of cpu and starves a
+    # search or the notes sync, so the batches stay small
+    embeddings = {
+      requestTimeoutMs = 600000;
+      batchSize = 8;
+      batchChars = 4000;
+    };
   };
 
   environment = {
