@@ -258,6 +258,13 @@ PanelWindow {
                 visible: llama.visible
             }
 
+            // the manual notes/docs index updates (widgets/McpBar.qml)
+            McpBar {
+                id: mcp
+                barHeight: bar.height
+            }
+            Sep {}
+
             // keyboard: left click switches. no leading space: the sep before
             // it already pads, and the row has its own left padding
             Label {

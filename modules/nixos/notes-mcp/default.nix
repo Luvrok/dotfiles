@@ -3,7 +3,8 @@
 # image and the same vectors from llama-swap's embed (embeddinggemma-2, on
 # the cpu). read-only search over MCP for pi (modules/home/programs/pi).
 # the vault is scraped as libraries: a full scrape when a library's args
-# change, else a refresh every 30 min that skips unchanged notes.
+# change, else a refresh that skips unchanged notes. the sync runs by hand
+# from the bar's notes button (../mcp-update), on the gpu.
 # needs llama-swap, so a desktop host (modules/nixos/desktop)
 {
   config,
@@ -37,7 +38,7 @@ let
         This server indexes the user's Obsidian vault, not software documentation.
         Libraries: notes (all vault notes), self (memory/MEMORY.md, memory/long, memory/journal), wiki (memory/wiki).
         Use search_docs with library notes, self or wiki, then read_page to read a whole note.
-        The index refreshes every 30 minutes; a note written just now is read by path, not search.
+        The index refreshes when the bar's notes button runs the update; a note written just now is read by path, not search.
         Tool descriptions mention documentation because of the underlying engine; here the pages are notes.
       '';
     };
@@ -114,6 +115,29 @@ let
   };
   # per library, so changing the wiki leaves the notes index alone
   keys = lib.mapAttrs (_: args: builtins.hashString "sha256" (builtins.toJSON args)) libraries;
+  librariesKey = builtins.hashString "sha256" (builtins.toJSON libraries);
+
+  # the same hash the check and the sync use; the check lights the bar button
+  # when the vault or the library args changed since the last successful sync
+  vaultHash = pkgs.writeShellApplication {
+    name = "notes-vault-hash";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.findutils
+    ];
+    text = ''
+      find ${lib.escapeShellArg vault} -type f -name '*.md' \
+        -not -path '*/.obsidian/*' \
+        -not -path '*/.trash/*' \
+        -not -path '*/_meta/*' \
+        -not -path '*/8-templates/*' \
+        -print0 | sort -z | xargs -0 -r sha256sum | sha256sum | cut -d' ' -f1
+    '';
+  };
+
+  # OPENAI_API_BASE stays out of the baked cli env: mcp-update points the
+  # sync at the gpu embed server, searches keep the cpu one
+  cliEnvironment = removeAttrs environment [ "OPENAI_API_BASE" ];
 
   cliArgs = [
     "--network=host"
@@ -123,7 +147,7 @@ let
     lib.mapAttrsToList (k: v: [
       "-e"
       "${k}=${v}"
-    ]) environment
+    ]) cliEnvironment
   )
   ++ lib.concatMap (v: [
     "-v"
@@ -136,8 +160,10 @@ let
     text = ''
       tty=()
       if [ -t 0 ] && [ -t 1 ]; then tty=(-it); fi
+      api=''${OPENAI_API_BASE:-${llamaSwap}/v1}
       exec ${podman} run --rm --init "''${tty[@]}" --label notes-mcp-unit=notes-mcp-sync \
-        -e LOG_LEVEL="''${LOG_LEVEL:-INFO}" ${lib.escapeShellArgs cliArgs} ${image} "$@"
+        -e LOG_LEVEL="''${LOG_LEVEL:-INFO}" ${lib.escapeShellArgs cliArgs} \
+        -e "OPENAI_API_BASE=$api" ${image} "$@"
     '';
   };
 
@@ -151,12 +177,16 @@ let
     name = "notes-mcp-sync";
     runtimeInputs = [
       notes-mcp
+      vaultHash
       pkgs.jq
       pkgs.coreutils
     ];
     text = ''
-      state=''${STATE_DIRECTORY:-/var/lib/notes-mcp-sync}/keys
+      dir=''${STATE_DIRECTORY:-/var/lib/notes-mcp-sync}
+      state="$dir/keys"
       mkdir -p "$state"
+      # before the scrape: an edit during the sync must leave the button on
+      hash=$(${lib.getExe vaultHash})
       existing=$(LOG_LEVEL=ERROR notes-mcp list </dev/null | jq -r '.[].name')
 
       sync_one() {
@@ -174,13 +204,40 @@ let
       }
 
       ${syncSteps}
+
+      # only a full pass updates the markers the bar's check reads
+      printf '%s\n' "$hash" >"$dir/vault-hash"
+      printf '%s\n' "''${MCP_LIBRARIES_KEY:-}" >"$dir/libraries-key"
     '';
   };
 in
 {
-  options.dotfiles.notes-mcp.enable = lib.mkEnableOption "the obsidian vault's mcp index";
+  options.dotfiles.notes-mcp = {
+    enable = lib.mkEnableOption "the obsidian vault's mcp index";
+    # for ../mcp-update, the manual update from the bar
+    sync = lib.mkOption {
+      type = lib.types.nullOr lib.types.package;
+      default = null;
+      internal = true;
+    };
+    vaultHash = lib.mkOption {
+      type = lib.types.nullOr lib.types.package;
+      default = null;
+      internal = true;
+    };
+    librariesKey = lib.mkOption {
+      type = lib.types.str;
+      default = "";
+      internal = true;
+    };
+  };
 
   config = lib.mkIf cfg.enable {
+    dotfiles.notes-mcp = {
+      sync = sync;
+      inherit vaultHash librariesKey;
+    };
+
     # the image runs as uid 1000, the vault's owner reads it the same
     systemd.tmpfiles.rules = [ "d ${dataDir} 0750 1000 1000 -" ];
 
@@ -207,28 +264,6 @@ in
       serviceConfig.ExecStartPre = lib.mkAfter [
         "${lib.getExe pkgs.curl} -sf -o /dev/null --retry 30 --retry-delay 2 --retry-all-errors ${llamaSwap}/upstream/${embeddingModel}/health"
       ];
-    };
-
-    systemd.services.notes-mcp-sync = {
-      wants = [ "podman-notes-mcp.service" ];
-      after = [ "podman-notes-mcp.service" ];
-      restartIfChanged = false;
-      serviceConfig = {
-        Type = "oneshot";
-        ExecStart = lib.getExe sync;
-        StateDirectory = "notes-mcp-sync";
-        KillMode = "mixed";
-        ExecStopPost = "-${podman} stop --filter label=notes-mcp-unit=notes-mcp-sync";
-        Nice = 10;
-      };
-    };
-    systemd.timers.notes-mcp-sync = {
-      wantedBy = [ "timers.target" ];
-      restartTriggers = [ (builtins.hashString "sha256" (builtins.toJSON libraries)) ];
-      timerConfig = {
-        OnActiveSec = "2min";
-        OnUnitInactiveSec = "30min";
-      };
     };
   };
 }

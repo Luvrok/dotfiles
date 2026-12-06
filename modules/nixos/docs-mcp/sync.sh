@@ -6,7 +6,8 @@
 # change, devdocs and local ones change with their key
 want=$1
 mode=${2:-sync}
-state=${STATE_DIRECTORY:-/var/lib/docs-mcp-sync}/state.json
+dir=${STATE_DIRECTORY:-/var/lib/docs-mcp-sync}
+state=$dir/state.json
 files=${DOCS_MCP_FILES:-/var/lib/docs-mcp-sync/files}
 devdocs=${DEVDOCS_URL:-https://devdocs.io}
 downloads=${DEVDOCS_DOWNLOADS_URL:-https://downloads.devdocs.io}
@@ -135,5 +136,11 @@ while IFS= read -r entry; do
     failed=1
   fi
 done < <(jq -c '.[]' "$want")
+
+# only a full pass updates the markers the bar's check reads
+if [ "$failed" -eq 0 ]; then
+  date +%s >"$dir/last-success"
+  printf '%s\n' "${MCP_SOURCES_KEY:-}" >"$dir/sources-key"
+fi
 
 exit "$failed"

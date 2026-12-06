@@ -13,6 +13,7 @@
     ../hyprland
     ../docs-mcp
     ../notes-mcp
+    ../mcp-update
     ../opencode-keys.nix
     ../wine-gaming
     ../roblox

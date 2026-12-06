@@ -1,6 +1,7 @@
 # docs-mcp-server: docs in a sqlite index, read-only search over MCP for pi
-# (modules/home/programs/pi, opencode). the docs are in sources.nix, the sync timers scrape
-# them with the cli. vectors come from llama-swap's embed (CPU)
+# (modules/home/programs/pi, opencode). the docs are in sources.nix, the
+# manual update from the bar (../mcp-update) scrapes them with the cli on the
+# gpu. vectors come from llama-swap's embed (CPU) for searches
 {
   config,
   lib,
@@ -62,6 +63,10 @@ let
     "${configFile}:/etc/docs-mcp/config.json:ro"
   ];
 
+  # OPENAI_API_BASE stays out of the baked cli env: mcp-update points the
+  # scrape at the gpu embed server, searches keep the cpu one
+  cliEnvironment = removeAttrs environment [ "OPENAI_API_BASE" ];
+
   cliArgs = [
     "--network=host"
     "--memory=2g"
@@ -72,7 +77,7 @@ let
     lib.mapAttrsToList (k: v: [
       "-e"
       "${k}=${v}"
-    ]) environment
+    ]) cliEnvironment
   )
   ++ lib.concatMap (v: [
     "-v"
@@ -86,11 +91,13 @@ let
     text = ''
       tty=()
       if [ -t 0 ] && [ -t 1 ]; then tty=(-it); fi
-      # the sync units find their container by this label when they stop
+      # the update unit finds its container by this label when it stops
       label=()
       if [ -n "''${DOCS_MCP_UNIT:-}" ]; then label=(--label "docs-mcp-unit=$DOCS_MCP_UNIT"); fi
+      api=''${OPENAI_API_BASE:-${llamaSwap}/v1}
       exec ${podman} run --rm --init "''${tty[@]}" "''${label[@]}" \
-        -e LOG_LEVEL="''${LOG_LEVEL:-INFO}" ${lib.escapeShellArgs cliArgs} ${image} "$@"
+        -e LOG_LEVEL="''${LOG_LEVEL:-INFO}" ${lib.escapeShellArgs cliArgs} \
+        -e "OPENAI_API_BASE=$api" ${image} "$@"
     '';
   };
 
@@ -157,6 +164,8 @@ let
       map (e: e // { key = builtins.hashString "sha256" (builtins.toJSON e); }) entries
     )
   );
+  # the check compares this to the key written by the last successful update
+  sourcesKey = builtins.hashString "sha256" (builtins.toJSON entries);
 
   sync = pkgs.writeShellApplication {
     name = "docs-mcp-sync";
@@ -172,39 +181,52 @@ let
     text = builtins.readFile ./sync.sh;
   };
 
-  syncService = mode: {
-    wants = [ "podman-docs-mcp.service" ];
-    after = [
-      "podman-docs-mcp.service"
-      "xray.service"
-    ];
-    # a first scrape takes a while, a restart on switch would wait for it.
-    # the timers start these instead
-    restartIfChanged = false;
-    serviceConfig = {
-      Type = "oneshot";
-      ExecStart = "${lib.getExe sync} ${sourcesJson} ${mode}";
-      StateDirectory = "docs-mcp-sync";
-      # podman can't pass a stop on to the container from inside the unit
-      # (systemd kills its crun too), so kill the script and stop the
-      # container by its label
-      KillMode = "mixed";
-      ExecStopPost = "-${podman} stop --filter label=docs-mcp-unit=docs-mcp-${mode}";
-      Nice = 10;
-    };
-    environment = {
-      DOCS_MCP_UNIT = "docs-mcp-${mode}";
-      DOCS_MCP_FILES = filesDir;
-      DOCS_MCP_DEDUPE = "${./dedupe.py}";
-    }
-    # devdocs downloads go through xray too
-    // lib.optionalAttrs (proxy != null) { https_proxy = proxy; };
-  };
 in
 {
-  options.dotfiles.docs-mcp.enable = lib.mkEnableOption "the local docs index for the agents";
+  options.dotfiles.docs-mcp = {
+    enable = lib.mkEnableOption "the local docs index for the agents";
+    # for ../mcp-update, the manual update from the bar
+    sync = lib.mkOption {
+      type = lib.types.nullOr lib.types.package;
+      default = null;
+      internal = true;
+    };
+    sourcesJson = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      internal = true;
+    };
+    sourcesKey = lib.mkOption {
+      type = lib.types.str;
+      default = "";
+      internal = true;
+    };
+    filesDir = lib.mkOption {
+      type = lib.types.str;
+      default = "";
+      internal = true;
+    };
+    dedupe = lib.mkOption {
+      type = lib.types.nullOr lib.types.path;
+      default = null;
+      internal = true;
+    };
+    proxy = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      internal = true;
+    };
+  };
 
   config = lib.mkIf cfg.enable {
+    dotfiles.docs-mcp = {
+      sync = sync;
+      inherit sourcesKey filesDir;
+      sourcesJson = "${sourcesJson}";
+      dedupe = ./dedupe.py;
+      inherit proxy;
+    };
+
     assertions = [
       {
         assertion = lib.allUnique (map (e: e.name) entries);
@@ -251,27 +273,5 @@ in
       ];
     };
 
-    # scrape new and changed sources, remove dropped ones
-    systemd.services.docs-mcp-sync = syncService "sync";
-    systemd.timers.docs-mcp-sync = {
-      wantedBy = [ "timers.target" ];
-      # a minute after boot or a sources.nix change, then daily for failed ones
-      restartTriggers = [ sourcesJson ];
-      timerConfig = {
-        OnActiveSec = "1min";
-        OnUnitInactiveSec = "1d";
-      };
-    };
-
-    # pick up upstream doc changes, unchanged pages are skipped
-    systemd.services.docs-mcp-refresh = syncService "refresh";
-    systemd.timers.docs-mcp-refresh = {
-      wantedBy = [ "timers.target" ];
-      timerConfig = {
-        OnCalendar = "weekly";
-        Persistent = true;
-        RandomizedDelaySec = "1h";
-      };
-    };
   };
 }

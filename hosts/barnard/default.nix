@@ -44,10 +44,12 @@ in
 
   dotfiles = {
     hyprland.enable = true;
-    # the docs index for pi and opencode, vectors from llama-swap
+    # the docs index for pi and opencode, refreshed by hand from the bar
     docs-mcp.enable = true;
-    # the obsidian vault's index for pi, vectors from llama-swap
+    # the obsidian vault's index for pi, refreshed by hand from the bar
     notes-mcp.enable = true;
+    # the two bar buttons: refresh either index on the gpu
+    mcp-update.enable = true;
     # api keys of opencode's free tiers
     opencode-keys.enable = true;
     # wine for games, in its own prefix (wine-games, winetricks-games)

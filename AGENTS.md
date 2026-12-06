@@ -12,7 +12,7 @@
 > right: fix this file. Never invent facts to fill a gap; point to the file or
 > say it is unknown.
 >
-> Last full review: 2026-12-06. Deployed hosts may be older than the repo;
+> Last full review: 2026-12-07. Deployed hosts may be older than the repo;
 > check the live unit (`systemctl`, `journalctl`, `ss`, `curl`) before saying a
 > change is live. The repo is public: no secret values, addresses, client
 > names, tokens or private domains belong in this file.
@@ -132,10 +132,14 @@ Other shared modules:
 - `llama-swap/searxng.nix` — SearXNG on `127.0.0.1:11433`, outgoing through
   xray `10808`; the agent web search tool.
 - `docs-mcp` — docs index container, MCP on `127.0.0.1:6280`, embeddings from
-  llama-swap, sources in `sources.nix`, sync/refresh timers. Read-only for agents.
+  llama-swap, sources in `sources.nix`. Read-only for agents; refreshed by
+  hand from the bar.
 - `notes-mcp` — the Obsidian vault in its own container, MCP on
-  `127.0.0.1:6281`; libraries `notes`, `self`, `wiki`; refresh every 30 min.
-  A note just written is read by path, not search.
+  `127.0.0.1:6281`; libraries `notes`, `self`, `wiki`. Refreshed by hand from
+  the bar. A note just written is read by path, not search.
+- `mcp-update` — the bar's two manual index updates: a check timer marks a
+  button orange, a click refreshes notes/docs on the GPU
+  (`llama-embed-gpu` on `127.0.0.1:5801`, while llama-swap is paused).
 - `opencode-keys` — reads `secrets/opencode.json` and creates per-provider sops
   secrets; no keys in the store.
 - `jedha-tunnel` — desktop SSH tunnel to jedha (host in git-crypt): exposes
@@ -343,6 +347,7 @@ LAN-only; the firewalls are in §9.
 | desktop | llama-swap | 127.0.0.1:11434 | local models |
 | desktop | SearXNG | 127.0.0.1:11433 | web search |
 | barnard | docs/notes MCP | 127.0.0.1:6280/6281 | read-only |
+| barnard | llama-embed-gpu (manual) | 127.0.0.1:5801 | GPU embed for the bar's index update, not enabled at boot |
 | jedha | navidrome | 127.0.0.1:4533 | music |
 | jedha | qbittorrent | 8129 | webui; torrent 51413 |
 | jedha | anki sync | 127.0.0.1:8130 | |
@@ -536,9 +541,11 @@ but if it fails to bind, `systemctl restart nginx` after xray is active.
   run is not. The first run after an xray restart can be empty.
 - `xray`/REALITY: `freedom.domainStrategy` is deprecated; `nonIPQuery` still
   warns. The REALITY own-domain warning is expected for `.ru`; see §7.
-- `docs-mcp`/`notes-mcp` indexes: docs sync on activation and once a day for
-  failed sources, refresh weekly; notes every 30 min. A just-written note is
-  read by path. The notes library excludes `memory/`, `_meta`, templates.
+- `docs-mcp`/`notes-mcp` indexes: no automatic sync. The bar's notes/docs
+  buttons start `notes-mcp-update`/`docs-mcp-update`, which pause llama-swap
+  (the chat model is unloaded), run the sync on `llama-embed-gpu` (`:5801`),
+  then resume. A check every 15 min marks a button orange. A just-written note
+  is read by path. The notes library excludes `memory/`, `_meta`, templates.
 - `neovim`'s `lazy-lock.json` is out-of-store: `:Lazy update` writes the repo.
 - `opencode`'s config is a store symlink; edit the module. `pi` overwrites
   `settings.json`/`mcp.json` on switch. Both use xray `10808`; loopback is
