@@ -18,6 +18,27 @@ in
     appendHttpConfig = ''
       include ${site};
     '';
+
+    # 443 is shared the same way as on mos-eisley: the REALITY SNI goes to
+    # xray, everything else goes to the local TLS vhost. sending an unknown
+    # SNI to xray makes REALITY close the handshake, which is a fingerprint
+    # for an active prober; nginx at least answers as a normal TLS server.
+    streamConfig = ''
+      map $ssl_preread_server_name $upstream {
+          ${domain}   xray;
+          default     web;
+      }
+
+      upstream web  { server 127.0.0.1:8443; }
+      upstream xray { server 127.0.0.1:10443; }
+
+      server {
+          listen 0.0.0.0:443;
+          listen [::]:443;
+          ssl_preread on;
+          proxy_pass $upstream;
+      }
+    '';
   };
 
   # the site is the reality target, so it has to look like an ordinary host:
