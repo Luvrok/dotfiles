@@ -22,8 +22,7 @@ Singleton {
     readonly property color urgent: "#cc241d"
     readonly property color hover: "#40d65d0e"
     readonly property string barFont: "JetBrainsMonoNL NFP"
-    // px: 15 is one step up from 14, not the full 110/96 dpi scale
-    readonly property int barFontSize: 15
-    // px: 26 is ~6 mm, the old bar height with the one px larger text
-    readonly property int barHeight: 26
+    // px: 14 is the eww bar's 10pt plus a bit
+    readonly property int barFontSize: 14
+    readonly property int barHeight: 24
 }
