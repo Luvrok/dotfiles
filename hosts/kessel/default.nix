@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 
 {
   imports = [
@@ -6,7 +6,6 @@
     ./hardware-configuration.nix
     ./network.nix
     ./camouflage.nix
-    ./xray-users.nix
   ];
 
   # the host key derived from /etc/ssh/ssh_host_ed25519_key is the recipient
@@ -65,6 +64,15 @@
 
   # xray.json has the matching stats api on 127.0.0.1:10085
   services.xray-traffic.enable = true;
+
+  sops.secrets.subscription = {
+    mode = "0400";
+  };
+
+  services.xray-subscription = {
+    enable = true;
+    paramsFile = config.sops.secrets.subscription.path;
+  };
 
   systemd.services.xray = {
     serviceConfig = {

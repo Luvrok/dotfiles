@@ -10,5 +10,6 @@
     ./kiss-worker.nix
     ./xray-geodata.nix
     ./xray-traffic.nix
+    ./xray-subscription.nix
   ];
 }
