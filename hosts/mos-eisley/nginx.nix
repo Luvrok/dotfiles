@@ -127,7 +127,7 @@ in
   };
 
   # with the vhosts in a plain file the module cannot see them, so nginx has
-  # to be ordered after the certificate services by hand
+  # to be ordered after the certificate services and xray by hand
   systemd.services.nginx = {
     wants = [
       "acme-anki.vxrnt.ru.service"
@@ -141,6 +141,7 @@ in
       "acme-obsidian.vxrnt.ru.service"
       "acme-qbt.vxrnt.ru.service"
       "acme-vxrnt.ru.service"
+      "xray.service"
     ];
     after = [
       "acme-anki.vxrnt.ru.service"
@@ -154,6 +155,7 @@ in
       "acme-obsidian.vxrnt.ru.service"
       "acme-qbt.vxrnt.ru.service"
       "acme-vxrnt.ru.service"
+      "xray.service"
     ];
     before = [
       "acme-order-renew-anki.vxrnt.ru.service"

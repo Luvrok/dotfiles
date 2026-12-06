@@ -80,10 +80,12 @@ in
     wants = [
       "acme-camouflage.service"
       "sops-install-secrets.service"
+      "xray.service"
     ];
     after = [
       "acme-camouflage.service"
       "sops-install-secrets.service"
+      "xray.service"
     ];
     # the renewal uses the webroot below, so nginx has to be up first
     before = [ "acme-order-renew-camouflage.service" ];
