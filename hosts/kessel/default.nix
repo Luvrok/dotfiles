@@ -57,12 +57,17 @@
     chown -R root:root /root/nixos-config
   '';
 
-  services.xray = {
-    enable = true;
-    settingsFile = ./xray.json;
+  sops.secrets."xray/config" = {
+    mode = "0400";
+    restartUnits = [ "xray.service" ];
   };
 
-  # xray.json has the matching stats api on 127.0.0.1:10085
+  services.xray = {
+    enable = true;
+    settingsFile = config.sops.secrets."xray/config".path;
+  };
+
+  # the sops config has the matching stats api on 127.0.0.1:10085
   services.xray-traffic.enable = true;
 
   sops.secrets.subscription = {
