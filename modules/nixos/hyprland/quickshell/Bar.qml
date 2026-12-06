@@ -269,6 +269,15 @@ PanelWindow {
                 visible: jarvis.visible
             }
 
+            // the loaded local model and its decode speed (widgets/LlamaBar.qml)
+            LlamaBar {
+                id: llama
+                barHeight: bar.height
+            }
+            Sep {
+                visible: llama.visible
+            }
+
             // the switches that are on (vpn, zapret, dnscrypt, rutracker), a
             // click opens the switches menu
             Label {
