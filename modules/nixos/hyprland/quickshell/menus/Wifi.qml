@@ -21,6 +21,11 @@ Menu {
     property var networks: []
     property bool asking: false
     property string target: ""
+    // the wired link from scripts/wifi: carrier is a cable, active is the
+    // default route. the row shows only while the cable is in
+    property bool ethUp: false
+    property bool ethActive: false
+    property string ethName: ""
 
     function notify(text) {
         Quickshell.execDetached(["notify-send", "WiFi", text]);
@@ -33,6 +38,8 @@ Menu {
     // ssid, then security and signal in the dim column, like eww but with
     // squares, jetbrains mono has no ▮. signal is dbm * 100
     function label(n) {
+        if (n.eth)
+            return `${n.ssid}\t${n.name}  ${n.connected ? "active" : "cable"}`;
         const bars = n.signal >= -6000 ? 4 : n.signal >= -6700 ? 3 : n.signal >= -7500 ? 2 : 1;
         return `${n.ssid}\t${n.type === "8021x" ? "eap" : n.type}  ${"■".repeat(bars)}${"□".repeat(4 - bars)}`;
     }
@@ -45,18 +52,25 @@ Menu {
         } catch (e) {
             return;
         }
+        ethUp = data.eth?.carrier ?? false;
+        ethActive = data.eth?.active ?? false;
+        ethName = data.eth?.name ?? "";
         // iwd sorts by signal, the connected one goes on top. no sort(),
-        // it isn't stable here
+        // it isn't stable here. the active link leads: ethernet when it
+        // carries the default route, else the connected wifi
         dev = data.dev ?? "";
         const nets = data.networks ?? [];
-        const found = [...nets.filter(n => n.connected), ...nets.filter(n => !n.connected)];
-        const conn = found.find(n => n.connected);
-        connected = conn ? conn.ssid : "";
+        const conn = nets.filter(n => n.connected);
+        const rest = nets.filter(n => !n.connected);
+        const eth = ethUp ? [{ ssid: "ethernet", name: ethName, type: "eth", connected: ethActive, known: true, signal: 0, eth: true }] : [];
+        const found = ethActive ? [...eth, ...conn, ...rest] : [...conn, ...eth, ...rest];
+        const wifi = found.find(n => n.connected && !n.eth);
+        connected = wifi ? wifi.ssid : "";
         if (asking || busy !== "")
             return;
         const keep = current >= 0 ? networks[current]?.ssid : undefined;
         networks = found;
-        active = conn ? [0] : [];
+        active = (ethActive && eth.length > 0) || wifi ? [0] : [];
         lines = Math.max(1, Math.min(found.length, 10));
         const rows = found.map(n => label(n));
         if (!scanned) {
@@ -92,13 +106,13 @@ Menu {
 
     input: false
     title: asking ? "enter password" : "wi-fi"
-    icon: "\u{f05a9}"
-    status: asking ? target : connected !== "" ? connected : scanned ? "offline" : ""
-    statusAccent: !asking && connected !== ""
+    icon: ethActive ? "\u{f0200}" : "\u{f05a9}"
+    status: asking ? target : ethActive ? "ethernet" : connected !== "" ? connected : scanned ? "offline" : ""
+    statusAccent: !asking && (ethActive || connected !== "")
     activity: scanner.running && !asking ? "scanning" : ""
     empty: scanner.running ? "looking for networks…" : "no networks, r to scan"
     searchable: !asking
-    enterHint: asking ? "connect" : current >= 0 && networks[current]?.connected ? "leave" : "join"
+    enterHint: asking ? "connect" : current >= 0 && networks[current]?.eth ? (networks[current].connected ? "active" : "use") : current >= 0 && networks[current]?.connected ? "leave" : "join"
     actions: [["r", "rescan"], ["d", "disconnect"]]
     menuWidth: ch(48)
 
@@ -127,6 +141,11 @@ Menu {
         const n = networks[index];
         if (!n)
             return;
+        if (n.eth) {
+            notify(n.connected ? "Ethernet уже используется" : "Ethernet подключён, ждём DHCP");
+            done();
+            return;
+        }
         if (n.connected)
             disconnect();
         else if (n.known || n.type === "open")

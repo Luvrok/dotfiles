@@ -108,6 +108,12 @@ groups, sudo policy, SDDM, PipeWire, fonts, GTK/Qt themes, XDG/MIME/portals,
 QMK, udevil, libvirt, Syncthing, RGB-off, the Hyprland session and the AI/MCP
 stack. Hosts turn features on with `dotfiles.*`.
 
+The desktop network is in `modules/nixos/desktop/network.nix`: systemd-networkd
+plus iwd, the wired `enp14s0` with DHCP and route metric 100, `wlan0` with 600,
+so a plugged cable becomes the default route by itself. `wifi-powersave-off`
+turns the wifi card's 802.11 power save off after iwd; the wi-fi menu
+(`mod+ctrl+w`) shows the wired link and `d` disconnects wifi.
+
 `modules/nixos/hyprland/` is the session: Hyprland + Quickshell from
 `pkgs-hypr`, config in `/etc/xdg/hypr` and `/etc/xdg/quickshell/hyprland`,
 QML shell/menus/widgets in `quickshell/`, helper scripts in
@@ -548,6 +554,10 @@ but if it fails to bind, `systemctl restart nginx` after xray is active.
   update. The craft AppImages are updated by `nix run .#update-craft-apps`.
 - Sops + git-crypt is double encryption for `secrets/**`; the working tree is
   plaintext, the git blob is encrypted. `git-crypt status` is the check.
+- The desktop prefers the cable automatically (metric 100 vs 600); no manual
+  switch. The wi-fi menu shows the wired row and `d` drops wifi. Power save is
+  a `wifi-powersave-off` oneshot, not an iwd setting: check with `iw dev wlan0
+  get power_save`.
 - The repo is public: commit messages must not name a host, domain, IP, port,
   VPN exit or routing rule. Code comments must not add new secrets.
 

@@ -1,4 +1,4 @@
-{ username, ... }:
+{ username, pkgs, ... }:
 
 let
   # DNS comes only from modules/nixos/doh, so DNS servers pushed by DHCP/RA
@@ -79,5 +79,28 @@ in
       "10-eth" = mkLink "enp14s0" 100;
       "20-wifi" = mkLink "wlan0" 600;
     };
+  };
+
+  # iwd leaves the mt7922's 802.11 power save on: the ap then drops the
+  # station as idle (deauth reason 4) and pings spike to tens of ms. iwd
+  # has no setting for it, so a oneshot turns it off once wlan0 is there.
+  # the loop covers the driver coming up after iwd
+  systemd.services.wifi-powersave-off = {
+    description = "Disable WiFi power saving";
+    wantedBy = [ "multi-user.target" ];
+    after = [ "iwd.service" ];
+    wants = [ "iwd.service" ];
+    unitConfig.ConditionPathExists = "/sys/class/net/wlan0";
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+    };
+    script = ''
+      for _ in $(${pkgs.coreutils}/bin/seq 1 30); do
+        ${pkgs.iw}/bin/iw dev wlan0 set power_save off && exit 0
+        ${pkgs.coreutils}/bin/sleep 1
+      done
+      exit 1
+    '';
   };
 }

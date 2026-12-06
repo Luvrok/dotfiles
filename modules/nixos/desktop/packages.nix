@@ -86,6 +86,7 @@
       iperf
       busybox
       iptables
+      iw
       mtr
       networkmanager
       nmap

@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 # wifi from iwd over d-bus, like the eww wifi menu. the device is iwd's
-# first station, none: no networks and an empty signal
+# first station, none: no networks and an empty signal. every line also
+# carries the wired link, {"name", "carrier", "active"}, active being the
+# interface the default route uses now
 #   wifi [scan]   the wifi menu's networks: a json line with what iwd knows
 #                 now, with scan a line every 0.5 s while iwd scans
-#                 {"dev", "scanning": bool, "networks": [{ssid, type,
-#                 connected, known, signal}]}
-#   wifi signal   the bar's: the connected network's signal or nothing
-# signal is dbm * 100, iwd already sorts by it
+#                 {"dev", "scanning": bool, "eth": {...}, "networks":
+#                 [{ssid, type, connected, known, signal}]}
+#   wifi signal   the bar's: "eth" when the wired link is the default route,
+#                 else the connected network's signal. signal is dbm * 100,
+#                 iwd already sorts by it
 set -u
 
 objects() {
@@ -23,15 +26,37 @@ ordered() {
   busctl --json=short call net.connman.iwd "$st" net.connman.iwd.Station GetOrderedNetworks 2>/dev/null || echo '{"data":[[]]}'
 }
 
+# the first en*/eth* interface, and whether the default route uses it
+eth_iface() {
+  ip -j link show 2>/dev/null \
+    | jq -r '.[] | select(.ifname | test("^(en|eth)")) | .ifname' \
+    | head -n1
+}
+
+eth_active() {
+  ip -j route get 1.1.1.1 2>/dev/null | jq -r '.[0].dev // empty'
+}
+
+eth_json() {
+  local name carrier active
+  name=$(eth_iface)
+  carrier=0
+  [ -n "$name" ] && [ "$(cat "/sys/class/net/$name/carrier" 2>/dev/null)" = 1 ] && carrier=1
+  active=$(eth_active)
+  jq -nc --arg name "$name" --arg active "$active" --argjson carrier "$carrier" \
+    '{name: $name, carrier: ($carrier == 1), active: ($name != "" and $active == $name)}'
+}
+
 list() {
   if [ -z "$st" ]; then
-    printf '{"dev":"","scanning":false,"networks":[]}\n'
+    printf '{"dev":"","scanning":false,"eth":%s,"networks":[]}\n' "$(eth_json)"
     return
   fi
   jq -nc --argjson objs "$(objects)" --argjson ord "$(ordered)" \
-    --arg dev "$dev" --argjson scanning "$1" '
+    --arg dev "$dev" --argjson scanning "$1" --argjson eth "$(eth_json)" '
     $objs.data[0] as $o
-    | {dev: $dev, scanning: $scanning, networks: [$ord.data[0][] | . as [$path, $sig]
+    | {dev: $dev, scanning: $scanning, eth: $eth,
+       networks: [$ord.data[0][] | . as [$path, $sig]
         | $o[$path]["net.connman.iwd.Network"] as $n
         | select($n != null)
         | {
@@ -45,6 +70,10 @@ list() {
 
 case ${1:-} in
   signal)
+    active=$(eth_active)
+    case "$active" in
+      en*|eth*) echo eth; exit 0 ;;
+    esac
     [ -n "$st" ] || exit 0
     jq -r --argjson objs "$(objects)" '$objs.data[0] as $o | .data[0][]
       | select($o[.[0]]["net.connman.iwd.Network"].Connected.data == true) | .[1]' <<<"$(ordered)" | head -n1

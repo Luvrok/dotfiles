@@ -392,8 +392,8 @@ PanelWindow {
             }
             Sep {}
 
-            // wifi signal from iwd (scripts/wifi), hidden while offline or
-            // without wifi (barnard has none)
+            // wifi signal from iwd, or the ethernet icon when the cable is
+            // the default route (scripts/wifi signal), hidden while offline
             Label {
                 id: wifi
                 visible: text !== ""
@@ -403,8 +403,13 @@ PanelWindow {
                     command: ["bash", Quickshell.shellPath("scripts/wifi"), "signal"]
                     stdout: StdioCollector {
                         onStreamFinished: {
+                            const v = text.trim();
+                            if (v === "eth") {
+                                wifi.text = "\u{f0200}";
+                                return;
+                            }
                             // dbm * 100
-                            const dbm = parseInt(text) / 100;
+                            const dbm = parseInt(v) / 100;
                             wifi.text = isNaN(dbm) ? "" : dbm >= -50 ? "\u{f0928}" : dbm >= -60 ? "\u{f0925}" : dbm >= -70 ? "\u{f0922}" : dbm >= -80 ? "\u{f091f}" : "\u{f092b}";
                         }
                     }
