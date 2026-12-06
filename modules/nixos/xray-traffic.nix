@@ -1,3 +1,8 @@
+# per-user xray traffic accounting. the sampler asks the stats api with
+# reset=true every few minutes and appends the slice to a monthly tsv; the
+# xray-traffic command reads those files. the user list is not here: the
+# sampler groups whatever emails the api reports, so adding or removing a
+# client in the xray config needs no change on this side.
 {
   config,
   lib,
@@ -6,6 +11,8 @@
 }:
 
 let
+  cfg = config.services.xray-traffic;
+
   dir = "/var/lib/xray-traffic";
 
   # xray keeps counters, not history: the sampler asks with reset=true, so
@@ -13,21 +20,31 @@ let
   # to a monthly tsv. missing a run loses that slice, nothing else.
   #
   # xray leaves `value` out entirely when a counter is still zero, so it must
-  # never reach tonumber as null: that made jq exit 5 and the whole sample die
-  # for as long as any of the eight users was idle
+  # never reach tonumber as null. the capture also keeps an email that itself
+  # contains ">>>" in one piece.
   sampler = pkgs.writeShellApplication {
     name = "xray-traffic-sample";
     runtimeInputs = [
       pkgs.coreutils
+      pkgs.util-linux
       pkgs.jq
-      pkgs.xray
+      config.services.xray.package
     ];
     text = ''
       set -euo pipefail
       dir=${dir}
+      api=${lib.escapeShellArg cfg.apiAddress}
       install -d -m 0755 "$dir"
 
-      if ! stats=$(xray api statsquery --server=127.0.0.1:10085 -pattern 'user>>>' -reset=true); then
+      # a manual run must not overlap the timer: both would reset counters
+      # and split one slice in two
+      exec 9>"$dir/.lock"
+      if ! flock -n 9; then
+        echo "another sampler is running, skipping this run" >&2
+        exit 0
+      fi
+
+      if ! stats=$(xray api statsquery --server="$api" -pattern 'user>>>' -reset=true); then
         echo "statsquery failed, this slice is lost" >&2
         exit 0
       fi
@@ -38,12 +55,16 @@ let
 
       # a reset already happened in xray, so a half-written sample is bytes
       # lost for good: build the rows in a temp file and append them in one go
-      tmp=$(mktemp)
+      tmp=$(mktemp "$dir/.sample.XXXXXX")
       trap 'rm -f "$tmp"' EXIT
 
       printf '%s' "$stats" | jq -r --arg ts "$ts" '
-        [ .stat[]? | select(.name | startswith("user>>>")) | { name: .name, value: ((.value // "0") | tonumber) } ]
-        | map(. + { email: (.name | split(">>>")[1]), kind: (.name | split(">>>")[3]) })
+        [ .stat[]?
+          | . as $s
+          | (try ($s.name | capture("^user>>>(?<email>.+)>>>traffic>>>(?<kind>uplink|downlink)$")) catch null) as $m
+          | select($m != null)
+          | { email: $m.email, kind: $m.kind, value: (($s.value // "0") | tonumber? // 0) }
+        ]
         | group_by(.email)
         | .[]
         | {
@@ -51,7 +72,7 @@ let
             up: ([ .[] | select(.kind == "uplink") | .value ] | add // 0),
             down: ([ .[] | select(.kind == "downlink") | .value ] | add // 0)
           }
-        | select(.email != null and (.up > 0 or .down > 0))
+        | select(.email != "" and (.up > 0 or .down > 0))
         | "\($ts)\t\(.email)\t\(.up)\t\(.down)"
       ' > "$tmp"
 
@@ -70,6 +91,7 @@ let
     ];
     text = ''
       set -euo pipefail
+      export LC_ALL=C
       dir=''${XRAY_TRAFFIC_DIR:-${dir}}
       mode=user
       window=days
@@ -95,7 +117,7 @@ let
           -d)
             mode=day
             shift
-            if [ $# -gt 0 ] && [[ "$1" =~ ^[0-9]+$ ]]; then
+            if [ $# -gt 0 ] && [[ "$1" =~ ^[1-9][0-9]*$ ]]; then
               days=$1
               shift
             fi
@@ -104,7 +126,7 @@ let
             mode=user
             window=months
             shift
-            if [ $# -gt 0 ] && [[ "$1" =~ ^[0-9]+$ ]]; then
+            if [ $# -gt 0 ] && [[ "$1" =~ ^[1-9][0-9]*$ ]]; then
               months=$1
               shift
             fi
@@ -154,7 +176,8 @@ let
       true
 
       cat "$dir"/*.tsv |
-        awk -F'\t' -v mode="$mode" -v cutoff="$cutoff" -v who="$who" '
+        WHO="$who" awk -F'\t' -v mode="$mode" -v cutoff="$cutoff" '
+          BEGIN { who = ENVIRON["WHO"] }
           {
             day = substr($1, 1, 10)
             if (who != "" && $2 != who) next
@@ -209,23 +232,46 @@ let
   };
 in
 {
-  systemd.services.xray-traffic = {
-    description = "Sample per-user traffic from the xray api";
-    wants = [ "xray.service" ];
-    after = [ "xray.service" ];
-    serviceConfig = {
-      Type = "oneshot";
-      ExecStart = lib.getExe sampler;
+  options.services.xray-traffic = {
+    enable = lib.mkEnableOption "per-user xray traffic accounting";
+
+    apiAddress = lib.mkOption {
+      type = lib.types.str;
+      default = "127.0.0.1:10085";
+      description = ''
+        The xray api endpoint that serves StatsService. The same address has
+        to be set in the xray config; it is not read from there because that
+        config may be a sops secret.
+      '';
     };
   };
 
-  systemd.timers.xray-traffic = {
-    wantedBy = [ "timers.target" ];
-    timerConfig = {
-      OnBootSec = "2min";
-      OnUnitActiveSec = "5min";
-    };
-  };
+  config = lib.mkIf cfg.enable {
+    assertions = [
+      {
+        assertion = config.services.xray.enable;
+        message = "services.xray-traffic needs services.xray.enable";
+      }
+    ];
 
-  environment.systemPackages = [ cli ];
+    systemd.services.xray-traffic = {
+      description = "Sample per-user traffic from the xray api";
+      wants = [ "xray.service" ];
+      after = [ "xray.service" ];
+      serviceConfig = {
+        Type = "oneshot";
+        ExecStart = lib.getExe sampler;
+      };
+    };
+
+    systemd.timers.xray-traffic = {
+      wantedBy = [ "timers.target" ];
+      timerConfig = {
+        OnBootSec = "2min";
+        OnUnitActiveSec = "5min";
+      };
+    };
+
+    environment.systemPackages = [ cli ];
+  };
 }

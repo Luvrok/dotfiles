@@ -7,7 +7,6 @@
     ./network.nix
     ./camouflage.nix
     ./xray-users.nix
-    ./xray-traffic.nix
   ];
 
   # the host key derived from /etc/ssh/ssh_host_ed25519_key is the recipient
@@ -63,6 +62,9 @@
     enable = true;
     settingsFile = ./xray.json;
   };
+
+  # xray.json has the matching stats api on 127.0.0.1:10085
+  services.xray-traffic.enable = true;
 
   systemd.services.xray = {
     serviceConfig = {

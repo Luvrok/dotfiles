@@ -9,5 +9,6 @@
     ./small-disk.nix
     ./kiss-worker.nix
     ./xray-geodata.nix
+    ./xray-traffic.nix
   ];
 }

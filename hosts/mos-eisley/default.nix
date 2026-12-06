@@ -69,6 +69,9 @@
     settingsFile = config.sops.secrets."xray/config".path;
   };
 
+  # the sops xray config has the matching stats api on 127.0.0.1:10085
+  services.xray-traffic.enable = true;
+
   systemd.services.xray = lib.mkIf config.services.xray.enable {
     serviceConfig = {
       RuntimeDirectory = "xray";
