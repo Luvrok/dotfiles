@@ -33,8 +33,8 @@ modules/home/              home-manager modules (barnard, dash)
 secrets/                   sops files and git-crypt material
 ```
 
-`README.md` is empty; this file is the human/agent map. `nixos/` has no active
-modules.
+`README.md` is the short human entry point; this file is the detailed map.
+`nixos/` has no active modules.
 
 ## 2. Hosts
 
