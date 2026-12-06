@@ -22,8 +22,9 @@ Singleton {
     readonly property color urgent: "#cc241d"
     readonly property color hover: "#40d65d0e"
     readonly property string barFont: "JetBrainsMonoNL NFP"
-    // px: 14 is the eww bar's 10pt plus a bit
-    readonly property int barFontSize: 14
-    // px: 26 is about 6 mm on the 27" 1440p panel
-    readonly property int barHeight: 26
+    // px: 16 is ~10.5 pt at the panel's 110 dpi, the same physical size as
+    // 14 was at 96
+    readonly property int barFontSize: 16
+    // px: 28 is ~6.4 mm tall and leaves room around a 21 px line
+    readonly property int barHeight: 28
 }
