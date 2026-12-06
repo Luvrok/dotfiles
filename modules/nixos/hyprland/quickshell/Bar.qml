@@ -249,9 +249,19 @@ PanelWindow {
             rightPadding: 6
             leftPadding: 6
 
-            // keyboard: left click switches
+            // the loaded local model and its decode speed (widgets/LlamaBar.qml)
+            LlamaBar {
+                id: llama
+                barHeight: bar.height
+            }
+            Sep {
+                visible: llama.visible
+            }
+
+            // keyboard: left click switches. no leading space: the sep before
+            // it already pads, and the row has its own left padding
             Label {
-                text: ` [${Hypr.layout}]`
+                text: `[${Hypr.layout}]`
                 MouseArea {
                     anchors.fill: parent
                     onClicked: Quickshell.execDetached(["hyprctl", "switchxkblayout", "current", "next"])
@@ -267,15 +277,6 @@ PanelWindow {
             }
             Sep {
                 visible: jarvis.visible
-            }
-
-            // the loaded local model and its decode speed (widgets/LlamaBar.qml)
-            LlamaBar {
-                id: llama
-                barHeight: bar.height
-            }
-            Sep {
-                visible: llama.visible
             }
 
             // the switches that are on (vpn, zapret, dnscrypt, rutracker), a

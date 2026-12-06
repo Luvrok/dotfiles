@@ -24,5 +24,6 @@ Singleton {
     readonly property string barFont: "JetBrainsMonoNL NFP"
     // px: 14 is the eww bar's 10pt plus a bit
     readonly property int barFontSize: 14
-    readonly property int barHeight: 24
+    // px: 26 is about 6 mm on the 27" 1440p panel
+    readonly property int barHeight: 26
 }
