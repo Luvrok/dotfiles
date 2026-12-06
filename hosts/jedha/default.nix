@@ -1,4 +1,9 @@
-{ pkgs, inputs, ... }:
+{
+  config,
+  pkgs,
+  inputs,
+  ...
+}:
 
 {
   imports = [
@@ -29,6 +34,14 @@
   sops.defaultSopsFile = ../../secrets/barnard.yaml;
   sops.defaultSopsFormat = "yaml";
   sops.age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
+
+  # the client config has the vless ids, so it lives in its own sops file
+  # instead of being copied to the nix store as a plain file
+  sops.secrets."xray/config" = {
+    sopsFile = ../../secrets/jedha.yaml;
+    mode = "0400";
+    restartUnits = [ "xray.service" ];
+  };
 
   services = {
     vnstat.enable = true;
@@ -98,7 +111,7 @@
 
   services.xray = {
     enable = true;
-    settingsFile = ./xray.json;
+    settingsFile = config.sops.secrets."xray/config".path;
   };
 
   environment.systemPackages = with pkgs; [
