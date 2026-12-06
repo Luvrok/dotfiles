@@ -4,8 +4,9 @@
 logLevel: info
 logToStdout: both
 healthCheckTimeout: 300
-# unloading drops the prompt cache, so pi's next turn reads the whole context again
-globalTTL: 120
+# unloading drops the prompt cache, so pi's next turn reads the whole context again.
+# text models idle for ten minutes; the image models keep their own 120 and jarvis its 600
+globalTTL: 600
 includeAliasesInList: true
 
 # sampling in cmd is only a default, pi sends its own per thinking level
