@@ -3,6 +3,7 @@ return {
 	event = "VeryLazy",
 	opts = {
 		spec = {
+			{ "<leader>a", group = "opencode" },
 			{ "<leader>h", group = "git hunks" },
 			{ "<leader>f", group = "format" },
 			{ "<leader>l", group = "lazygit" },

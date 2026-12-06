@@ -56,6 +56,12 @@ return {
 				},
 			},
 		},
+
+		-- the opencode ask input and select picker (plugins/opencode.lua),
+		-- and the right-side terminal the tui runs in
+		input = { enabled = true },
+		picker = { enabled = true },
+		terminal = { enabled = true },
 	},
 
 	init = function()
