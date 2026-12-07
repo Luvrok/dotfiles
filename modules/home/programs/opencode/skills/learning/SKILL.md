@@ -41,7 +41,8 @@ review; `Learning::<slug>` is the focused deck. Details are in
 
 ## Session loop
 
-1. Queue. Read due gaps and, if Anki is up, due cards for `Learning::<slug>`.
+1. Queue. Open the session file with `Status: open`. Read due gaps and, if Anki
+   is up, due cards for `Learning::<slug>`.
 2. Warm-up. Three questions from the last session or the oldest gaps, no notes.
 3. Diagnose. Three questions on today's objective, one of them a transfer item.
 4. Teach one chunk. Worked example for a new procedure, problem first for a
@@ -51,13 +52,33 @@ review; `Learning::<slug>` is the focused deck. Details are in
 6. Independent task. One real task with an objective check: test, command,
    file state, `systemctl`, `restic check`, rubric. Run the check.
 7. Teach-back. The user explains the hardest part; probe what they glossed over.
-8. Log. Update the topic file, `gaps.md`, and `learning-index.md`. Flush the
-   card buffer in the mode from `profile.md` (default `auto`): select up to 5,
-   dedupe, add, report one line.
-9. Close. One to three concrete next actions with dates.
+8. Log. Update the topic file, `gaps.md`, and `learning-index.md` after each
+   concept. Flush the card buffer at each checkpoint and at the close, in the
+   mode from `profile.md` (default `auto`): select up to 5, dedupe, add, report
+   one line.
+9. Close. Change the session file's `Status` to `closed`, one to three concrete
+   next actions with dates.
 
 Short session: queue, warm-up, one gap, one new concept. Long session: project or
 lab, independent task, teach-back, review.
+
+## Session boundary
+
+A session is one topic block, not the whole chat. It ends on one of three
+signals:
+
+1. The user says stop, enough, finish, later, or switches to another task.
+2. The block is complete: diagnostic, teach, independent task, teach-back.
+3. The time or scope budget the user named is reached.
+
+At the start, open the session file with `Status: open` and name the block. At
+the end, run the close: summary, state update, card flush, next action, and
+`Status: closed`.
+
+If the window closes without a close, the next session sees `Status: open`,
+asks one recovery question, flushes pending cards, and closes the old block.
+That is why state and cards are checkpointed after each concept, not only at
+the end.
 
 ## Anki
 

@@ -73,6 +73,13 @@ is above about 100 cards, add 0-2 and say why. If the user wants more, queue
 them in the session log and add them later. A large card dump makes the review
 queue unmanageable and hides the real gaps.
 
+## Checkpoint flush
+
+After each concept or independent task, flush the buffer if it has one to three
+cards. In `auto` mode this is silent except for a one-line report. The session
+close is the final flush, not the only write. If the window closes, only the
+current buffer is at risk, not the whole session.
+
 ## Anki MCP flow
 
 The addon exposes a local HTTP MCP. Check the tool schema for exact fields.

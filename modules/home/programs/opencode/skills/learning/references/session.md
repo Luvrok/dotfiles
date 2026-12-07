@@ -30,6 +30,43 @@ Open with the due queue, then a brain dump:
 - Anything recalled correctly counts as evidence for that concept.
 - Anything missing goes to the warm-up, not to a lecture.
 
+## Session boundary
+
+A session is one topic block, not the whole chat. At the start, name the block:
+one objective, one practice, and the expected length. Write `Status: open` in
+the session file.
+
+The block ends on one of these signals:
+
+- Explicit: "всё", "хватит", "закончили", "на сегодня", "стоп", "потом",
+  "переключимся".
+- Structural: the block is complete, including the teach-back.
+- Budget: the time or scope the user named is reached. If it is a time budget,
+  check `date` at checkpoints; do not guess elapsed time.
+
+On any signal, close the block:
+
+1. Teach-back and a three-bullet summary.
+2. Update the topic, `gaps.md`, and `learning-index.md`.
+3. Flush the card buffer.
+4. Name the next action and date.
+5. Change the block's top `Status: open` to `Status: closed`.
+
+If the block is complete and the user did not say stop, say "Блок закрыт. Ещё
+один или заканчиваем?" Do not drift into a new topic without closing the old
+block.
+
+If the user disappears without a close, the session file stays `Status: open`.
+The next session asks one recovery question, flushes pending cards and closes
+the old block.
+
+Checkpoint after each concept: update evidence and flush one to three cards.
+The close is the final flush, not the only write. A closed window can lose the
+current buffer, not the whole session.
+
+A long chat can contain several blocks. Close one before opening another; each
+block has its own start and end in the session file.
+
 ## Teach loop
 
 For each new concept:

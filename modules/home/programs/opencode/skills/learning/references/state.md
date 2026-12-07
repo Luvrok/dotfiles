@@ -119,13 +119,19 @@ Levels: `recall`, `explain`, `apply`, `transfer`, `retained`. Status: `new`,
 Append-only log for the day. Multiple sessions can share one file.
 
 ```markdown
-## Session 2026-12-07
+## Session 2026-12-07 14:10
 
 > Topic, length, energy if relevant.
+
+Status: open
 
 ### Focus
 
 - What was attempted.
+
+### Checkpoints
+
+- 14:25 concept, evidence, cards flushed.
 
 ### Evidence
 
@@ -145,11 +151,24 @@ Append-only log for the day. Multiple sessions can share one file.
 ### Next
 
 - One to three concrete actions with dates.
+
+### Close
+
+- Closed at 15:00.
+- Final card flush: 3 added, 1 pending.
 ```
+
+At the close, change the block's top `Status: open` to `Status: closed`. A
+session file can hold several blocks. Each block has its own heading and
+`Status`. The last block stays `open` if the user disappeared; the next session
+uses it for recovery.
 
 ## Update rules
 
 - Read state before the first question; write it before the session ends.
+- Open each block with `Status: open`; change that line to `Status: closed` at
+  the close.
+- Checkpoint after each concept: evidence and card flush, not only at the close.
 - Append evidence; do not rewrite history. Correct a wrong row, keep the date.
 - One gap per row. Split a vague gap into two specific ones.
 - Do not mark `mastered` from one correct answer. Use varied evidence and a
