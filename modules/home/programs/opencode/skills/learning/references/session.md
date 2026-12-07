@@ -1,5 +1,12 @@
 # Session scripts
 
+## Topic picker
+
+Read `learning-index.md` and show the topics with status and next review, plus
+`new topic`. Let the user choose. If the topic is new, create the topic file,
+the index row and the deck `Learning::<slug>` before the calibration. If the
+topic appears mid-session, queue it and finish the current session.
+
 ## New topic
 
 Calibration interview, one question at a time, 3-6 questions:
@@ -17,6 +24,8 @@ calibration level, not at zero.
 
 Open with the due queue, then a brain dump:
 
+- Review due cards for 5-10 minutes, maximum about 20 cards. If the backlog is
+  larger, stop at 20 and say so.
 - "Without looking: tell me everything you remember about X."
 - Anything recalled correctly counts as evidence for that concept.
 - Anything missing goes to the warm-up, not to a lecture.
@@ -56,8 +65,18 @@ Once two concepts are live, mix them:
 2. The learner writes the summary, not the tutor: three bullets in their own
    words. The tutor corrects and names what was missed.
 3. Update the topic file, `gaps.md`, and `learning-index.md`.
-4. Propose 3-5 Anki cards and get approval.
+4. Flush the card buffer in the mode from `profile.md` (default `auto`).
 5. Name the next session: date, due cards, one concrete action.
+
+## Card flush
+
+- `auto`: select up to 5 cards, dedupe, add, and report one line. Do not wait for
+  approval. The user can veto a card afterwards.
+- `ask`: show the fronts and backs, then add after approval.
+- `off`: only on explicit request.
+- If Anki is closed, write the cards to the session file as `pending`; flush at
+  the next session.
+- If the due backlog across `Learning` is above about 100, add 0-2 and say why.
 
 ## Short and long sessions
 

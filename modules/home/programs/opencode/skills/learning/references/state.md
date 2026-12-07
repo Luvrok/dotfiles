@@ -28,15 +28,34 @@ The dashboard, not a log. Keep it short.
 
 ### Topics
 
-| Topic | File | Status | Next | Last session |
-|---|---|---|---|---|
-| restic + systemd | [[restic-systemd]] | learning | 2026-12-10 | 2026-12-07 |
+| Topic | File | Deck | Status | Next | Last session |
+|---|---|---|---|---|---|
+| restic + systemd | [[restic-systemd]] | `Learning::restic-systemd` | learning | 2026-12-10 | 2026-12-07 |
 
 ### Queue
 
 - Gaps: [[gaps]]
 - Profile: [[profile]]
 ```
+
+## profile.md
+
+Preferences and defaults. The skill reads this before a session.
+
+```markdown
+### Preferences
+
+- Language, format, resources, Anki.
+
+### Anki
+
+- Card mode: auto
+- Deck prefix: `Learning::`
+- Note type: Basic
+- Max new cards per session: 5
+```
+
+Card mode: `auto`, `ask`, or `off`. Default `auto`.
 
 ## gaps.md
 
@@ -80,6 +99,12 @@ topic file points to it and does not duplicate it.
 
 - Primary source with date or version.
 
+### Anki
+
+- Deck: `Learning::<slug>`
+- Note type: Basic
+- Card mode: from [[profile]]
+
 ### Related
 
 - [[learning-index]]
@@ -112,7 +137,10 @@ Append-only log for the day. Multiple sessions can share one file.
 
 ### Cards
 
-- Proposed or added cards, with deck and tags.
+- Mode: auto, ask, or off.
+- Added: count and fronts, with deck and tags.
+- Skipped: near-duplicates or low-value cards.
+- Pending: cards queued while Anki was closed.
 
 ### Next
 
@@ -128,6 +156,9 @@ Append-only log for the day. Multiple sessions can share one file.
   delayed re-test.
 - If a card and a gap describe the same thing, keep the gap for the skill and
   the card for the atomic fact. Do not duplicate the whole explanation.
+- Pending cards flush at the start of the next session before new cards.
+- Card mode lives in `profile.md`; a session override does not rewrite the
+  profile unless the user says so.
 - Weekly: read `gaps.md`, close what is done, re-test what is due, update
   `learning-index.md`.
 - If the state grows past a screen, archive closed gaps to the topic file and
