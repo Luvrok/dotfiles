@@ -130,7 +130,8 @@ Other shared modules:
   validated at build time from `config.yaml`; models/aliases/contexts live
   there. ROCm/Vulkan choice and the iGPU hiding are in `default.nix`.
 - `llama-swap/searxng.nix` — SearXNG on `127.0.0.1:11433`, outgoing through
-  xray `10808`; the agent web search tool.
+  xray `10808`; the agent web search tool. DuckDuckGo and Wikidata are removed:
+  both answer with a captcha or 403 through the proxy.
 - `docs-mcp` — docs index container, MCP on `127.0.0.1:6280`, embeddings from
   llama-swap, sources in `sources.nix`. Read-only for agents; refreshed by
   hand from the bar.

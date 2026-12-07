@@ -44,7 +44,19 @@ in
         extra_proxy_timeout = 5;
       };
 
-      search.formats = [ "html" "json" ];
+      # duckduckgo returns a captcha and wikidata a 403 through the vpn
+      # proxy; keeping them only adds failed requests and warnings
+      use_default_settings = {
+        engines.remove = [
+          "duckduckgo"
+          "wikidata"
+        ];
+      };
+
+      search.formats = [
+        "html"
+        "json"
+      ];
       ui.default_locale = "en";
     };
   };
