@@ -189,7 +189,9 @@ Host-specific pieces:
   `.Xresources`, cursor, termfilechooser config.
 
 `opencode` and `pi` are local agents. Both go through xray `10808`; their MCP
-servers are docs/notes/context7/SearXNG and the craft apps. The opencode config
+servers are docs/notes/context7/SearXNG and the craft apps. `mcp-searxng` reads
+blocked pages through the local FlareSolverr; the search engines themselves
+still go through the proxy. The opencode config
 is a store file, read-only: edit `modules/home/programs/opencode/opencode.json`
 and the module, never the installed copy. Its permission table denies reading
 `~/.ssh`, `~/.gnupg`, sops paths and `/run/secrets`. `pi` copies
@@ -347,6 +349,7 @@ LAN-only; the firewalls are in §9.
 | desktop/jedha | xray mixed | 127.0.0.1:10808 | client proxy |
 | desktop | llama-swap | 127.0.0.1:11434 | local models |
 | desktop | SearXNG | 127.0.0.1:11433 | web search |
+| desktop | FlareSolverr | 127.0.0.1:8191 | browser solver for mcp-searxng |
 | barnard | docs/notes MCP | 127.0.0.1:6280/6281 | read-only |
 | barnard | llama-embed-gpu (manual) | 127.0.0.1:5801 | GPU embed for the bar's index update, not enabled at boot |
 | jedha | navidrome | 127.0.0.1:4533 | music |
@@ -551,6 +554,9 @@ but if it fails to bind, `systemctl restart nginx` after xray is active.
 - `opencode`'s config is a store symlink; edit the module. `pi` overwrites
   `settings.json`/`mcp.json` on switch. Both use xray `10808`; loopback is
   direct.
+- `mcp-searxng` sends every uncached `web_url_read` through FlareSolverr first;
+  a hard Cloudflare page can take up to a minute. Search engines are separate:
+  they still go through xray and their own rate limits.
 - `vault-git` commits the Obsidian vault every 10 min and the Obsidian plugin
   also commits; don't edit `.obsidian` or vault git internals.
 - `qBittorrent`/`metube`/`betanin`/`beets` share media dirs and group `media`;

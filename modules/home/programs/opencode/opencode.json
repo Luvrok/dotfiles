@@ -167,7 +167,10 @@
         "mcp-searxng"
       ],
       "environment": {
-        "SEARXNG_URL": "http://127.0.0.1:11433"
+        "SEARXNG_URL": "http://127.0.0.1:11433",
+        "FLARESOLVERR_URL": "http://127.0.0.1:8191",
+        "FLARESOLVERR_TIMEOUT_MS": "60000",
+        "FLARESOLVERR_MAX_CONCURRENT_REQUESTS": "1"
       },
       "enabled": true
     },
