@@ -91,6 +91,7 @@ in
     "opencode/skills/wiki".source = ./skills/wiki;
     "opencode/skills/memory".source = ./skills/memory;
     "opencode/skills/qwen-generate".source = ./skills/qwen-generate;
+    "opencode/skills/learning".source = ./skills/learning;
     "opencode/skills/web-screenshot".source = ./skills/web-screenshot;
     "opencode/skills/electron-app".source = ./skills/electron-app;
     "opencode/skills/web-diagrams".source = ./skills/web-diagrams;

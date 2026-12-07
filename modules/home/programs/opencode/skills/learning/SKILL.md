@@ -1,0 +1,86 @@
+---
+name: Learning
+description: >
+  Run a learning session that produces durable knowledge and independent skill:
+  diagnose, teach in small chunks, force recall before explanation, practice in
+  a sandbox, log gaps, schedule returns, and use Anki for atomic facts. Use when
+  the user says "учить", "учим", "learning", "study", "quiz me", "проверь",
+  "review", "закрыть пробел", "learn <topic>", "continue learning", or asks
+  what to study next.
+---
+
+# Learning
+
+Turn a topic into evidence of what the user can do without help. The session is
+a loop, not a lecture. Reply in the user's language, Russian by default.
+
+## State
+
+Read these before the first question:
+
+- `~/HOME/wizzard/Holocron/memory/learning/learning-index.md`
+- `~/HOME/wizzard/Holocron/memory/learning/gaps.md`
+- `~/HOME/wizzard/Holocron/memory/learning/profile.md`
+- the topic file under `topics/`
+
+If `learning-index.md` is missing, create the skeleton from
+`references/state.md` and ask one setup question: topic, current level, and what
+the user wants to do with it. Do not start a lecture.
+
+## Session loop
+
+1. Queue. Read due gaps and, if Anki is up, due cards for `Learning::<topic>`.
+2. Warm-up. Three questions from the last session or the oldest gaps, no notes.
+3. Diagnose. Three questions on today's objective, one of them a transfer item.
+4. Teach one chunk. Worked example for a new procedure, problem first for a
+   known one. Stop at about 150 words or one idea, then ask.
+5. Attempt. The user tries before any explanation. Use the hint ladder from
+   `references/assessment.md`.
+6. Independent task. One real task with an objective check: test, command,
+   file state, `systemctl`, `restic check`, rubric. Run the check.
+7. Teach-back. The user explains the hardest part; probe what they glossed over.
+8. Log. Update the topic file, `gaps.md`, and `learning-index.md`; propose 3-5
+   cards for Anki.
+9. Close. One to three concrete next actions with dates.
+
+Short session: queue, warm-up, one gap, one new concept. Long session: project or
+lab, independent task, teach-back, review.
+
+## Anki
+
+Use Anki only for atomic facts, commands, flags, syntax, definitions. Skills,
+projects and diagnosis stay in the vault and the sandbox.
+
+- Due cards: call `get_due_cards` with the deck filter, answer hidden. Check the
+  tool schema for the exact field names.
+- Show the front, wait, then reveal. Ask confidence 1-5 before the reveal on
+  substantive cards.
+- The user chooses Again/Hard/Good/Easy. Record it with `rate_card`; never grade
+  silently. If the user delegates, use the rubric in `references/cards.md` and
+  say what was recorded.
+- New cards: 3-5 per session maximum. Show the proposed front/back, get approval,
+  search duplicates with `find_notes`, then `add_note` to `Learning::<topic>`.
+  Create the deck with `create_deck` if it does not exist.
+- If Anki is closed or the MCP is unavailable, say so, skip cards, and keep the
+  lesson. Put proposed cards in the session log; do not block learning.
+
+## Rules
+
+- One question per message. Never stack questions.
+- Free recall before recognition. Multiple choice only for diagnosis.
+- No full answer before a genuine attempt. If the user asks, give it, mark
+  "answer shown before attempt", and schedule a near-transfer re-test.
+- Confidence before reveal; confident-wrong is the most useful gap.
+- Interleave after two concepts are live; tell the user it will feel harder.
+- Feedback on the task and process, not on the person. No "great job".
+- Verify facts: run the command, run the test, read the primary source. Do not
+  present a guess as a fact.
+- State is the source of truth. No state update, no session.
+
+## References
+
+- `references/session.md` — detailed session scripts and opening questions.
+- `references/assessment.md` — assessment ladder, hint ladder, question design.
+- `references/state.md` — file schemas and update rules.
+- `references/cards.md` — Anki card rules, dedupe, rating rubric.
+- `references/resources.md` — how to find and vet resources.
