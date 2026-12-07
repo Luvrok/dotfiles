@@ -83,7 +83,7 @@
         "qwen4": {
           "name": "Qwen4 35B-A3B",
           "tool_call": true,
-          "limit": { "context": 122880, "output": 65536 },
+          "limit": { "context": 131072, "output": 65536 },
           "modalities": {
             "input": ["text", "image"],
             "output": ["text"]
@@ -92,7 +92,7 @@
         "qwen4-coding": {
           "name": "Qwen4 35B-A3B coding",
           "tool_call": true,
-          "limit": { "context": 98304, "output": 65536 },
+          "limit": { "context": 131072, "output": 65536 },
           "modalities": {
             "input": ["text", "image"],
             "output": ["text"]
@@ -101,7 +101,7 @@
         "qwen4-q4": {
           "name": "Qwen4 35B-A3B quality",
           "tool_call": true,
-          "limit": { "context": 98304, "output": 65536 },
+          "limit": { "context": 131072, "output": 65536 },
           "modalities": {
             "input": ["text", "image"],
             "output": ["text"]
@@ -110,7 +110,11 @@
         "qwen4-fast": {
           "name": "Qwen4 35B-A3B fast",
           "tool_call": true,
-          "limit": { "context": 98304, "output": 65536 }
+          "limit": { "context": 131072, "output": 65536 },
+          "modalities": {
+            "input": ["text", "image"],
+            "output": ["text"]
+          }
         },
         "gemma-26b": {
           "name": "Gemma 4 26B-A4B",

@@ -210,20 +210,23 @@ models:
     <<: *inkling-filters
 
   # qwen4: 35B total, 3B active, hybrid attention (10 of 40 layers keep kv),
-  # so 120k in q4_0 is about 0.7 GiB. vulkan beats rocm on this card (102 vs
-  # 66 t/s on qwen4-fast), and mtp drafts add about 20% on top (123 t/s).
-  # the engram shard is the second file and stays file-backed on the ssd;
-  # -m takes the first shard, llama.cpp opens the second itself.
-  # --moe-cache-mib keeps hot experts on the gpu for the variants that spill
+  # so 131k in q4_0 is about 0.7 GiB, 0.88 with the mtp head. vulkan beats
+  # rocm on this card (102 vs 66 t/s on qwen4-fast), and mtp drafts add about
+  # 20% on top (123 t/s). the mmproj stays on the gpu: it costs 0.86 GiB, and
+  # the 4-bit variants are already at the ceiling (96k peaks at 15.7 of 16
+  # GiB), so 131k plus the projector moves ~1 GiB of experts to ram through
+  # --fit. vision is faster, decode a little slower. the engram shard is the
+  # second file and stays file-backed on the ssd; -m takes the first shard,
+  # llama.cpp opens the second itself. --moe-cache-mib keeps hot experts on
+  # the gpu for the variants that spill
   "qwen4":
-    description: "Qwen4-35B-A3B UD-Q3_K_XL, Vulkan, 120K. Vision, 3B active."
+    description: "Qwen4-35B-A3B UD-Q3_K_XL, Vulkan, 128K. Vision, 3B active."
     cmd: |
       ${chat}
       -m ${models}/qwen4-35b-a3b/UD-Q3_K_XL/Qwen4-35B-A3B-UD-Q3_K_XL-00001-of-00002.gguf
       --mmproj ${models}/qwen4-35b-a3b/mmproj-BF16.gguf
-      --no-mmproj-offload
       --image-min-tokens 1024
-      --ctx-size 122880
+      --ctx-size 131072
       -fa on --cache-type-k q4_0 --cache-type-v q4_0
       --moe-cache-mib 2048
       --spec-type draft-mtp,ngram-mod --spec-draft-n-max 2
@@ -234,14 +237,13 @@ models:
   # engram shard of qwen4 through a hardlink after the move, so only the
   # first shard is downloaded
   "qwen4-coding":
-    description: "Qwen4-35B-A3B UD-IQ4_XS, Vulkan, 96K. Coding, 4-bit."
+    description: "Qwen4-35B-A3B UD-IQ4_XS, Vulkan, 128K. Coding, 4-bit."
     cmd: |
       ${chat}
       -m ${models}/qwen4-35b-a3b/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf
       --mmproj ${models}/qwen4-35b-a3b/mmproj-BF16.gguf
-      --no-mmproj-offload
       --image-min-tokens 1024
-      --ctx-size 98304
+      --ctx-size 131072
       -fa on --cache-type-k q4_0 --cache-type-v q4_0
       --moe-cache-mib 2048
       --spec-type draft-mtp,ngram-mod --spec-draft-n-max 2
@@ -249,14 +251,13 @@ models:
     <<: *qwen-filters
 
   "qwen4-q4":
-    description: "Qwen4-35B-A3B UD-Q4_K_XL, Vulkan, 96K. Best 4-bit quality."
+    description: "Qwen4-35B-A3B UD-Q4_K_XL, Vulkan, 128K. Best 4-bit quality."
     cmd: |
       ${chat}
       -m ${models}/qwen4-35b-a3b/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
       --mmproj ${models}/qwen4-35b-a3b/mmproj-BF16.gguf
-      --no-mmproj-offload
       --image-min-tokens 1024
-      --ctx-size 98304
+      --ctx-size 131072
       -fa on --cache-type-k q4_0 --cache-type-v q4_0
       --moe-cache-mib 2048
       --spec-type draft-mtp,ngram-mod --spec-draft-n-max 2
@@ -264,13 +265,16 @@ models:
     <<: *qwen-filters
 
   # the fast pick: iq3_xxs is 17.2 GB, so about 1.3 GB of experts spill;
-  # the moe cache keeps the hot ones on the card. no mmproj on purpose.
+  # the moe cache keeps the hot ones on the card. the mmproj stays on the gpu
+  # like the other qwen4s: at 131k its peak stays around 15 GiB.
   "qwen4-fast":
-    description: "Qwen4-35B-A3B UD-IQ3_XXS, Vulkan, 96K. Fast, no vision."
+    description: "Qwen4-35B-A3B UD-IQ3_XXS, Vulkan, 128K. Fast, vision."
     cmd: |
       ${chat}
       -m ${models}/qwen4-35b-a3b/UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf
-      --ctx-size 98304
+      --mmproj ${models}/qwen4-35b-a3b/mmproj-BF16.gguf
+      --image-min-tokens 1024
+      --ctx-size 131072
       -fa on --cache-type-k q4_0 --cache-type-v q4_0
       --moe-cache-mib 2048
       --spec-type draft-mtp,ngram-mod --spec-draft-n-max 2

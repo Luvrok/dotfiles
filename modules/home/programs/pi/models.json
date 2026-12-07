@@ -122,7 +122,7 @@
           "id": "qwen4",
           "name": "Qwen4 35B-A3B",
           "input": ["text", "image"],
-          "contextWindow": 122880,
+          "contextWindow": 131072,
           "maxTokens": 65536,
           "reasoning": true,
           "thinkingLevelMap": {
@@ -157,7 +157,7 @@
           "id": "qwen4-coding",
           "name": "Qwen4 35B-A3B coding",
           "input": ["text", "image"],
-          "contextWindow": 98304,
+          "contextWindow": 131072,
           "maxTokens": 65536,
           "reasoning": true,
           "thinkingLevelMap": {
@@ -192,7 +192,7 @@
           "id": "qwen4-q4",
           "name": "Qwen4 35B-A3B quality",
           "input": ["text", "image"],
-          "contextWindow": 98304,
+          "contextWindow": 131072,
           "maxTokens": 65536,
           "reasoning": true,
           "thinkingLevelMap": {
@@ -226,8 +226,8 @@
         {
           "id": "qwen4-fast",
           "name": "Qwen4 35B-A3B fast",
-          "input": ["text"],
-          "contextWindow": 98304,
+          "input": ["text", "image"],
+          "contextWindow": 131072,
           "maxTokens": 65536,
           "reasoning": true,
           "thinkingLevelMap": {
