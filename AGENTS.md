@@ -189,9 +189,10 @@ Host-specific pieces:
   `.Xresources`, cursor, termfilechooser config.
 
 `opencode` and `pi` are local agents. Both go through xray `10808`; their MCP
-servers are docs/notes/context7/SearXNG and the craft apps. `mcp-searxng` reads
-blocked pages through the local FlareSolverr; the search engines themselves
-still go through the proxy. The opencode config
+servers are docs/notes/context7/SearXNG/Anki and the craft apps. `mcp-searxng`
+reads blocked pages through the local FlareSolverr; the search engines
+themselves still go through the proxy. `anki` is the AnkiMCP addon's local HTTP
+server; Anki must be open. The opencode config
 is a store file, read-only: edit `modules/home/programs/opencode/opencode.json`
 and the module, never the installed copy. Its permission table denies reading
 `~/.ssh`, `~/.gnupg`, sops paths and `/run/secrets`. `pi` copies
@@ -554,6 +555,9 @@ but if it fails to bind, `systemctl restart nginx` after xray is active.
 - `opencode`'s config is a store symlink; edit the module. `pi` overwrites
   `settings.json`/`mcp.json` on switch. Both use xray `10808`; loopback is
   direct.
+- `anki` MCP is the AnkiMCP addon's local HTTP server on `127.0.0.1:3141`, not
+  the sync server. Anki must be open; the addon cache is under
+  `~/.local/share/Anki2/ankimcp/`.
 - `mcp-searxng` sends every uncached `web_url_read` through FlareSolverr first;
   a hard Cloudflare page can take up to a minute. Search engines are separate:
   they still go through xray and their own rate limits.
