@@ -1,4 +1,9 @@
-{ username, pkgs, ... }:
+{
+  username,
+  config,
+  pkgs,
+  ...
+}:
 
 let
   # DNS comes only from modules/nixos/doh, so DNS servers pushed by DHCP/RA
@@ -23,6 +28,41 @@ let
       UseDNS = false;
       RouteMetric = metric;
     };
+  };
+
+  # only one link is live. boot decides by the cable, not by whichever comes
+  # up first: a plugged cable keeps the wire and powers the radio off, no
+  # cable leaves the radio on and takes the wire down. runtime switching is
+  # the wifi menu's (scripts/wired), so no daemon watches anything; a few
+  # seconds of carrier wait at boot cover the phy, not a poll
+  networkLinkBoot = pkgs.writeShellApplication {
+    name = "network-link-boot";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.iw
+      pkgs.iwd
+      config.systemd.package
+    ];
+    text = ''
+      wired=enp14s0
+      wifi=wlan0
+
+      carrier=0
+      for _ in $(seq 1 10); do
+        carrier=$(cat "/sys/class/net/$wired/carrier" 2>/dev/null || echo 0)
+        [ "$carrier" = 1 ] && break
+        sleep 1
+      done
+
+      if [ "$carrier" = 1 ]; then
+        # the driver default is on and the ap drops an idle station with it
+        iw dev "$wifi" set power_save off 2>/dev/null || true
+        networkctl up "$wired"
+        iwctl device "$wifi" set power off
+      else
+        networkctl down "$wired"
+      fi
+    '';
   };
 in
 {
@@ -71,6 +111,38 @@ in
     };
   };
 
+  # both links are in one subnet: with the radio on, wlan0 answers arp for the
+  # wired address as well, the router sends the inbound traffic for it to the
+  # wifi mac, and the metric only steers the outbound (downloads over wifi,
+  # uploads over the cable). arp_ignore makes an interface answer only for its
+  # own addresses, arp_announce keeps our requests signed with the address of
+  # the interface they leave; the router then keeps the wired address wired
+  boot.kernel.sysctl = {
+    "net.ipv4.conf.all.arp_ignore" = 1;
+    "net.ipv4.conf.all.arp_announce" = 2;
+  };
+
+  systemd.services.network-link-boot = {
+    description = "Pick the boot network link";
+    wantedBy = [ "multi-user.target" ];
+    wants = [
+      "iwd.service"
+      "systemd-networkd.service"
+    ];
+    after = [
+      "iwd.service"
+      "systemd-networkd.service"
+    ];
+    serviceConfig = {
+      Type = "oneshot";
+      NoNewPrivileges = true;
+      ProtectSystem = "strict";
+      ProtectHome = true;
+      PrivateTmp = true;
+      ExecStart = "${networkLinkBoot}/bin/network-link-boot";
+    };
+  };
+
   systemd.network = {
     enable = true;
     wait-online.enable = false;
@@ -97,7 +169,17 @@ in
     };
     script = ''
       for _ in $(${pkgs.coreutils}/bin/seq 1 30); do
-        ${pkgs.iw}/bin/iw dev wlan0 set power_save off && exit 0
+        if ${pkgs.iw}/bin/iw dev wlan0 set power_save off 2>/dev/null; then
+          exit 0
+        fi
+        # network-link-boot keeps the radio off while the cable is the link;
+        # scripts/wired sets this again when the menu powers the radio on
+        if [ -r /sys/class/net/wlan0/flags ]; then
+          flags=$(cat /sys/class/net/wlan0/flags)
+          if [ $((flags & 1)) -eq 0 ]; then
+            exit 0
+          fi
+        fi
         ${pkgs.coreutils}/bin/sleep 1
       done
       exit 1
