@@ -12,6 +12,9 @@
 #   wifi signal   the bar's: "eth" when the wired link is the default route,
 #                 else the connected network's signal. signal is dbm * 100,
 #                 iwd already sorts by it
+#   wifi settle   the menu closed: sleep a radio it woke for the list when
+#                 the wire is still up and carries the route. read live, the
+#                 menu's last list is stale after a switch
 set -u
 
 objects() {
@@ -52,6 +55,11 @@ eth_active() {
   ip -j route get 1.1.1.1 2>/dev/null | jq -r '.[0].dev // empty'
 }
 
+# the admin state: the menu leaves the wire down while wifi is the link
+eth_up() {
+  [ -n "$(ip -j link show "$1" 2>/dev/null | jq -r '.[0].flags | index("UP") // empty')" ]
+}
+
 # the cable has to be readable while the link is down: the menu takes the
 # wire down (networkctl down) to sit on wifi, and the sysfs carrier file
 # answers EINVAL then. the driver still knows the phy, so ask ethtool when
@@ -79,7 +87,7 @@ eth_json() {
   fi
   active=$(eth_active)
   up=false
-  [ -n "$(ip -j link show "$name" 2>/dev/null | jq -r '.[0].flags | index("UP") // empty')" ] && up=true
+  eth_up "$name" && up=true
   carrier=$(eth_carrier "$name")
   jq -nc --arg name "$name" --arg active "$active" --argjson up "$up" --argjson carrier "$carrier" \
     '{name: $name, present: true, up: $up, carrier: $carrier,
@@ -118,6 +126,19 @@ case ${1:-} in
       | select($o[.[0]]["net.connman.iwd.Network"].Connected.data == true) | .[1]' <<<"$(ordered)" | head -n1
     exit
     ;;
+  settle)
+    # the menu wakes the radio for its list and may close without a cancel
+    # (the key that opens it toggles the loader off). the wire still being
+    # the chosen link means nothing was switched: it is admin-up and the
+    # route is its own. read live, the menu's last list is stale by now.
+    # admin-up matters: right after networkctl down the route lingers a
+    # moment, while the wire is already down for a switch
+    name=$(eth_iface)
+    if [ -n "$name" ] && eth_up "$name" && [ "$(eth_active)" = "$name" ]; then
+      iwctl device "${dev:-wlan0}" set power off >/dev/null 2>&1 || true
+    fi
+    exit
+    ;;
   scan)
     # the menu keeps the radio off while the cable is the link: wake it for
     # the list and wait for iwd to create the station, a few seconds at most
@@ -130,10 +151,10 @@ case ${1:-} in
       done
     fi
     # a radio woken here comes back with the driver default, and the ap
-    # drops an idle station with power save on (deauth reason 4). the boot
-    # unit only runs when the radio was on at boot, so set it again
+    # drops an idle station with power save on (deauth reason 4). iw wants
+    # root; network.nix allows this one call without a password prompt
     if [ -n "$dev" ]; then
-      iw dev "$dev" set power_save off >/dev/null 2>&1 || true
+      sudo -n /run/current-system/sw/bin/iw dev "$dev" set power_save off >/dev/null 2>&1 || true
     fi
     ;;
   *)

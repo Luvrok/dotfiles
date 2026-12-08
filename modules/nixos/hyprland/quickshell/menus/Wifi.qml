@@ -11,7 +11,8 @@ import qs
 // the password. one link at a time: the ethernet row takes the cable and
 // powers the radio off, a network joins wifi and takes the cable down
 // (scripts/wired, sudo in the askpass). the menu wakes the radio for the
-// list; closing it on the cable or picking the cable puts it back to sleep
+// list and settling on close puts it back to sleep while the cable keeps
+// the link (scripts/wifi settle), however the menu was closed
 Menu {
     id: menu
 
@@ -98,11 +99,6 @@ Menu {
         disconnector.running = true;
     }
 
-    // one link at a time: the radio sleeps while the cable is the link
-    function radioOff() {
-        Quickshell.execDetached(["iwctl", "device", "wlan0", "set", "power", "off"]);
-    }
-
     // the wired link up or down. down is what "use wifi" means while the
     // cable is in; up gives the cable back to the metric. the password is
     // asked by the askpass menu
@@ -162,7 +158,6 @@ Menu {
         if (n.eth) {
             if (n.connected) {
                 notify("Ethernet уже используется");
-                radioOff();
                 done();
             } else
                 wired("up", "Ethernet снова главный");
@@ -178,9 +173,6 @@ Menu {
     onCancelled: {
         if (asking)
             notify("Отменено");
-        // the list woke the radio; on the cable it should not stay awake
-        if (connected === "" && ethActive)
-            radioOff();
     }
 
     Process {
@@ -207,7 +199,6 @@ Menu {
                 // the cable is the way back; wired up also sleeps the radio
                 menu.wired("up", "Отключено, ethernet снова главный");
             } else {
-                menu.radioOff();
                 menu.notify(`Отключено: ${menu.connected}`);
                 menu.done();
             }
@@ -221,7 +212,7 @@ Menu {
         property string message
 
         onExited: code => {
-            menu.notify(code === 0 ? message : "Ethernet не переключился");
+            menu.notify(code === 0 ? message : "Ссылка не переключилась");
             menu.done();
         }
     }
@@ -244,14 +235,17 @@ Menu {
                 // iwd forgot it or the password changed, ask
                 menu.askPassword(ssid);
             } else {
-                // still on the cable: the radio was only woken for the try
-                if (menu.ethActive)
-                    menu.radioOff();
                 menu.notify(`Ошибка подключения к ${ssid}`);
                 menu.done();
             }
         }
     }
+
+    // the loader drops the menu without a cancel when its key toggles it
+    // off, and after every done. settle reads the live route and sleeps the
+    // radio only while the cable is still the link, so a finished switch
+    // is left alone
+    Component.onDestruction: Quickshell.execDetached(["bash", Quickshell.shellPath("scripts/wifi"), "settle"])
 
     Component.onCompleted: {
         lines = 1;

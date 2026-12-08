@@ -40,6 +40,7 @@ let
     runtimeInputs = [
       pkgs.coreutils
       pkgs.ethtool
+      pkgs.gnugrep
       pkgs.iw
       pkgs.iwd
       config.systemd.package
@@ -73,7 +74,12 @@ let
         networkctl down "$wired"
         # admin state resets at boot, but be explicit: wifi is the only link
         iwctl device "$wifi" set power on
-        iw dev "$wifi" set power_save off 2>/dev/null || true
+        # the woken radio has the driver default and the ap drops an idle
+        # station with it; the netdev may need a moment before iw answers
+        for _ in $(seq 10); do
+          iw dev "$wifi" set power_save off 2>/dev/null && break
+          sleep 0.3
+        done
       fi
     '';
   };
@@ -134,6 +140,22 @@ in
     "net.ipv4.conf.all.arp_ignore" = 1;
     "net.ipv4.conf.all.arp_announce" = 2;
   };
+
+  # scripts/wifi wakes the radio for the menu's list, and a woken radio
+  # comes back with the driver default: power save on, which the ap drops
+  # as idle (deauth reason 4). iw wants root and a password prompt just to
+  # open the menu would be a chore, so this exact call needs none
+  security.sudo.extraRules = [
+    {
+      users = [ username ];
+      commands = [
+        {
+          command = "/run/current-system/sw/bin/iw dev wlan0 set power_save off";
+          options = [ "NOPASSWD" ];
+        }
+      ];
+    }
+  ];
 
   systemd.services.network-link-boot = {
     description = "Pick the boot network link";

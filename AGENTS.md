@@ -122,8 +122,9 @@ set off again whenever the radio is woken. No daemon watches the links. The
 metric still orders them, and
 `arp_ignore=1`/`arp_announce=2` keep the wired address on the wired mac (same
 subnet; without them inbound goes to whichever nic answered arp last).
-`wifi-powersave-off` turns the 802.11 power save off after iwd,
-`scripts/wired` again after the menu wakes the radio.
+`wifi-powersave-off` turns the 802.11 power save off after iwd, and the boot
+unit and `scripts/wifi` set it again whenever the radio wakes (the menu's
+`iw` call is one no-password sudo rule).
 
 `modules/nixos/hyprland/` is the session: Hyprland + Quickshell from
 `pkgs-hypr`, config in `/etc/xdg/hypr` and `/etc/xdg/quickshell/hyprland`,
