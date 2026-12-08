@@ -24,8 +24,9 @@ Menu {
     property var networks: []
     property bool asking: false
     property string target: ""
-    // the wired link from scripts/wifi: carrier is a cable, active is the
-    // default route. the row shows only while the cable is in
+    // the wired link from scripts/wifi: carrier is the cable at the phy, so
+    // it still reads while networkctl has the link down; active is the
+    // default route. the row shows whenever the cable is in, up or down
     property bool ethUp: false
     property bool ethActive: false
     property string ethName: ""

@@ -12,12 +12,30 @@ PATH=/run/current-system/sw/bin:$PATH
 verb=${1:-}
 dev=${2:-enp14s0}
 
+default_via() {
+  ip -j route get 1.1.1.1 2>/dev/null | jq -r '.[0].dev // empty'
+}
+
 case $verb in
   up | down)
     SUDO_ASKPASS=$(command -v hypr-askpass) exec sudo -A bash "$0" "$verb-root" "$dev"
     ;;
   up-root)
     networkctl up "$dev"
+    # the wire has to carry the default route before the radio goes away:
+    # cutting it first leaves no link at all when the cable turns out dead
+    moved=0
+    for _ in $(seq 1 8); do
+      if [ "$(default_via)" = "$dev" ]; then
+        moved=1
+        break
+      fi
+      sleep 1
+    done
+    if [ "$moved" != 1 ]; then
+      networkctl down "$dev"
+      exit 1
+    fi
     iwctl device wlan0 set power off
     ;;
   down-root)

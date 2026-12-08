@@ -115,8 +115,11 @@ carrier (cable: wire up, radio powered off; no cable: radio on, wire down); the
 wi-fi menu (`mod+ctrl+w`) switches at runtime through `scripts/wired` and sudo
 in the askpass: the ethernet row takes the cable and powers the radio off, a
 network joins wifi and takes the cable down, and the menu wakes the radio for
-its list and puts it back to sleep when the cable keeps the link. No daemon
-watches the links. The metric still orders them, and
+its list and puts it back to sleep when the cable keeps the link. The ethernet
+row stays while the cable is in, even with the link down: the carrier is read
+through ethtool then, since sysfs answers EINVAL on a down link. Power save is
+set off again whenever the radio is woken. No daemon watches the links. The
+metric still orders them, and
 `arp_ignore=1`/`arp_announce=2` keep the wired address on the wired mac (same
 subnet; without them inbound goes to whichever nic answered arp last).
 `wifi-powersave-off` turns the 802.11 power save off after iwd,
