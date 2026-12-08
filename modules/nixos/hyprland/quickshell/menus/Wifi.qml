@@ -8,7 +8,10 @@ import qs
 // scan fills them in while the keys keep working. strongest first, the
 // connected one on top and in orange. enter joins, or leaves the connected
 // one, r rescans, d disconnects. a locked network iwd doesn't know asks for
-// the password
+// the password. one link at a time: the ethernet row takes the cable and
+// powers the radio off, a network joins wifi and takes the cable down
+// (scripts/wired, sudo in the askpass). the menu wakes the radio for the
+// list; closing it on the cable or picking the cable puts it back to sleep
 Menu {
     id: menu
 
@@ -94,6 +97,20 @@ Menu {
         disconnector.running = true;
     }
 
+    // one link at a time: the radio sleeps while the cable is the link
+    function radioOff() {
+        Quickshell.execDetached(["iwctl", "device", "wlan0", "set", "power", "off"]);
+    }
+
+    // the wired link up or down. down is what "use wifi" means while the
+    // cable is in; up gives the cable back to the metric. the password is
+    // asked by the askpass menu
+    function wired(verb, message) {
+        wait(verb === "up" ? "ethernet on" : "ethernet off");
+        wirer.message = message;
+        wirer.exec(["bash", Quickshell.shellPath("scripts/wired"), verb, ethName !== "" ? ethName : "enp14s0"]);
+    }
+
     function askPassword(ssid) {
         asking = true;
         target = ssid;
@@ -142,8 +159,12 @@ Menu {
         if (!n)
             return;
         if (n.eth) {
-            notify(n.connected ? "Ethernet уже используется" : "Ethernet подключён, ждём DHCP");
-            done();
+            if (n.connected) {
+                notify("Ethernet уже используется");
+                radioOff();
+                done();
+            } else
+                wired("up", "Ethernet снова главный");
             return;
         }
         if (n.connected)
@@ -156,6 +177,9 @@ Menu {
     onCancelled: {
         if (asking)
             notify("Отменено");
+        // the list woke the radio; on the cable it should not stay awake
+        if (connected === "" && ethActive)
+            radioOff();
     }
 
     Process {
@@ -175,7 +199,28 @@ Menu {
         id: disconnector
         command: ["iwctl", "station", menu.dev, "disconnect"]
         onExited: code => {
-            menu.notify(code === 0 ? `Отключено: ${menu.connected}` : `Не удалось отключиться от ${menu.connected}`);
+            if (code !== 0) {
+                menu.notify(`Не удалось отключиться от ${menu.connected}`);
+                menu.done();
+            } else if (menu.ethUp) {
+                // the cable is the way back; wired up also sleeps the radio
+                menu.wired("up", "Отключено, ethernet снова главный");
+            } else {
+                menu.radioOff();
+                menu.notify(`Отключено: ${menu.connected}`);
+                menu.done();
+            }
+        }
+    }
+
+    // the wired link, sudo -A asks in the askpass menu
+    Process {
+        id: wirer
+
+        property string message
+
+        onExited: code => {
+            menu.notify(code === 0 ? message : "Ethernet не переключился");
             menu.done();
         }
     }
@@ -187,12 +232,20 @@ Menu {
 
         onExited: code => {
             if (code === 0) {
+                // the cable wins by metric: joining wifi takes it down
+                if (menu.ethUp) {
+                    menu.wired("down", `Переключено на wifi: ${ssid}`);
+                    return;
+                }
                 menu.notify(`Подключено: ${ssid}`);
                 menu.done();
             } else if (!menu.asking && menu.networks.find(n => n.ssid === ssid)?.type !== "open") {
                 // iwd forgot it or the password changed, ask
                 menu.askPassword(ssid);
             } else {
+                // still on the cable: the radio was only woken for the try
+                if (menu.ethActive)
+                    menu.radioOff();
                 menu.notify(`Ошибка подключения к ${ssid}`);
                 menu.done();
             }

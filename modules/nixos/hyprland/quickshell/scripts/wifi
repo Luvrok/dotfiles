@@ -4,7 +4,8 @@
 # carries the wired link, {"name", "carrier", "active"}, active being the
 # interface the default route uses now
 #   wifi [scan]   the wifi menu's networks: a json line with what iwd knows
-#                 now, with scan a line every 0.5 s while iwd scans
+#                 now, with scan a line every 0.5 s while iwd scans. scan
+#                 powers a radio up that network-link-boot left off
 #                 {"dev", "scanning": bool, "eth": {...}, "networks":
 #                 [{ssid, type, connected, known, signal}]}
 #   wifi signal   the bar's: "eth" when the wired link is the default route,
@@ -17,10 +18,23 @@ objects() {
 }
 
 # the station's path and its device's name
-read -r st dev < <(objects | jq -r '.data[0] | to_entries
-  | map(select(.value["net.connman.iwd.Station"])
-    | [.key, .value["net.connman.iwd.Device"].Name.data]) | sort_by(.[1]) | .[0] // empty | join(" ")')
+station() {
+  objects | jq -r '.data[0] | to_entries
+    | map(select(.value["net.connman.iwd.Station"])
+      | [.key, .value["net.connman.iwd.Device"].Name.data]) | sort_by(.[1]) | .[0] // empty | join(" ")'
+}
+
+# a powered-off radio has no station object: the device name is still there,
+# the menu's scan needs it to power the radio back on
+devname() {
+  objects | jq -r '[.data[0] | to_entries[]
+    | select(.value["net.connman.iwd.Device"] != null)
+    | .value["net.connman.iwd.Device"].Name.data] | .[0] // empty'
+}
+
+read -r st dev < <(station)
 st=${st:-} dev=${dev:-}
+[ -n "$dev" ] || dev=$(devname)
 
 ordered() {
   busctl --json=short call net.connman.iwd "$st" net.connman.iwd.Station GetOrderedNetworks 2>/dev/null || echo '{"data":[[]]}'
@@ -79,7 +93,18 @@ case ${1:-} in
       | select($o[.[0]]["net.connman.iwd.Network"].Connected.data == true) | .[1]' <<<"$(ordered)" | head -n1
     exit
     ;;
-  scan) ;;
+  scan)
+    # the menu keeps the radio off while the cable is the link: wake it for
+    # the list and wait for iwd to create the station, a few seconds at most
+    if [ -z "$st" ] && [ -n "$dev" ]; then
+      iwctl device "$dev" set power on >/dev/null 2>&1 || true
+      for _ in $(seq 10); do
+        read -r st _ < <(station)
+        [ -n "$st" ] && break
+        sleep 0.3
+      done
+    fi
+    ;;
   *)
     list false
     exit

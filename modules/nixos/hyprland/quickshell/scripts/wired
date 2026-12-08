@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# the wired link from the wifi menu. exactly one link is live: taking the
+# cable means the radio goes off, joining wifi means the cable goes down.
+# networkctl, iwctl and iw want root: sudo asks in the askpass menu, the same
+# way the units menu does
+#   wired up|down [dev]
+set -u
+
+# a sudo run may come with a bare PATH
+PATH=/run/current-system/sw/bin:$PATH
+
+verb=${1:-}
+dev=${2:-enp14s0}
+
+case $verb in
+  up | down)
+    SUDO_ASKPASS=$(command -v hypr-askpass) exec sudo -A bash "$0" "$verb-root" "$dev"
+    ;;
+  up-root)
+    networkctl up "$dev"
+    iwctl device wlan0 set power off
+    ;;
+  down-root)
+    networkctl down "$dev"
+    # the menu just powered the radio on: the driver default is on and the
+    # ap drops an idle station with it
+    iw dev wlan0 set power_save off 2>/dev/null || true
+    ;;
+  *)
+    exit 2
+    ;;
+esac
