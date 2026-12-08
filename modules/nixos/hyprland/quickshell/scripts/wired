@@ -36,7 +36,7 @@ case $verb in
       networkctl down "$dev"
       exit 1
     fi
-    iwctl device wlan0 set power off
+    iwctl device wlan0 set-property Powered off
     ;;
   down-root)
     networkctl down "$dev"

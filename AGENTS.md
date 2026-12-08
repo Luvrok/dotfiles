@@ -585,10 +585,13 @@ but if it fails to bind, `systemctl restart nginx` after xray is active.
   update. The craft AppImages are updated by `nix run .#update-craft-apps`.
 - Sops + git-crypt is double encryption for `secrets/**`; the working tree is
   plaintext, the git blob is encrypted. `git-crypt status` is the check.
-- The desktop prefers the cable automatically (metric 100 vs 600); no manual
-  switch. The wi-fi menu shows the wired row and `d` drops wifi. Power save is
-  a `wifi-powersave-off` oneshot, not an iwd setting: check with `iw dev wlan0
-  get power_save`.
+- The desktop keeps one link live: `network-link-boot` picks by the cable at
+  boot and the wi-fi menu switches at runtime; metric 100 vs 600 still orders
+  them. Power save is a `wifi-powersave-off` oneshot, not an iwd setting: check
+  with `iw dev wlan0 get power_save`.
+- `iwd` 3.12 removed `iwctl device ... set power on|off`; use
+  `set-property Powered on|off`. The boot link unit and the wifi menu scripts
+  depend on it.
 - The repo is public: commit messages must not name a host, domain, IP, port,
   VPN exit or routing rule. Code comments must not add new secrets.
 

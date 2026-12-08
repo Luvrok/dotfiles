@@ -65,15 +65,17 @@ let
         sleep 1
       done
 
+      # iwd 3.12 dropped `iwctl device ... set power`; Powered is the
+      # settable property now
       if cable; then
         # the driver default is on and the ap drops an idle station with it
         iw dev "$wifi" set power_save off 2>/dev/null || true
         networkctl up "$wired"
-        iwctl device "$wifi" set power off
+        iwctl device "$wifi" set-property Powered off
       else
         networkctl down "$wired"
         # admin state resets at boot, but be explicit: wifi is the only link
-        iwctl device "$wifi" set power on
+        iwctl device "$wifi" set-property Powered on
         # the woken radio has the driver default and the ap drops an idle
         # station with it; the netdev may need a moment before iw answers
         for _ in $(seq 10); do

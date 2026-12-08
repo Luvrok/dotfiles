@@ -135,7 +135,7 @@ case ${1:-} in
     # moment, while the wire is already down for a switch
     name=$(eth_iface)
     if [ -n "$name" ] && eth_up "$name" && [ "$(eth_active)" = "$name" ]; then
-      iwctl device "${dev:-wlan0}" set power off >/dev/null 2>&1 || true
+      iwctl device "${dev:-wlan0}" set-property Powered off >/dev/null 2>&1 || true
     fi
     exit
     ;;
@@ -143,7 +143,7 @@ case ${1:-} in
     # the menu keeps the radio off while the cable is the link: wake it for
     # the list and wait for iwd to create the station, a few seconds at most
     if [ -z "$st" ] && [ -n "$dev" ]; then
-      iwctl device "$dev" set power on >/dev/null 2>&1 || true
+      iwctl device "$dev" set-property Powered on >/dev/null 2>&1 || true
       for _ in $(seq 10); do
         read -r st _ < <(station)
         [ -n "$st" ] && break
