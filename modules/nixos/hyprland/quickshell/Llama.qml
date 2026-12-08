@@ -10,6 +10,8 @@ import Quickshell.Io
 // own /slots says whether a slot is busy and how many tokens it has decoded.
 // the backend port is polled directly, not through /upstream: llama-swap
 // counts that as a request, and a model with a ttl would never swap out.
+// unload() posts /api/models/unload/<model>, so the bar can free the gpu
+// without waiting for the model's ttl
 Singleton {
     id: root
 
@@ -25,6 +27,8 @@ Singleton {
     // the last request's speed, the bar shows it dim for a while after
     property double lastTps: 0
     property double lastAt: 0
+    // the unload request is in flight
+    property bool unloading: false
 
     readonly property string phase: model === "" ? "off" : loading ? "loading" : busy ? "gen" : "idle"
 
@@ -119,6 +123,16 @@ Singleton {
         prevAt = now;
     }
 
+    // stop the model now: llama-swap keeps it in vram until its ttl runs out
+    function unload() {
+        if (model === "" || unloading)
+            return;
+        unloading = true;
+        // the id is read now: a swap in between must not stop another model
+        unloadProc.command = ["curl", "-sf", "-X", "POST", "--max-time", "10", `${api}/api/models/unload/${encodeURIComponent(model)}`];
+        unloadProc.running = true;
+    }
+
     // which model is up, every two seconds
     Timer {
         interval: 2000
@@ -169,6 +183,17 @@ Singleton {
             }
             root.slotFails = 0;
             root.parseSlots(slotOut.text);
+        }
+    }
+
+    Process {
+        id: unloadProc
+        onExited: code => {
+            root.unloading = false;
+            // the model is stopped: hide it at once, the next /running poll
+            // would only confirm it
+            if (code === 0)
+                root.reset();
         }
     }
 
