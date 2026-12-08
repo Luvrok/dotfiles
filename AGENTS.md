@@ -133,8 +133,9 @@ QML shell/menus/widgets in `quickshell/`, helper scripts in
 shell, lock and idle. `Features.qml` is generated at build time (jarvis off) and
 `keys.conf` has jarvis's line removed. The desktop has `hypr-askpass`,
 `hypr-dmenu`, `hypr-pinentry`, `wall-*`, screenshot/record and the
-`proxychains-xray` config. The desktop overlay pins `mpv-config` and `lazygit`
-and adds the `ssh`/`ocr` wrappers from `desktop/overlays`.
+`proxychains-xray` config. The desktop overlay pins `mpv-config` (and
+`lazygit`, currently off until the flake's go catches up) and adds the
+`ssh`/`ocr` wrappers from `desktop/overlays`.
 
 Other shared modules:
 

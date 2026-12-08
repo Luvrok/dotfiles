@@ -34,6 +34,9 @@ in
         '';
       };
     })
-    inputs.lazygit.overlays.default
+    # inputs.lazygit.overlays.default
+    # temporarily off: lazygit master needs go >= 1.26.7 and the flake builds
+    # it with go 1.26.5, so the system build fails. nixpkgs' release does
+    # build; put the overlay back when the flake's snapshot has a newer go
   ];
 }
