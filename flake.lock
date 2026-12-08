@@ -509,11 +509,11 @@
         "nixpkgs": "nixpkgs_4"
       },
       "locked": {
-        "lastModified": 1796130929,
-        "narHash": "sha256-2vcWiwnmwj/N+IhzrOHTvkSxzW5S2qW6ZPgWEVtm6cA=",
+        "lastModified": 1796759848,
+        "narHash": "sha256-LSiYLqttYn0vfPtjh3UaiUv5LJKQM3k4Uo+FeUe1Tpo=",
         "owner": "Luvrok",
         "repo": "textfoxy",
-        "rev": "2c4ed80c9bced2858c5fc43aed0b0ed048aacdda",
+        "rev": "3439a5e3f46b1428fd6b0117f53406bd5bce48c0",
         "type": "github"
       },
       "original": {
