@@ -114,6 +114,8 @@
     settingsFile = config.sops.secrets."xray/config".path;
   };
 
+  virtualisation.docker.enable = true;
+
   environment.systemPackages = with pkgs; [
     vim
     neovim
