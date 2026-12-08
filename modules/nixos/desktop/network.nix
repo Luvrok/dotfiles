@@ -39,6 +39,7 @@ let
     name = "network-link-boot";
     runtimeInputs = [
       pkgs.coreutils
+      pkgs.ethtool
       pkgs.iw
       pkgs.iwd
       config.systemd.package
@@ -47,20 +48,32 @@ let
       wired=enp14s0
       wifi=wlan0
 
-      carrier=0
+      # the sysfs carrier file answers EINVAL while the link is admin-down,
+      # so a cable left down by the last session would read as unplugged.
+      # the driver still knows the phy: ethtool is the fallback
+      cable() {
+        case $(cat "/sys/class/net/$wired/carrier" 2>/dev/null) in
+          1) return 0 ;;
+          0) return 1 ;;
+        esac
+        ethtool "$wired" 2>/dev/null | grep -q 'Link detected: yes'
+      }
+
       for _ in $(seq 1 10); do
-        carrier=$(cat "/sys/class/net/$wired/carrier" 2>/dev/null || echo 0)
-        [ "$carrier" = 1 ] && break
+        cable && break
         sleep 1
       done
 
-      if [ "$carrier" = 1 ]; then
+      if cable; then
         # the driver default is on and the ap drops an idle station with it
         iw dev "$wifi" set power_save off 2>/dev/null || true
         networkctl up "$wired"
         iwctl device "$wifi" set power off
       else
         networkctl down "$wired"
+        # admin state resets at boot, but be explicit: wifi is the only link
+        iwctl device "$wifi" set power on
+        iw dev "$wifi" set power_save off 2>/dev/null || true
       fi
     '';
   };
