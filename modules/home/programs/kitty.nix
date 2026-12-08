@@ -42,10 +42,27 @@
       "ctrl+shift+c" = "copy_to_clipboard";
       "ctrl+v" = "paste_from_clipboard";
       "ctrl+q" = "exit";
-      "ctrl+shift+equal" = "increase_font_size";
-      "ctrl+shift+plus" = "increase_font_size";
-      "ctrl+shift+minus" = "decrease_font_size";
-      "ctrl+shift+0" = "reset_font_size";
+      # the zoom is native, the second action only shows the size: kitty
+      # does not expose the current zoom, so the script tracks it itself.
+      # every size change must go through it
+      "ctrl+shift+equal" =
+        "combine : change_font_size all +2 : remote_control_script ~/.local/bin/kitty-font +2";
+      "ctrl+shift+plus" =
+        "combine : change_font_size all +2 : remote_control_script ~/.local/bin/kitty-font +2";
+      "ctrl+shift+minus" =
+        "combine : change_font_size all -2 : remote_control_script ~/.local/bin/kitty-font -2";
+      "ctrl+shift+0" =
+        "combine : change_font_size all 0 : remote_control_script ~/.local/bin/kitty-font 0";
+    };
+
+    # ctrl+wheel zoom. wheel_up/wheel_down in mouse_map need kitty 0.50, an
+    # older pin ignores these lines instead of failing. grabbed,ungrabbed
+    # keeps it working over programs that capture the mouse
+    mouseBindings = {
+      "ctrl+wheel_up press ungrabbed,grabbed" =
+        "combine : change_font_size all +1 : remote_control_script ~/.local/bin/kitty-font +1";
+      "ctrl+wheel_down press ungrabbed,grabbed" =
+        "combine : change_font_size all -1 : remote_control_script ~/.local/bin/kitty-font -1";
     };
   };
 }

@@ -1,0 +1,65 @@
+#!/bin/sh
+# Show the font size after a zoom. kitty changes the size itself (the
+# change_font_size action runs first in the same mapping), this script only
+# keeps the number and shows it as one replaced notification in the corner.
+#
+# usage: kitty-font DELTA
+# DELTA: +N or -N to match the change_font_size step, 0 for a reset.
+# kitty does not expose the current zoom through remote control, so the size
+# lives in a per-kitty state file. every size change must go through this
+# script or the number drifts.
+
+set -eu
+
+conf=${KITTY_CONFIG_DIRECTORY:-${XDG_CONFIG_HOME:-$HOME/.config}/kitty}
+base=$(awk '$1 == "font_size" { v = $2; exit } END { if (v != "") print v }' "$conf/kitty.conf" 2>/dev/null || true)
+[ -n "$base" ] || base=11
+
+# every OS window of one kitty server shares the zoom, so the state is keyed
+# by the server, not by the window
+id=${KITTY_PUBLIC_KEY:-${KITTY_PID:-default}}
+id=$(printf '%s' "$id" | tr -c 'A-Za-z0-9_-' '_')
+dir=${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}/kitty-font
+mkdir -p "$dir"
+state=$dir/$id
+
+delta=${1:-0}
+
+# one process per wheel notch: serialize read, change, write and the
+# notification, otherwise fast scrolling overwrites the counter and shows
+# sizes out of order
+exec 9>"$state.lock"
+flock 9
+
+size=$(cat "$state" 2>/dev/null || true)
+[ -n "$size" ] || size=$base
+
+if [ "$delta" = 0 ]; then
+    size=$base
+else
+    size=$(awk -v s="$size" -v d="$delta" 'BEGIN { print s + d }')
+fi
+
+# the same limits as kitty's clamp_font_size: 4, and ten times the configured
+# size or 256, whichever is larger
+size=$(awk -v s="$size" -v b="$base" 'BEGIN {
+    hi = b * 10 > 256 ? b * 10 : 256
+    if (s < 4) s = 4
+    if (s > hi) s = hi
+    printf "%g", s
+}')
+printf '%s\n' "$size" >"$state"
+
+# the popup draws a progress bar for the value hint, like volume and
+# brightness; 4 to 30 covers the sizes used in practice
+pct=$(awk -v s="$size" 'BEGIN {
+    p = (s - 4) * 100 / 26
+    if (p < 0) p = 0
+    if (p > 100) p = 100
+    printf "%d", p
+}')
+
+notify-send -a kitty -r 9992 -t 3000 --urgency=low \
+    -h string:x-dunst-stack-tag:font \
+    -h int:value:"$pct" \
+    "Font: $size"
