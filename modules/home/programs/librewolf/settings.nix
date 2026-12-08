@@ -261,6 +261,8 @@ let
     "browser.cache.disk.enable" = true; # LW: false
     "privacy.sanitize.sanitizeOnShutdown" = false; # LW: true, logs me out on every restart
     "browser.toolbars.bookmarks.visibility" = "never"; # LW: always
+    # Librewolf turns on the fire button that wipes all data from the toolbar
+    "browser.fireButton.enabled" = false; # LW: true
 
     # No background connection to Mozilla's push server
     "dom.push.enabled" = false;
