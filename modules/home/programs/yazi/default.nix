@@ -47,13 +47,7 @@ in
 
       inherit bunny;
       inherit yatline-gruvbox;
-
-      # patch deprecated url api
-      yatline = pkgs.yaziPlugins.yatline.overrideAttrs (old: {
-        postPatch = (old.postPatch or "") + ''
-          sed -i 's/\.is_search/.spec.is_search/g' main.lua
-        '';
-      });
+      inherit (pkgs.yaziPlugins) yatline;
 
       # todo:
       # vcs-files
