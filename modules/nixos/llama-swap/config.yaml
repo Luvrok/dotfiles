@@ -264,6 +264,29 @@ models:
       --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0 --presence-penalty 0
     <<: *qwen-filters
 
+  # the uncensored qwen4 at the same quality tier as qwen4-q4: atomic chat's
+  # abliteration has no q4_k_xl, q4_k_m is its top 4-bit. the mtp head and
+  # the two-shard layout are the base's; the projector is the base release
+  # file already here. only the first shard loads, the second is the
+  # projected per-layer table and stays file-backed on the ssd:
+  #   hfget -d /var/lib/models/qwen4-35b-a3b/uncensored-AD-Q4_K_M \
+  #     AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF \
+  #     Qwen4-35B-A3B-Uncensored-AD-Q4_K_M-00001-of-00002.gguf \
+  #     Qwen4-35B-A3B-Uncensored-AD-Q4_K_M-00002-of-00002.gguf
+  "qwen4-uncensored":
+    description: "Qwen4-35B-A3B Uncensored AD-Q4_K_M, Vulkan, 128K. Best 4-bit, abliterated."
+    cmd: |
+      ${chat}
+      -m ${models}/qwen4-35b-a3b/uncensored-AD-Q4_K_M/Qwen4-35B-A3B-Uncensored-AD-Q4_K_M-00001-of-00002.gguf
+      --mmproj ${models}/qwen4-35b-a3b/mmproj-BF16.gguf
+      --image-min-tokens 1024
+      --ctx-size 131072
+      -fa on --cache-type-k q4_0 --cache-type-v q4_0
+      --moe-cache-mib 2048
+      --spec-type draft-mtp,ngram-mod --spec-draft-n-max 2
+      --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0 --presence-penalty 0
+    <<: *qwen-filters
+
   # the fast pick: iq3_xxs is 17.2 GB, so about 1.3 GB of experts spill;
   # the moe cache keeps the hot ones on the card. the mmproj stays on the gpu
   # like the other qwen4s: at 131k its peak stays around 15 GiB.
@@ -497,6 +520,7 @@ routing:
             - qwen4
             - qwen4-coding
             - qwen4-q4
+            - qwen4-uncensored
             - qwen4-fast
             - inkling
             - inkling-coding

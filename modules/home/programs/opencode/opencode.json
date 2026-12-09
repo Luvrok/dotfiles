@@ -107,6 +107,15 @@
             "output": ["text"]
           }
         },
+        "qwen4-uncensored": {
+          "name": "Qwen4 35B-A3B uncensored quality",
+          "tool_call": true,
+          "limit": { "context": 131072, "output": 65536 },
+          "modalities": {
+            "input": ["text", "image"],
+            "output": ["text"]
+          }
+        },
         "qwen4-fast": {
           "name": "Qwen4 35B-A3B fast",
           "tool_call": true,
