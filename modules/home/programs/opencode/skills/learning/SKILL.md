@@ -44,6 +44,13 @@ The deck is per topic, not per concept. `Learning` is the parent for mixed
 review; `Learning::<slug>` is the focused deck. Details are in
 `references/decks.md`.
 
+## Sources
+
+Every topic needs at least one external source: a documentation section, an
+article, or a long-form video. Record the type, link, the part to read or watch,
+and the date in the topic `Resources`. Use it in the session; a list of links is
+not a source. No source, no new topic.
+
 ## Method
 
 Read `references/method.md` at the start of a topic, and again whenever a probe
@@ -78,8 +85,8 @@ or a failed check contradicts the plan. The short form:
    table: target node, prerequisites, states. Show the coarse path in one short
    message; ask accept or adjust.
 5. Teach. Per step: predict, one step, check, why. Repair or continue.
-6. Practice. One real task with an objective check, then one transfer variant in
-   a new context. Run the check.
+6. Practice. Two or three real tasks with objective checks, one of them a
+   transfer variant in a new context. Run each check.
 7. Teach-back. The user derives the goal and explains the hardest part; probe
    what they glossed over. Ask "why must it be so?".
 8. Log. Update the topic plan and evidence, `gaps.md`, `learning-index.md`.
@@ -91,8 +98,15 @@ or a failed check contradicts the plan. The short form:
 
 Short session: queue, warm-up, probe one dependency, fix one gap, one step and
 its check, close.
-Long session: plan a new node, teach several steps, independent task, transfer,
+Long session: plan a new node, teach several steps, two or three tasks, transfer,
 teach-back, review.
+
+## Topic close
+
+A topic closes after a capstone, not after the last explanation. The capstone is
+one harder task that combines at least two nodes, done without hints, with an
+objective check. Run it, show the result, record it in the topic, set the topic
+to `maintenance`, and keep the Anki deck on its schedule.
 
 ## Session boundary
 

@@ -3,6 +3,18 @@
 Find the smallest set of sources that supports the current objective. A link
 dump is not a syllabus.
 
+## Minimum per topic
+
+Every new topic gets at least one external source before the first explanation:
+
+- a documentation section or man page;
+- an article or book chapter;
+- a long-form video: a YouTube lecture, conference talk, or full walkthrough.
+  Not a 5-minute overview.
+
+Record the type, link, the part to read or watch, and the date checked in the
+topic `Resources`. Use it in the session; a list of links is not a source.
+
 ## What to prefer
 
 - Primary sources: official documentation, man pages, RFCs, source code,
@@ -49,7 +61,7 @@ Record the URL, the date checked, and the version in the topic file.
 
 For each objective, write:
 
-- the primary source and what to read in it;
+- the source type, link, and what to read or watch in it;
 - the practice task or exercise;
 - the check that proves the task is done;
 - the date and version checked.

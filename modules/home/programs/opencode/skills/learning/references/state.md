@@ -38,6 +38,9 @@ The dashboard, not a log. Keep it short.
 - Profile: [[profile]]
 ```
 
+Topic status: `new`, `queued`, `learning`, `maintenance`. `maintenance` means the
+path is held, the capstone passed, and Anki continues.
+
 ## profile.md
 
 Preferences and defaults. The skill reads this before a session.
@@ -106,11 +109,19 @@ that scope, not a second roadmap. New files start from
 
 ### Practice
 
-- The real task or project.
+- The real tasks, two or three per session.
+
+### Capstone
+
+- Task: one harder task that combines at least two nodes.
+- Check: command, test, file state, or rubric.
+- Result: what was shown, date.
 
 ### Resources
 
-- Primary source with date or version.
+| Source | Type | Part | Checked |
+|---|---|---|---|
+| restic docs | docs | Removing backup data | 2026-12-10 |
 
 ### Anki
 
@@ -137,7 +148,9 @@ Levels: `recall`, `explain`, `apply`, `transfer`, `retained`.
 Old topic files may still have a `### Concepts` table without `Depends on`.
 When the topic next opens, migrate it: rename the section to `Plan`, add
 `Depends on`, rename `Status` to `State`, map `mastered` to `held`, `decayed` to
-`gap`, keep the rest. Do the migration lazily, not in bulk.
+`gap`, keep the rest. Old `### Resources` bullet lists remain valid; convert
+them to the table when the topic next opens. Do the migration lazily, not in
+bulk.
 
 ## sessions/YYYY-MM-DD.md
 
@@ -202,6 +215,10 @@ uses it for recovery.
 ## Update rules
 
 - Read state before the first question; write it before the session ends.
+- Every topic has at least one external source in `Resources`; a link list is
+  not a source.
+- Practice has two or three tasks per session; at least one is executed and
+  checked. A topic closes only after the capstone passes.
 - Open each block with `Status: open`; change that line to `Status: closed` at
   the close.
 - Probe before the plan; write the plan before the first explanation.
@@ -220,6 +237,9 @@ uses it for recovery.
   the old plan.
 - Do not mark a node `held` from one correct answer. Use varied evidence and a
   delayed re-test.
+- A topic closes after the capstone passes, not after the last explanation.
+  Record the result, set the topic to `maintenance`, and keep the Anki deck.
+- Do not delete a deck when the topic closes. Anki continues after the topic.
 - If a card and a gap describe the same thing, keep the gap for the skill and
   the card for the atomic fact. Do not duplicate the whole explanation.
 - Pending cards flush at the start of the next session before new cards.

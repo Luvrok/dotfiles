@@ -12,18 +12,21 @@ appears mid-session, queue it and finish the current session.
 1. **Goal first.** Ask one question: what should become obvious, or what should
    the user be able to do without hints? Push for a concrete claim or task, not
    "understand X". Write it under `### Goal` in the topic file.
-2. **Orientation when the domain is new.** Profile asks for a short explanation
-   and one source before questions on unfamiliar material. Give 3-5 sentences
-   that set the map, plus one primary source. Do not teach the target yet.
-3. **Probe.** Walk backwards from the goal through its dependencies. These are
+2. **Source.** Find one external source: a documentation section, an article, or
+   a long-form video. Record type, link, the part to read or watch, and the date
+   in `### Resources`. No source, no new topic.
+3. **Orientation when the domain is new.** Profile asks for a short explanation
+   before questions on unfamiliar material. Give 3-5 sentences that set the map,
+   using the source. Do not teach the target yet.
+4. **Probe.** Walk backwards from the goal through its dependencies. These are
    prerequisites, not the new target. Ask 3-6 questions, one at a time. For
    each: the answer, then "почему?". Classify each dependency as `held`,
    `learning`, `gap`, or `new`. Stop when the level is clear; more is
    interrogation.
-4. **Plan.** Propose a minimal tree of 5-15 nodes, ordered by dependency, one
+5. **Plan.** Propose a minimal tree of 5-15 nodes, ordered by dependency, one
    sentence each. Mark every node with a state. Prune what is held and what is
    off the path. Show the coarse tree and ask one question: accept or adjust.
-5. **Start one notch above held**, not at zero. If the goal itself is too broad
+6. **Start one notch above held**, not at zero. If the goal itself is too broad
    for one block, narrow it to the first node that can be reached today and
    queue the rest.
 
@@ -31,6 +34,9 @@ appears mid-session, queue it and finish the current session.
 
 Open with the due queue, then a brain dump:
 
+- If the topic status is `maintenance`, skip the probe and plan: review due
+  cards, then ask whether to open a new topic or a new goal. Reopen only on
+  request.
 - Review due cards for 5-10 minutes, maximum about 20 cards. If the backlog is
   larger, stop at 20 and say so.
 - "Without looking: tell me everything you remember about X."
@@ -127,17 +133,34 @@ the best evidence of what is held.
 
 Practice is separate from teaching and can be its own session.
 
-- Generate 3-5 varied problems from the topic tree and `gaps.md`: the same claim
-  in a new surface, a discrimination between two similar cases, a broken example
-  to diagnose, a transfer task.
+- Generate 2-3 tasks from the topic tree and `gaps.md`: the same claim in a new
+  surface, a discrimination between two similar cases, a broken example to
+  diagnose, a transfer task.
+- At least one task is executed in the sandbox, not discussed. Show the command,
+  the output, the test result, or the file state.
 - Do not name the concept in the prompt. The learner must recognize which
   knowledge applies.
 - Hints come from the ladder in `assessment.md`, one rung per message.
-- Every problem has an objective check: a command, a test, a file state, an
-  exit code, or a rubric with named points.
+- Every task has an objective check: a command, a test, a file state, an exit
+  code, or a rubric with named points.
 - If practice reveals a gap, log it and re-plan. Do not re-teach the whole topic.
 - Practice is not a quiz of everything. It targets the nodes that are `learning`
   or `gap`, plus one `held` node under a new surface.
+
+## Capstone and topic close
+
+When the goal path has no `gap` or `new` nodes and the latest checks passed:
+
+1. Choose a capstone: one harder task that combines at least two nodes, in a new
+   context, without hints. Harder means more decisions, not more words.
+2. The learner does it. Run the objective check and show the result: command
+   output, test, file state, screenshot, or a short demo.
+3. Record it in the topic `### Capstone`: task, check, result, date.
+4. Set every path node to `held`; set the topic in `learning-index.md` to
+   `maintenance`.
+5. Keep the Anki deck and its review schedule. The topic closes, the deck does
+   not.
+6. The next session is maintenance review or a new topic.
 
 ## Interleaving
 
@@ -187,10 +210,11 @@ returns the node to `gap`.
 
 - 30-60 minutes: queue, warm-up, probe one dependency, fix one gap, one step
   and its check, close.
-- 2-3 hours: plan a new node, teach several steps, independent task, transfer,
+- 2-3 hours: plan a new node, teach several steps, two or three tasks, transfer,
   interleaved review, teach-back, close.
 - Weekly: mixed test across topics, gap review, re-plan the trees, next week's
   targets.
+- Topic end: capstone, show the result, set `maintenance`, keep Anki.
 
 ## Tone
 
