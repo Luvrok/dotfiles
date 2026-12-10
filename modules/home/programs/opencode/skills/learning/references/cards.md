@@ -28,6 +28,9 @@ or "карточки автоматически". Save the mode in `profile.md`.
 Do not make cards for multi-step procedures, projects, debugging, or "understand
 X". A single command or unit section is a task card, not a procedure.
 
+A card and a vault note can share a fact. The card is the prompt; the note is
+the reference. Do not duplicate the whole explanation in both.
+
 ## Mix per session
 
 Five cards are a mix, not five definitions.

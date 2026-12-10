@@ -89,10 +89,11 @@ or a failed check contradicts the plan. The short form:
    transfer variant in a new context. Run each check.
 7. Teach-back. The user derives the goal and explains the hardest part; probe
    what they glossed over. Ask "why must it be so?".
-8. Log. Update the topic plan and evidence, `gaps.md`, `learning-index.md`.
-   Write evidence after each step; flush the card buffer at each concept
-   checkpoint and at the close (mode from `profile.md`, default `auto`): up to
-   5, dedupe, add, report one line.
+8. Log. Update the topic plan and evidence, `gaps.md`, `learning-index.md`;
+   capture durable utilities and parameters in the normal vault
+   (`references/vault.md`). Write evidence after each step; flush the card
+   buffer at each concept checkpoint and at the close (mode from `profile.md`,
+   default `auto`): up to 5, dedupe, add, report one line.
 9. Close. Change the session file's `Status` to `closed`, one to three concrete
    next actions with dates.
 
@@ -157,6 +158,14 @@ rates after the reveal. A task card includes a check command or output.
   lesson. Write the pending cards to the session file; flush them at the next
   session.
 
+## Vault capture
+
+The learning state is not the reference. At the log or close, put new or
+corrected utilities, flags, config keys, paths, exit codes and gotchas into the
+normal vault under `3-resources/`, following `AGENTS.md`, the folder MOC and
+`references/vault.md`. Update an existing note instead of creating a duplicate.
+Anki is for recall; the vault is for lookup. Report one line.
+
 ## Rules
 
 - One question per message. Never stack questions.
@@ -181,5 +190,7 @@ rates after the reveal. A task card includes a check command or output.
   question design.
 - `references/state.md` — file schemas and update rules.
 - `references/decks.md` — deck lifecycle, topic picker, tags, review load.
-- `references/cards.md` — card modes, selection, task and image cards, rating.
+- `references/cards.md` — card modes, mix, self-check, task and image cards.
 - `references/resources.md` — how to find and vet resources.
+- `references/vault.md` — automatic capture of utilities and parameters in
+  `3-resources/`.

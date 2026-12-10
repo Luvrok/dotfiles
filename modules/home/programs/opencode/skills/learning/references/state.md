@@ -242,6 +242,8 @@ uses it for recovery.
 - Do not delete a deck when the topic closes. Anki continues after the topic.
 - If a card and a gap describe the same thing, keep the gap for the skill and
   the card for the atomic fact. Do not duplicate the whole explanation.
+- When a vault note is created or updated, link it in the topic `### Related`
+  and report one line.
 - Pending cards flush at the start of the next session before new cards.
 - Card mode lives in `profile.md`; a session override does not rewrite the
   profile unless the user says so.

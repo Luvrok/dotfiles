@@ -206,6 +206,20 @@ returns the node to `gap`.
   the next session.
 - If the due backlog across `Learning` is above about 100, add 0-2 and say why.
 
+## Vault capture
+
+At the log or close, after the cards:
+
+- List the durable utility facts from the session: command form, flag, config
+  key, path, exit code, gotcha.
+- Search the vault and update the existing note, or create one in the mapped
+  folder. Follow `references/vault.md`, `AGENTS.md` and the folder MOC.
+- Add the note to the MOC index when the folder has one, and link it from the
+  topic `### Related`.
+- Report one line: `vault: updated [[restic]] (forget/prune)`.
+- No durable reference fact, no note. Do not capture lab paths or the session
+  story.
+
 ## Short and long sessions
 
 - 30-60 minutes: queue, warm-up, probe one dependency, fix one gap, one step
