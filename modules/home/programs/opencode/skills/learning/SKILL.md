@@ -118,6 +118,9 @@ Use Anki only for atomic facts, commands, flags, syntax, definitions, and short
 checkable tasks. Long procedures, projects and diagnosis stay in the vault and
 the sandbox.
 
+Backs are criteria, not scripts. Anki does not compare the answer; the user
+rates after the reveal. A task card includes a check command or output.
+
 - Due cards: call `get_due_cards(deck_name="Learning::<slug>",
   include_answer=false)`. Show the question, wait, then reveal with
   `present_card(card_id=..., show_answer=true)`.
