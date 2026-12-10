@@ -73,23 +73,36 @@ history. When a gap is closed, record the evidence and the date.
 
 ## topics/<slug>.md
 
-The syllabus and evidence for one topic. The roadmap remains the syllabus; the
-topic file points to it and does not duplicate it.
+The goal, the minimal tree and the evidence for one topic. A project roadmap,
+when one exists, sets the scope; the `Plan` tree is the teaching order inside
+that scope, not a second roadmap. New files start from
+`topics/_template.md`; replace `{{date:YYYY-MM-DD}}` with the current date.
 
 ```markdown
 ## restic + systemd timer
 
 > Goal and scope in one line.
 
+### Goal
+
+- Derive: why `forget` removes snapshots but not data, and why `prune` removes
+  only data no remaining snapshot references.
+- Do: configure a policy that keeps what is needed, and prove a restore.
+
 ### Objectives
 
 - [ ] objective at apply level
 
-### Concepts
+### Plan
 
-| Concept | Level | Evidence | Next review | Status |
-|---|---|---|---|---|
-| repository and snapshot | recall | 2026-12-07, explained | 2026-12-10 | learning |
+| Node | Depends on | State | Level | Evidence | Next review |
+|---|---|---|---|---|---|
+| repository and snapshot |  | held | explain | 2026-12-07 lab: init, backup, snapshots `16219195`, teach-back | 2026-12-08 |
+| backup and exclude | repository and snapshot | learning | apply | 2026-12-07, `--exclude '*.log'`, 2 files | 2026-12-10 |
+| retention policy | repository and snapshot | gap |  | re-test failed, confuses parent and snapshot | 2026-12-10 |
+| systemd units |  | held | apply | 2026-11, wrote user units and timers | 2026-12-10 |
+| systemd timer | systemd units | new |  |  |  |
+| failure handling | systemd timer | off-path |  | later, after the timer works |  |
 
 ### Practice
 
@@ -111,15 +124,27 @@ topic file points to it and does not duplicate it.
 - [[gaps]]
 ```
 
-Levels: `recall`, `explain`, `apply`, `transfer`, `retained`. Status: `new`,
-`learning`, `mastered`, `decayed`.
+States:
+
+- `held`: reconstructed without help, at least explain level.
+- `learning`: correct with a hint, a guess, or incomplete reasoning.
+- `gap`: wrong or missing; a specific gap row exists or is created.
+- `new`: on the path, not probed yet.
+- `off-path`: not needed for the current goal; keep the row, do not delete it.
+
+Levels: `recall`, `explain`, `apply`, `transfer`, `retained`.
+
+Old topic files may still have a `### Concepts` table without `Depends on`.
+When the topic next opens, migrate it: rename the section to `Plan`, add
+`Depends on`, rename `Status` to `State`, map `mastered` to `held`, `decayed` to
+`gap`, keep the rest. Do the migration lazily, not in bulk.
 
 ## sessions/YYYY-MM-DD.md
 
 Append-only log for the day. Multiple sessions can share one file.
 
 ```markdown
-## Session 2026-12-07 14:10
+## Session 2026-12-10 14:10
 
 > Topic, length, energy if relevant.
 
@@ -127,15 +152,25 @@ Status: open
 
 ### Focus
 
-- What was attempted.
+- Target node and why.
+
+### Probe
+
+| Dependency | Question | Answer | State |
+|---|---|---|---|
+| snapshot vs repository | what does a snapshot point to? | described a copy, not a reference | gap |
+
+### Plan
+
+- held A -> gap B -> target C; repair B first.
 
 ### Checkpoints
 
-- 14:25 concept, evidence, cards flushed.
+- 14:25 step C1 check passed, reasoning quoted; cards flushed.
 
 ### Evidence
 
-- What the user did without help, what needed hints.
+- What the user did without help, reasoning quotes, hints needed.
 
 ### Gaps
 
@@ -158,6 +193,7 @@ Status: open
 - Final card flush: 3 added, 1 pending.
 ```
 
+Older session logs keep their shape; use the new sections from the next block.
 At the close, change the block's top `Status: open` to `Status: closed`. A
 session file can hold several blocks. Each block has its own heading and
 `Status`. The last block stays `open` if the user disappeared; the next session
@@ -168,10 +204,21 @@ uses it for recovery.
 - Read state before the first question; write it before the session ends.
 - Open each block with `Status: open`; change that line to `Status: closed` at
   the close.
-- Checkpoint after each concept: evidence and card flush, not only at the close.
+- Probe before the plan; write the plan before the first explanation.
+- Checkpoint after each concept: evidence, topic states, card flush. The session
+  close is the final flush, not the only write.
 - Append evidence; do not rewrite history. Correct a wrong row, keep the date.
 - One gap per row. Split a vague gap into two specific ones.
-- Do not mark `mastered` from one correct answer. Use varied evidence and a
+- State transitions:
+  - `new` to `held` when a probe shows unaided reconstruction.
+  - `new` to `learning` after supported success.
+  - `gap` to `learning` after a successful repair and a new surface.
+  - `learning` to `held` after unaided derivation or application.
+  - `held` to `gap` after a failed delayed review, with the date.
+  - `off-path` stays in the table; it can return when the goal changes.
+- Re-plan when a probe or a failed check contradicts the tree. Do not protect
+  the old plan.
+- Do not mark a node `held` from one correct answer. Use varied evidence and a
   delayed re-test.
 - If a card and a gap describe the same thing, keep the gap for the skill and
   the card for the atomic fact. Do not duplicate the whole explanation.
@@ -179,6 +226,6 @@ uses it for recovery.
 - Card mode lives in `profile.md`; a session override does not rewrite the
   profile unless the user says so.
 - Weekly: read `gaps.md`, close what is done, re-test what is due, update
-  `learning-index.md`.
+  `learning-index.md`, re-plan stale trees.
 - If the state grows past a screen, archive closed gaps to the topic file and
   keep only open and re-test rows.

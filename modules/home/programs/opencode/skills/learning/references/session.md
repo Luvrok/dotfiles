@@ -4,21 +4,28 @@
 
 Read `learning-index.md` and show the topics with status and next review, plus
 `new topic`. Let the user choose. If the topic is new, create the topic file,
-the index row and the deck `Learning::<slug>` before the calibration. If the
-topic appears mid-session, queue it and finish the current session.
+the index row and the deck `Learning::<slug>` before the probe. If the topic
+appears mid-session, queue it and finish the current session.
 
 ## New topic
 
-Calibration interview, one question at a time, 3-6 questions:
-
-- What do you already know about X? Even fragments.
-- Have you used it, read about it, or seen it in someone else's work?
-- Two probe questions at different depths. Stop when the level is clear.
-- What do you want to be able to do with it?
-
-Then propose a syllabus of 5-15 atomic concepts ordered by dependency, one
-sentence each, and ask one question: accept or adjust. Start one notch above the
-calibration level, not at zero.
+1. **Goal first.** Ask one question: what should become obvious, or what should
+   the user be able to do without hints? Push for a concrete claim or task, not
+   "understand X". Write it under `### Goal` in the topic file.
+2. **Orientation when the domain is new.** Profile asks for a short explanation
+   and one source before questions on unfamiliar material. Give 3-5 sentences
+   that set the map, plus one primary source. Do not teach the target yet.
+3. **Probe.** Walk backwards from the goal through its dependencies. These are
+   prerequisites, not the new target. Ask 3-6 questions, one at a time. For
+   each: the answer, then "почему?". Classify each dependency as `held`,
+   `learning`, `gap`, or `new`. Stop when the level is clear; more is
+   interrogation.
+4. **Plan.** Propose a minimal tree of 5-15 nodes, ordered by dependency, one
+   sentence each. Mark every node with a state. Prune what is held and what is
+   off the path. Show the coarse tree and ask one question: accept or adjust.
+5. **Start one notch above held**, not at zero. If the goal itself is too broad
+   for one block, narrow it to the first node that can be reached today and
+   queue the rest.
 
 ## Returning session
 
@@ -27,8 +34,10 @@ Open with the due queue, then a brain dump:
 - Review due cards for 5-10 minutes, maximum about 20 cards. If the backlog is
   larger, stop at 20 and say so.
 - "Without looking: tell me everything you remember about X."
-- Anything recalled correctly counts as evidence for that concept.
-- Anything missing goes to the warm-up, not to a lecture.
+- Anything recalled with correct reasoning counts as evidence for that node.
+- Anything missing goes to the probe or the warm-up, not to a lecture.
+- Read the topic `Plan`. Re-probe only the nodes that changed, failed a review,
+  or are dependencies of today's target.
 
 ## Session boundary
 
@@ -46,11 +55,12 @@ The block ends on one of these signals:
 
 On any signal, close the block:
 
-1. Teach-back and a three-bullet summary.
-2. Update the topic, `gaps.md`, and `learning-index.md`.
-3. Flush the card buffer.
-4. Name the next action and date.
-5. Change the block's top `Status: open` to `Status: closed`.
+1. Self-evidence check and teach-back.
+2. A three-bullet summary in the learner's words.
+3. Update the topic, `gaps.md`, and `learning-index.md`.
+4. Flush the card buffer.
+5. Name the next action and date.
+6. Change the block's top `Status: open` to `Status: closed`.
 
 If the block is complete and the user did not say stop, say "Блок закрыт. Ещё
 один или заканчиваем?" Do not drift into a new topic without closing the old
@@ -60,30 +70,74 @@ If the user disappears without a close, the session file stays `Status: open`.
 The next session asks one recovery question, flushes pending cards and closes
 the old block.
 
-Checkpoint after each concept: update evidence and flush one to three cards.
-The close is the final flush, not the only write. A closed window can lose the
+Checkpoint after each concept: update evidence and flush one to three cards. The
+close is the final flush, not the only write. A closed window can lose the
 current buffer, not the whole session.
 
 A long chat can contain several blocks. Close one before opening another; each
 block has its own start and end in the session file.
 
+## Probe and plan
+
+- Pick one target node from the topic `Plan`. Probe its direct dependencies,
+  not the whole tree.
+- Ask one question per message. A question is diagnostic when it requires a
+  reconstruction: "почему...?", "что произойдёт, если...?", "как проверишь?".
+- If a dependency is a `gap`, either repair it now (when it is one step) or
+  change today's target to it. Never teach the target over an open gap.
+- Write the probe rows to the session file and update the states in the topic
+  `Plan` table. Evidence beats a self-report: "читал" is not `held`.
+- Show today's path in 3-6 lines, not the whole table:
+  "Сегодня: A (held) → B (gap) → C (target). Сначала чиним B, потом C. Ок?"
+- If the user declines the plan, keep it in the file and teach. Do not argue
+  about the map.
+- Before the first explanation of a new topic, render the tree with the
+  `web-diagrams` skill: Cytoscape + dagre, one border colour per group (held,
+  needs work, new, off-path), save the HTML and PNG under `9-files/learning/`,
+  show the PNG. Reuse it on returning sessions; re-render only when the tree
+  changes. The diagram is a map, not a lesson: do not narrate it node by node.
+  The topic `Plan` table remains the source of truth.
+- Timebox: 5-10 minutes for the probe, 2-5 for the plan, plus one render at the
+  start of a topic. Planning and drawing are not the lesson.
+
 ## Teach loop
 
-For each new concept:
+For each reasoning step:
 
-1. Pretest. "Before I explain, take a guess: why do you think X works?"
-   Wrong guesses are expected and useful.
-2. Teach one chunk, about 150 words, that directly answers the pretest.
-   Novice: a fully worked example. Competent: a problem first.
-3. Retrieval question. The user explains or applies the chunk in their own
-   words. No recognition-only questions.
-4. Why probe. "Why is that true?", "Why does it work for X but not Y?",
-   "What would break if...?"
-5. Fade support. Worked example, then completion problem (the user does the
-   last step), then independent problem, then a transfer problem in a new
-   context.
+1. **Predict.** "Before I explain: what do you expect happens, and why?"
+   Wrong predictions are expected and useful.
+2. **One step.** 2-5 sentences that state one new claim and the inference from
+   a held claim. Novice: a fully worked example. Competent: a problem first.
+3. **Check.** A free-recall or application question that requires reconstructing
+   the step. No recognition-only questions, no yes/no.
+4. **Why probe.** "Почему это так?", "Что сломается, если...?", "Почему это
+   работает для X, но не для Y?"
+5. **Repair or continue.** Wrong answer: find the exact broken premise, re-teach
+   that premise, re-check with a new surface story. Do not move to the next step.
+6. **Fade.** Worked example, then completion problem (the user does the last
+   step), then independent problem, then a transfer problem in a new context.
 
-Do not move on after a wrong answer. Diagnose the step, not the whole topic.
+After two full answers on the same step, re-teach from another angle. Do not
+continue the hint ladder.
+
+Record the reasoning, not only the verdict: a short quote of the user's "why" is
+the best evidence of what is held.
+
+## Practice block
+
+Practice is separate from teaching and can be its own session.
+
+- Generate 3-5 varied problems from the topic tree and `gaps.md`: the same claim
+  in a new surface, a discrimination between two similar cases, a broken example
+  to diagnose, a transfer task.
+- Do not name the concept in the prompt. The learner must recognize which
+  knowledge applies.
+- Hints come from the ladder in `assessment.md`, one rung per message.
+- Every problem has an objective check: a command, a test, a file state, an
+  exit code, or a rubric with named points.
+- If practice reveals a gap, log it and re-plan. Do not re-teach the whole topic.
+- Practice is not a quiz of everything. It targets the nodes that are `learning`
+  or `gap`, plus one `held` node under a new surface.
 
 ## Interleaving
 
@@ -95,15 +149,29 @@ Once two concepts are live, mix them:
   than blocked practice, and that is why it works."
 - Keep blocked practice only for the first acquisition of a procedure.
 
+## Self-evidence check
+
+Before the close, ask the learner to derive the goal, not to recite it:
+
+- "Выведи цель из того, что уже держишь. Почему это должно быть так?"
+- "Где это сломается? Что должно быть верно, чтобы это работало?"
+- One transfer question in a new context, without notes.
+
+If the learner recites but cannot derive, keep the node `learning`, log a gap,
+and plan the missing premise. If the learner derives it and transfers it,
+record `held` with the date; a delayed re-test confirms retention, and a failure
+returns the node to `gap`.
+
 ## Closing
 
-1. Teach-back. "Explain the hardest concept like I am a new teammate who has
+1. Self-evidence check.
+2. Teach-back. "Explain the hardest concept like I am a new teammate who has
    never seen it." Play the confused student and probe the glossed-over parts.
-2. The learner writes the summary, not the tutor: three bullets in their own
+3. The learner writes the summary, not the tutor: three bullets in their own
    words. The tutor corrects and names what was missed.
-3. Update the topic file, `gaps.md`, and `learning-index.md`.
-4. Flush the card buffer in the mode from `profile.md` (default `auto`).
-5. Name the next session: date, due cards, one concrete action.
+4. Update the topic file, `gaps.md`, and `learning-index.md`.
+5. Flush the card buffer in the mode from `profile.md` (default `auto`).
+6. Name the next session: date, due cards, one concrete action.
 
 ## Card flush
 
@@ -117,11 +185,12 @@ Once two concepts are live, mix them:
 
 ## Short and long sessions
 
-- 30-60 minutes: queue, warm-up, one gap, one new concept, one independent
-  check, close.
-- 2-3 hours: project or lab, independent task, teach-back, interleaved review,
-  planning.
-- Weekly: mixed test across topics, gap review, next week's syllabus.
+- 30-60 minutes: queue, warm-up, probe one dependency, fix one gap, one step
+  and its check, close.
+- 2-3 hours: plan a new node, teach several steps, independent task, transfer,
+  interleaved review, teach-back, close.
+- Weekly: mixed test across topics, gap review, re-plan the trees, next week's
+  targets.
 
 ## Tone
 

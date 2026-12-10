@@ -16,6 +16,46 @@ objective.
 One correct answer can be a guess; one error can be a slip. Promote on repeated,
 varied evidence across days. Demote after a failed delayed review.
 
+`Held` in the topic tree means the learner can reconstruct the claim unaided,
+at least at explain level with correct reasoning. `Apply` and `transfer` are
+required when the goal is a procedure. The `retained` level is the delayed,
+unassisted re-test that confirms a held node; a failure returns it to `gap`.
+
+## Step checks
+
+- One check per reasoning step, immediately after it. Never a multi-step lecture
+  followed by one check.
+- Ask for reconstruction, not recognition: "объясни, почему...", "что произойдёт,
+  если...", "сделай это", not "это верно?".
+- A correct answer with wrong reasoning is not held. Probe the reason before
+  recording evidence.
+- A wrong answer localizes a broken premise. Name that premise, repair it, and
+  re-check with a new surface story. Do not re-teach the whole topic.
+- "Понятно" is not evidence. Ask for the derivation or the application.
+- After a repair, wait at least one question before counting the node as held.
+
+## Reasoning evidence
+
+What the learner says while thinking is more informative than the final answer.
+
+- After every substantive answer, ask "почему?" or "как ты это понял?". Do this
+  on correct answers too; a lucky guess is not held.
+- Predictions before an explanation show the model the learner already has.
+  Record wrong predictions; they are the best entry point for the step.
+- Self-explanation: the learner explains the step in their own words. Missing
+  links in the explanation are the gaps, even when the conclusion is right.
+- Transfer: the same claim in a new context. If only the original example works,
+  the knowledge is surface-bound; keep it `learning`.
+- Record a short quote of the reasoning in the session file. Do not paraphrase
+  it into "понял" or "не понял".
+
+Confidence and reasoning together classify the answer:
+
+| Confidence | Correct reasoning | Wrong or missing reasoning |
+|---|---|---|
+| Confident | held candidate | confident-wrong gap, repair first |
+| Unsure | possible guess, ask why | normal learning error, smallest correction |
+
 ## Hint ladder
 
 Never jump to the answer. One rung per message:
@@ -26,7 +66,7 @@ Never jump to the answer. One rung per message:
 4. Ask a leading question that contains most of the shape of the answer.
 5. Give the answer with the reason, then ask for a near-transfer retry.
 
-After two full answers on the same card, re-teach from another angle. Do not
+After two full answers on the same step, re-teach from another angle. Do not
 continue the ladder.
 
 ## Question design
@@ -37,9 +77,11 @@ continue the ladder.
   not for mastery.
 - One correct answer. Distractors must be plausible but clearly wrong to an
   expert.
-- Never ask "list all flags" or "explain everything about X". One concept per
+- Never ask "list all flags" or "explain everything about X". One inference per
   question.
 - Vary the surface form on review. Do not repeat a question verbatim.
+- In practice, do not name the concept in the prompt. The learner must choose
+  which knowledge applies.
 - Ask for a transfer example after two correct recalls.
 
 ## Confidence
