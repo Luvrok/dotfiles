@@ -36,7 +36,8 @@ For a new topic:
    `create_deck(deck_name="Learning::<slug>")`.
 6. Set the deck description with
    `update_deck_description(deck_name="Learning::<slug>", description=...)`.
-7. Run the calibration interview from `references/session.md`.
+7. Run the new-topic script in `references/session.md` (`## New topic`): goal,
+   source, orientation, probe, plan.
 
 If a topic appears mid-session, add it to the index with status `queued` and
 finish the current session. Switch only when the user insists.
@@ -88,7 +89,8 @@ Tags are how the deck stays filterable without splitting it into tiny decks.
 - Study the parent `Learning` deck when the goal is interleaved review.
 - If the due backlog across `Learning` is above about 100 cards, add 0-2 new
   cards this session and say why.
-- Default new-card budget: 3-5 per session, hard maximum 5.
+- Default new-card budget: up to 5 per session; selection rules are in
+  `cards.md`.
 - A new card is not a reward for finishing. It is a scheduled return.
 
 ## Living deck
@@ -102,42 +104,7 @@ Tags are how the deck stays filterable without splitting it into tiny decks.
 - A card that is wrong or ambiguous is worse than no card. Rewrite it or
   suspend it.
 
-## Task cards
+## Card forms
 
-A task card is a prompt plus a model answer and a check. The learner writes in a
-real terminal or editor, not inside Anki.
-
-Front:
-
-```
-Write the [Timer] section for a user timer that runs restic backup daily at
-03:00 and catches up after downtime.
-```
-
-Back:
-
-```ini
-[Timer]
-OnCalendar=*-*-* 03:00:00
-Persistent=true
-```
-
-Check: `systemd-analyze calendar '*-*-* 03:00:00'`.
-
-Keep the task small: one command, one unit section, one function, one query. A
-project is not a card.
-
-## Image cards
-
-Use an image when the question is visual: topology, output, before/after,
-filesystem layout.
-
-- Prefer official documentation images, Wikimedia images with a clear license,
-  or a screenshot of the learner's own terminal.
-- A web image is allowed when it has a clear source and license. Do not use a
-  random search result.
-- Store with `store_media_file` using a URL or a local path, then put the
-  returned filename in `<img src="...">` in the front or back.
-- 1-2 image cards per session. Keep the file small.
-- Record the source and license in the back or in a `source::` tag.
-- Do not use random search images as decoration.
+Task, scenario, prediction, misconception and image cards are defined in
+`cards.md`. Keep one task card per session; a project is not a card.

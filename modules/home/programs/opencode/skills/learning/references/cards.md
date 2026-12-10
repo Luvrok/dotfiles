@@ -6,8 +6,9 @@ Anki is for atomic recall and short checkable tasks, not for the whole lesson.
 
 Read `profile.md`. Default is `auto`.
 
-- `auto`: create up to 5 cards at the end of the session without asking. Report
-  one line with what was added. The user can veto and ask to remove a card.
+- `auto`: create up to 5 cards at the end of the session without asking. This is
+  the standing permission recorded in `profile.md`. Report one line with what
+  was added. The user can veto and ask to remove a card.
 - `ask`: show the proposed fronts and backs, then add after approval.
 - `off`: only when the user explicitly asks for a card.
 
@@ -110,8 +111,9 @@ one. Never add a card that repeats an existing card with different wording.
 
 ## Limits
 
-3-5 new cards per session, hard maximum 5. If the due backlog across `Learning`
-is above about 100 cards, add 0-2 and say why. If the user wants more, queue
+Up to 5 new cards per session; aim 3-5 when the material supports it, zero when
+no candidate is good. If the due backlog across `Learning` is above about 100
+cards, add 0-2 and say why. If the user wants more, queue
 them in the session log and add them later. A large card dump makes the review
 queue unmanageable and hides the real gaps.
 

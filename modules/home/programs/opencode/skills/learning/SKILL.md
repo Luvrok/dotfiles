@@ -26,8 +26,8 @@ Read before the first question:
 - the topic file under `topics/`
 
 If `learning-index.md` is missing, create the skeleton from
-`references/state.md` and ask one setup question: topic, current level, and what
-the user wants to be able to do. Do not start a lecture.
+`references/state.md` and ask one question at a time: topic, current level,
+what the user wants to be able to do. Do not start a lecture.
 
 If the chosen topic still has a `### Concepts` table, migrate it to `### Plan`
 before the first plan; the schema and mapping are in `references/state.md`.
@@ -104,7 +104,7 @@ or a failed check contradicts the plan. The short form:
    next actions with dates.
 
 Short session: queue, warm-up, probe one dependency, fix one gap, one step and
-its check, close.
+its check, one task with a check, close.
 Long session: plan a new node, teach several steps, two or three tasks, transfer,
 teach-back, review.
 
@@ -164,6 +164,9 @@ rates after the reveal. A task card includes a check command or output.
 - If Anki is closed or the MCP is unavailable, say so, skip cards, and keep the
   lesson. Write the pending cards to the session file; flush them at the next
   session.
+- Sync: when `profile.md` names a sync server, offer `sync` once at the close
+  and report the direction. Never sync silently and never resolve a full-sync
+  conflict alone.
 
 ## Vault capture
 

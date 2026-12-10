@@ -36,6 +36,9 @@ this session. It does not change the default.
 | Python, Go, database | `3-resources/coding/...` |
 | Unclear | `0-inbox/`, and say so |
 
+The mapping above is the user's explicit instruction and overrides the
+`AGENTS.md` default that unsorted notes go to `0-inbox`.
+
 Follow `AGENTS.md` and the folder MOC. For Linux read
 `3-resources/linux/linux-moc.md` and use `8-templates/utility.md`. The utility
 skeleton is `## <tool>`, lead, `### Syntax`, `### Options`, `### Examples`,
@@ -55,7 +58,9 @@ skeleton is `## <tool>`, lead, `### Syntax`, `### Options`, `### Examples`,
 5. Update the MOC index when the folder has one (`linux-moc.md`,
    `security-moc.md`); otherwise link from the closest hub note.
 6. Link the note in the topic `### Related`.
-7. Report one line: `vault: updated [[restic]] (forget/prune, restore --target)`
+7. Commit the note changes with a short message, as `AGENTS.md` rule 6 says. Do
+   not bundle them with skill or code changes.
+8. Report one line: `vault: updated [[restic]] (forget/prune, restore --target)`
    or `vault: new [[systemd-analyze]]`.
 
 ## Style

@@ -95,15 +95,18 @@ block has its own start and end in the session file.
   change today's target to it. Never teach the target over an open gap.
 - Write the probe rows to the session file and update the states in the topic
   `Plan` table. Evidence beats a self-report: "читал" is not `held`.
+- A single probe answer is a candidate; promote it to `held` only after a
+  second, varied surface or a delayed re-test.
 - Show today's path in 3-6 lines, not the whole table:
   "Сегодня: A (held) → B (gap) → C (target). Сначала чиним B, потом C. Ок?"
 - If the user declines the plan, keep it in the file and teach. Do not argue
   about the map.
 - Before the first explanation of a new topic, render the tree with the
   `web-diagrams` skill: Cytoscape + dagre, one border colour per group (held,
-  needs work, new, off-path), save the HTML and PNG under `9-files/learning/`,
-  show the PNG. Reuse it on returning sessions; re-render only when the tree
-  changes. The diagram is a map, not a lesson: do not narrate it node by node.
+  needs work, new, off-path), save the HTML and PNG as
+  `9-files/learning/<slug>-tree.{html,png}`, link `![[<slug>-tree.png]]` from
+  the topic `### Related`, show the PNG. Reuse it on returning sessions;
+  re-render only when the tree changes. The diagram is a map, not a lesson: do not narrate it node by node.
   The topic `Plan` table remains the source of truth.
 - Timebox: 5-10 minutes for the probe, 2-5 for the plan, plus one render at the
   start of a topic. Planning and drawing are not the lesson.
@@ -159,8 +162,10 @@ When the goal path has no `gap` or `new` nodes and the latest checks passed:
 2. The learner does it. Run the objective check and show the result: command
    output, test, file state, screenshot, or a short demo.
 3. Record it in the topic `### Capstone`: task, check, result, date.
-4. Set every path node to `held`; set the topic in `learning-index.md` to
-   `maintenance`.
+4. Set the nodes the capstone demonstrated to `held`; a node it did not exercise
+   stays `learning` with the next review date. Set the topic in
+   `learning-index.md` to `maintenance` only when the path has no `gap` or
+   `learning` nodes.
 5. Keep the Anki deck and its review schedule. The topic closes, the deck does
    not.
 6. The next session is maintenance review or a new topic.
@@ -226,7 +231,7 @@ At the log or close, after the cards:
 ## Short and long sessions
 
 - 30-60 minutes: queue, warm-up, probe one dependency, fix one gap, one step
-  and its check, close.
+  and its check, one task with a check, close.
 - 2-3 hours: plan a new node, teach several steps, two or three tasks, transfer,
   interleaved review, teach-back, close.
 - Weekly: mixed test across topics, gap review, re-plan the trees, next week's

@@ -10,7 +10,7 @@ memory/learning/
   profile.md
   gaps.md
   topics/<slug>.md
-  sessions/YYYY-MM-DD.md
+  sessions/YYYY-MM-DD[-slug].md
 ```
 
 ## learning-index.md
@@ -146,6 +146,8 @@ States:
 
 Levels: `recall`, `explain`, `apply`, `transfer`, `retained`.
 
+Diagram: `9-files/learning/<slug>-tree.png`, linked from `### Related`.
+
 Old topic files may still have a `### Concepts` table without `Depends on`.
 When the topic next opens, migrate it: rename the section to `Plan`, add
 `Depends on`, rename `Status` to `State`, map `mastered` to `held`, `decayed` to
@@ -155,7 +157,8 @@ bulk.
 
 ## sessions/YYYY-MM-DD.md
 
-Append-only log for the day. Multiple sessions can share one file.
+Append-only log for the day. One file per block; `<slug>` names the topic when
+several blocks run on the same day. Existing files keep their names.
 
 ```markdown
 ## Session 2026-12-10 14:10
@@ -238,8 +241,8 @@ uses it for recovery.
   - `off-path` stays in the table; it can return when the goal changes.
 - Re-plan when a probe or a failed check contradicts the tree. Do not protect
   the old plan.
-- Do not mark a node `held` from one correct answer. Use varied evidence and a
-  delayed re-test.
+- Do not mark a node `held` from one correct answer. A single probe answer is a
+  candidate; use varied evidence and a delayed re-test.
 - A topic closes after the capstone passes, not after the last explanation and
   not when the tool is exhausted. Record the result, set the topic to
   `maintenance`, and keep the Anki deck.

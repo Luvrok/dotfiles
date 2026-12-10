@@ -36,9 +36,10 @@ Levels of evidence are in `assessment.md`.
 - For each dependency ask one question that requires reconstruction, then ask
   for the reason. Examples: "почему X?", "что произойдёт, если...?", "как бы ты
   это проверил?"
-- Classify each dependency: `held` (unaided, correct reasoning), `learning`
-  (correct with a hint, a guess, or incomplete reasoning), `gap` (wrong or
-  missing), `new` (not probed yet).
+- Classify each dependency: `held` (unaided, correct reasoning; one probe answer
+  is a candidate, promote after a varied surface or a delayed re-test),
+  `learning` (correct with a hint, a guess, or incomplete reasoning), `gap`
+  (wrong or missing), `new` (not probed yet).
 - Stop when the level is clear: 3-6 probes for a new topic, 1-3 for a returning
   one. More probing is interrogation, not diagnosis.
 - Record the question, the answer and the reasoning in the session file. A wrong
