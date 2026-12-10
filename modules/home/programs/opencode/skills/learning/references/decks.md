@@ -71,6 +71,9 @@ on the first session.
 - `topic::<slug>`: the topic.
 - `kind::fact`: one atomic fact, command, flag, syntax rule.
 - `kind::task`: a short task the learner writes by hand.
+- `kind::scenario`: a situation and a decision, not a definition.
+- `kind::prediction`: what happens next and why.
+- `kind::misconception`: a tempting wrong claim and the correction.
 - `kind::image`: the question depends on an image.
 - `domain::shell|code|sql|config|concept`: the answer format.
 - `source::<short>`: the primary source.

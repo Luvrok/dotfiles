@@ -133,7 +133,7 @@ the sandbox.
     Report what was added in one line and accept a veto.
   - `ask`: show the proposed fronts and backs, then add after approval.
   - `off`: only when the user explicitly asks for a card.
-- Selection, dedupe and task/image rules are in `references/cards.md` and
+- Selection, mix, dedupe and task/image rules are in `references/cards.md` and
   `references/decks.md`. Create the deck with `create_deck` if it does not
   exist.
 - If Anki is closed or the MCP is unavailable, say so, skip cards, and keep the

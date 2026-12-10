@@ -20,22 +20,53 @@ or "карточки автоматически". Save the mode in `profile.md`.
 - One fact: a flag, a command form, a syntax rule, a definition.
 - One-step relationships: "which unit starts a timer", "what `--prune` removes".
 - A common misconception, phrased so the correct answer is unambiguous.
+- A decision: a short scenario where the learner chooses the command, the
+  option, or the next step.
+- A task: one command, unit section, query, or function to write, with an
+  objective check.
 
 Do not make cards for multi-step procedures, projects, debugging, or "understand
-X". Those live in the topic file and the sandbox.
+X". A single command or unit section is a task card, not a procedure.
+
+## Mix per session
+
+Five cards are a mix, not five definitions.
+
+- At most two definition Q&A.
+- At least one task or scenario when the topic is procedural.
+- One misconception or prediction.
+- The rest: facts, cloze, compare, output.
+- Five "why" questions with paragraph answers are a failed mix.
+
+## Self-check, not exact wording
+
+Anki does not compare the answer with the back. It shows the back and asks the
+learner to rate. The back is a criterion, not a text to match.
+
+- Task: reference command and a check command or output.
+- Scenario: decision, one line why, and the criterion.
+- Prediction: mechanism in one line.
+- Misconception: correct claim and what actually happens.
+- Fact: one line.
+
+If the back needs a paragraph, split the card or move the explanation to the
+topic file. A card whose answer must be memorized word for word is a bad card.
 
 ## Auto selection
 
 Keep a card buffer during the session. At the end, select from it in this order:
 
-1. Corrected gaps: one card per gap, only if the gap is atomic.
-2. Key facts or commands that were missed or needed a hint: up to two.
-3. One task card for the session's independent task, if it is small and has a
-   check.
-4. One image card if the session used a visual and the question depends on it.
+1. Corrected gaps: a misconception or scenario card, one per atomic gap.
+2. One task or scenario from the session's independent task, or from a real
+   decision the learner will face.
+3. One prediction or output-interpretation card.
+4. Key facts or commands that were missed or needed a hint: up to two.
+5. One image card if the session used a visual and the question depends on it.
 
-Stop at five. If there are no good candidates, add zero and say so. Do not card
-things the user recalled easily, one-off context, or a whole project.
+Stop at five. If the mix is five definitions, replace two with a task or
+scenario and a prediction or misconception before adding. If there are no good
+candidates, add zero and say so. Do not card things the user recalled easily,
+one-off context, or a whole project.
 
 ## Card forms
 
@@ -45,18 +76,24 @@ things the user recalled easily, one-off context, or a whole project.
 - No multiple choice. Recognition is weaker than recall.
 - No "list all flags" cards. Split them or use a real task.
 
+Task, scenario, prediction, misconception, and output cards use the same Basic
+model: prompt on the front, short answer plus criterion on the back.
+
 ## Quality
 
-- One fact per card.
+- One claim or one decision per card.
 - The learner's own words, not a copied AI summary.
 - Enough context to be unambiguous, no extra story.
+- Back is at most two short sentences plus a one-line criterion. The
+  explanation stays in the topic file.
 - The answer should be checkable in a few seconds.
 - If the card needs a paragraph to explain, it is not a card yet.
 
 ## Deck and tags
 
 - Deck: `Learning::<slug>`, for example `Learning::restic-systemd`.
-- Tags: `topic::<slug>`, `kind::fact|task|image`,
+- Tags: `topic::<slug>`,
+  `kind::fact|task|scenario|prediction|misconception|image`,
   `domain::shell|code|sql|config|concept`, `source::<short>`, `gap::<id>`.
 - Keep the deck dedicated. Do not mix with existing language or exam decks.
 
@@ -109,8 +146,8 @@ lesson. At the next session, flush pending cards before adding new ones.
 ## Task cards
 
 A task card is a short prompt plus a model answer and a check. The learner writes
-in a real terminal or editor, then the tutor checks it; the card back is the
-reference.
+in a real terminal or editor; the back is a reference and a check, not a text to
+match. Task cards are slower on review, so one per session is enough.
 
 Front:
 
