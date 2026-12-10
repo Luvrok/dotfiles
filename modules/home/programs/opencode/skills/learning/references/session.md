@@ -11,7 +11,8 @@ appears mid-session, queue it and finish the current session.
 
 1. **Goal first.** Ask one question: what should become obvious, or what should
    the user be able to do without hints? Push for a concrete claim or task, not
-   "understand X". Write it under `### Goal` in the topic file.
+   a field ("restic") or "understand X". Write it under `### Goal` in the topic
+   file. The rest of the field is off-path by design.
 2. **Source.** Find one external source: a documentation section, an article, or
    a long-form video. Record type, link, the part to read or watch, and the date
    in `### Resources`. No source, no new topic.
@@ -25,7 +26,8 @@ appears mid-session, queue it and finish the current session.
    interrogation.
 5. **Plan.** Propose a minimal tree of 5-15 nodes, ordered by dependency, one
    sentence each. Mark every node with a state. Prune what is held and what is
-   off the path. Show the coarse tree and ask one question: accept or adjust.
+   off the path; `off-path` is a decision, not a backlog. Show the coarse tree
+   and ask one question: accept or adjust.
 6. **Start one notch above held**, not at zero. If the goal itself is too broad
    for one block, narrow it to the first node that can be reached today and
    queue the rest.
@@ -135,7 +137,7 @@ Practice is separate from teaching and can be its own session.
 
 - Generate 2-3 tasks from the topic tree and `gaps.md`: the same claim in a new
   surface, a discrimination between two similar cases, a broken example to
-  diagnose, a transfer task.
+  diagnose, a transfer task. Tasks target the goal, not every feature.
 - At least one task is executed in the sandbox, not discussed. Show the command,
   the output, the test result, or the file state.
 - Do not name the concept in the prompt. The learner must recognize which
@@ -152,7 +154,8 @@ Practice is separate from teaching and can be its own session.
 When the goal path has no `gap` or `new` nodes and the latest checks passed:
 
 1. Choose a capstone: one harder task that combines at least two nodes, in a new
-   context, without hints. Harder means more decisions, not more words.
+   context, without hints. Harder means more decisions, not more words. It
+   proves the goal, not the whole tool.
 2. The learner does it. Run the objective check and show the result: command
    output, test, file state, screenshot, or a short demo.
 3. Record it in the topic `### Capstone`: task, check, result, date.

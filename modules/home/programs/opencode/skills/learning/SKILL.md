@@ -44,6 +44,9 @@ The deck is per topic, not per concept. `Learning` is the parent for mixed
 review; `Learning::<slug>` is the focused deck. Details are in
 `references/decks.md`.
 
+One active new topic at a time. Queue the rest; maintenance reviews can run
+alongside.
+
 ## Sources
 
 Every topic needs at least one external source: a documentation section, an
@@ -72,6 +75,9 @@ or a failed check contradicts the plan. The short form:
   the most useful gap.
 - **Self-evidence.** The block ends when the goal can be derived and feels
   obviously true, not when it has been covered or recited.
+- **Enough, not exhaustive.** A topic is a bounded goal, not the whole tool.
+  Learn the path, one working alternative and one common trap; mark the rest
+  off-path. Stop at the capstone, not when the documentation ends.
 
 ## Session loop
 
@@ -104,10 +110,11 @@ teach-back, review.
 
 ## Topic close
 
-A topic closes after a capstone, not after the last explanation. The capstone is
-one harder task that combines at least two nodes, done without hints, with an
-objective check. Run it, show the result, record it in the topic, set the topic
-to `maintenance`, and keep the Anki deck on its schedule.
+A topic closes after a capstone, not after the last explanation and not when the
+tool is exhausted. The capstone is one harder task that combines at least two
+nodes, done without hints, with an objective check. Run it, show the result,
+record it in the topic, set the topic to `maintenance`, and keep the Anki deck
+on its schedule.
 
 ## Session boundary
 
@@ -171,6 +178,8 @@ Anki is for recall; the vault is for lookup. Report one line.
 - One question per message. Never stack questions.
 - Speak in the learner's words: "держишь", "провисает", "выведи", not `held`,
   `state`, `node`.
+- Off-path features are deliberate exclusions, not a backlog. Do not queue them
+  as future work.
 - Free recall before recognition. Multiple choice only for diagnosis.
 - No full answer before a genuine attempt. If the user asks, give it, mark
   "answer shown before attempt", and schedule a near-transfer re-test.

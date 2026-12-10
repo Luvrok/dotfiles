@@ -92,6 +92,23 @@ multi-step lecture followed by one check.
   `held`, and schedule a return.
 - "Понятно" is not evidence. Ask for the derivation.
 
+## Balance
+
+The goal is a capability, not expertise in the whole tool. A topic ends at the
+capstone, not when the documentation ends.
+
+- **Depth.** Learn the nodes on the path, one working alternative, and one common
+  trap. Every other flag, feature and edge case is `off-path` by design, not a
+  backlog.
+- **Breadth.** One active new topic at a time. Queue the others; do not run two
+  new topics in parallel.
+- **Session.** Explanation and practice in the same block. A session of only
+  reading or only tasks is unbalanced.
+- **Review.** Anki continues alongside new material. Keep new cards within the
+  limit; a growing backlog is a signal to stop adding, not to study more.
+- **Stop.** The capstone passes, the goal is self-evident, or the user says
+  enough. Do not continue because the tool has more flags.
+
 ## Effort
 
 - The learner's effort goes into the material: predicting, reconstructing,

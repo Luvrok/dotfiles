@@ -23,6 +23,8 @@ topic `Resources`. Use it in the session; a list of links is not a source.
 - Resources with exercises and solutions, or with a real project.
 - Long-form material: books, documentation, courses. Short YouTube overviews
   and animations are not the main source.
+- Read the section that answers the goal, not the whole manual. A source can
+  remain partly unread; that is balance, not failure.
 - Russian explanations when the quality is comparable to the English primary
   source. Code, commands and terms stay in English.
 

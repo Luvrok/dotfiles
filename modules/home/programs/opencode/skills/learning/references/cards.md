@@ -91,6 +91,8 @@ model: prompt on the front, short answer plus criterion on the back.
   explanation stays in the topic file.
 - The answer should be checkable in a few seconds.
 - If the card needs a paragraph to explain, it is not a card yet.
+- A deck is for the goal, not the tool's manual. Do not card every flag; card
+  what the goal needs and one common trap. Off-path features stay off the deck.
 
 ## Deck and tags
 

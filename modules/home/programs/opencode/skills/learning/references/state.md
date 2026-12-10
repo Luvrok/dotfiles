@@ -142,6 +142,7 @@ States:
 - `gap`: wrong or missing; a specific gap row exists or is created.
 - `new`: on the path, not probed yet.
 - `off-path`: not needed for the current goal; keep the row, do not delete it.
+  It is a deliberate exclusion, not a backlog.
 
 Levels: `recall`, `explain`, `apply`, `transfer`, `retained`.
 
@@ -226,6 +227,8 @@ uses it for recovery.
   close is the final flush, not the only write.
 - Append evidence; do not rewrite history. Correct a wrong row, keep the date.
 - One gap per row. Split a vague gap into two specific ones.
+- Do not add `off-path` nodes to Objectives. They are deliberate exclusions,
+  not pending work.
 - State transitions:
   - `new` to `held` when a probe shows unaided reconstruction.
   - `new` to `learning` after supported success.
@@ -237,8 +240,9 @@ uses it for recovery.
   the old plan.
 - Do not mark a node `held` from one correct answer. Use varied evidence and a
   delayed re-test.
-- A topic closes after the capstone passes, not after the last explanation.
-  Record the result, set the topic to `maintenance`, and keep the Anki deck.
+- A topic closes after the capstone passes, not after the last explanation and
+  not when the tool is exhausted. Record the result, set the topic to
+  `maintenance`, and keep the Anki deck.
 - Do not delete a deck when the topic closes. Anki continues after the topic.
 - If a card and a gap describe the same thing, keep the gap for the skill and
   the card for the atomic fact. Do not duplicate the whole explanation.
