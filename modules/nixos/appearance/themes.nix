@@ -14,12 +14,14 @@
 #   sel             the accent: a selected row, a tag, a tile, a key, the
 #                   focused window's border. 3:1 against bg
 #   selFg           text and icons on sel only, 4.5:1 against sel. never a
-#                   text on a dark or light surface: that is fg
+#                   text on a dark or light surface: that is fg. gruvbox-dark
+#                   keeps the cream the desktop had on the orange, below the
+#                   ratio by choice: the look outranks it there
 #   red/orange/yellow/yellow2/green/blue/purple/aqua  syntax and status
 #   warn/danger     warning and error text on a panel (bg2), 4.5:1 there too
 {
-  # the hex of the dark flat theme, kept as it was. selFg is dark: the cream
-  # text it had on the orange was 3.4:1
+  # the hex of the dark flat theme, kept as it was. selFg is the cream the
+  # shell had on the orange: the theme's look, about 3.4:1, kept by choice
   gruvbox-dark = {
     mode = "dark";
     nvim = "gruvbox";
@@ -35,7 +37,7 @@
       gray = "#665c54";
       dim = "#928374";
       sel = "#d65d0e";
-      selFg = "#171717";
+      selFg = "#fbf1c7";
       red = "#cc241d";
       orange = "#fe8019";
       yellow = "#d79921";
