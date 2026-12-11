@@ -110,7 +110,7 @@ stack. Hosts turn features on with `dotfiles.*`.
 
 `modules/nixos/appearance/` owns the look: `dotfiles.appearance.font.family`
 and `dotfiles.appearance.theme` (a name from `themes.nix`: gruvbox, kanagawa,
-tokyo night, each in dark and light). It builds one bundle per theme — gtk css,
+tokyo night and cursor, each in dark and light). It builds one bundle per theme — gtk css,
 qt6ct conf/colors/qss, kitty colors, zathura, hyprlock, x resources and the
 quickshell palette, with `@bg@`-style tokens filled by
 `builtins.replaceStrings` — and links the configured one to
