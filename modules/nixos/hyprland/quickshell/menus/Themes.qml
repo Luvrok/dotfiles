@@ -59,7 +59,14 @@ Menu {
         id: file
 
         path: Quickshell.shellPath("themes.json")
-        onLoaded: menu.list = JSON.parse(text())
+        onLoaded: {
+            menu.list = JSON.parse(text());
+            // the cursor opens on the theme in use, so enter on a fresh menu
+            // does nothing instead of jumping to the first one
+            const at = menu.list.findIndex(theme => theme.name === menu.current);
+            if (at >= 0)
+                menu.selected = at;
+        }
     }
 
     body: Component {
