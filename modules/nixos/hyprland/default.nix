@@ -17,6 +17,7 @@ let
   # theme menu rewrites the cache copy at runtime
   themeVars = look.colors // {
     font = look.font.family;
+    bar-font = look.barFont;
     name = look.info.name;
     mode = look.info.mode;
   };

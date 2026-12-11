@@ -298,7 +298,13 @@ in
     font.family = lib.mkOption {
       type = lib.types.str;
       default = "OpenMono Nerd";
-      description = "the one font family of the session, terminal, editor and ui";
+      description = "the one font family of the desktop: terminal, editor, menus and apps; the bar keeps barFont";
+    };
+
+    barFont = lib.mkOption {
+      type = lib.types.str;
+      default = "OpenMono Nerd";
+      description = "the fixed face of the bar and its icons; the font menu leaves it alone";
     };
 
     fonts = lib.mkOption {

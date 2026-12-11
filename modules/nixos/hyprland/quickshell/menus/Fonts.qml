@@ -6,9 +6,9 @@ import qs.widgets
 
 // the fonts (modules/nixos/appearance.fonts): every name is drawn in its own
 // face, so the list is the preview. enter runs font-apply, which repoints the
-// state link: kitty reloads at once, the bar and the menus redraw, gtk apps
-// follow through dconf, xwayland apps take it from the x resources; qt keeps
-// the font of the theme's qt6ct.conf and follows on the next rebuild
+// state link: kitty reloads at once, the menus redraw, gtk apps follow through
+// dconf, xwayland apps take it from the x resources; the bar keeps its fixed
+// reference face and qt follows on the next rebuild
 Menu {
     id: menu
 

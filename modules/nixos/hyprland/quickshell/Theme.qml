@@ -130,12 +130,14 @@ Singleton {
     readonly property color barBg: pBg
     readonly property color urgent: p.red
     readonly property color hover: withAlpha(pSel, 0.25)
-    readonly property string barFont: fontName
+    // the bar is a fixed reference face: the nerd glyphs and their sizes
+    // differ from font to font, and a 24 px strip has to look the same
+    // whichever desktop font is picked
+    readonly property string barFont: "@bar-font@"
     // px: 14 is the eww bar's 10pt plus a bit
     readonly property int barFontSize: 14
-    // openmono draws the nerd glyphs inside the cap height, the jetbrains
-    // ones ran past it: at the text size the icons read small next to the
-    // digits, so they get their own size (a 14 px bell is 9 px, 17 is 11)
+    // the bar's icons are a little larger than its text: openmono draws the
+    // nerd glyphs inside the cap height, so at the text size they read small
     readonly property int barIconSize: 17
     readonly property int barHeight: 24
 
