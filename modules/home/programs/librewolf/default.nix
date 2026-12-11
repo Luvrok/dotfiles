@@ -3,11 +3,15 @@
   pkgs,
   lib,
   inputs,
+  appearance,
   ...
 }:
 
 let
-  cfg = import ./settings.nix { inherit pkgs; };
+  cfg = import ./settings.nix {
+    inherit pkgs;
+    fontFamily = appearance.font.family;
+  };
 
   # Local DoH endpoint from dnscrypt-proxy. Must match the NixOS module dnscrypt-local-doh.nix.
   localDoh = {
@@ -211,10 +215,10 @@ in
 
     config = {
       # the colors of the quickshell menus (modules/nixos/hyprland/quickshell/Theme.qml)
-      background.color = "#171717";
+      background.color = appearance.colors.bg;
 
       border = {
-        color = "#3c3836";
+        color = appearance.colors.border;
         width = "1px";
         transition = "0.3s ease";
         radius = "0px";
@@ -227,11 +231,11 @@ in
       displayTitles = false;
 
       font = {
-        family = "OpenMono Nerd";
+        family = appearance.font.family;
         size = "14px";
-        color = "#ebdbb2";
-        accent = "#d65d0e";
-        selected = "#fbf1c7";
+        color = appearance.colors.fg;
+        accent = appearance.colors.sel;
+        selected = appearance.colors.selFg;
       };
 
       tabs = {

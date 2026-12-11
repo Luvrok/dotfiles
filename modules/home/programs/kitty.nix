@@ -1,13 +1,12 @@
-{ fontSize, ... }:
+{ fontSize, appearance, ... }:
 
 {
   # todo: source http proxy
   programs.kitty = {
     enable = true;
     shellIntegration.mode = "no-rc no-cursor";
-    themeFile = "gruvbox-dark";
     settings = {
-      font_family = "OpenMono Nerd";
+      font_family = appearance.font.family;
       font_size = "${toString fontSize}.0";
 
       clear_all_shortcuts = "yes";
@@ -15,7 +14,6 @@
       window_padding_width = 2.5;
       confirm_os_window_close = 0;
 
-      background = "#171717";
       # the only see-through window: a little for the wallpaper, the text
       # stays opaque. hyprland leaves every other window opaque
       background_opacity = "0.98";
@@ -29,11 +27,11 @@
       cursor_shape = "block";
       cursor_blink_interval = 0.5;
 
-      cursor = "#ebdbb2";
-      cursor_text_color = "#ebdbb2";
-
       auto_reload_config = -1;
     };
+
+    # the colors of the theme, through the state link theme-apply repoints
+    extraConfig = "include ~/.local/state/hypr-theme/kitty.conf";
 
     keybindings = {
       "ctrl+c" = "copy_or_interrupt";

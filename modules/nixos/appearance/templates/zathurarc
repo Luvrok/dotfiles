@@ -1,0 +1,78 @@
+# zathura, the same palette and font as the rest (theme-apply picks the
+# file, ~/.config/zathura/zathurarc points here through the state dir)
+font = "@font@ @font-size@"
+selection-clipboard = clipboard
+adjust-open = best-fit
+pages-per-row = 1
+scroll-page-aware = true
+scroll-full-overlap = 0.01
+scroll-step = 100
+zoom-min = 60
+guioptions = none
+statusbar-h-padding = 0
+statusbar-v-padding = 0
+
+# UI
+default-bg = @bg1@
+statusbar-bg = @bg1@
+notification-bg = @bg1@
+inputbar-bg = @bg1@
+render-loading-bg = @bg1@
+index-active-bg = @bg1@
+
+default-fg = @fg@
+
+completion-bg = @bg1@
+completion-fg = @fg@
+completion-highlight-bg = @bg3@
+completion-highlight-fg = @fg@
+completion-group-bg = @bg1@
+completion-group-fg = @selFg@
+
+statusbar-fg = @fg@
+
+notification-fg = @fg@
+notification-error-bg = @bg2@
+notification-error-fg = @red@
+notification-warning-bg = @bg2@
+notification-warning-fg = @yellow@
+
+inputbar-fg = @fg@
+
+index-fg = @fg@
+index-bg = @bg1@
+index-active-fg = @fg@
+
+render-loading-fg = @fg@
+
+highlight-color = @bg1@
+highlight-fg = @sel@
+highlight-active-color = @sel@
+
+# recolor the document itself
+recolor = true
+recolor-lightcolor = @bg1@
+recolor-darkcolor = @fg2@
+recolor-keephue = true
+
+# mappings
+map u scroll half-up
+map d scroll half-down
+map D toggle_page_mode
+map r reload
+map R rotate
+map K zoom in
+map J zoom out
+map i recolor
+map p print
+map g goto top
+map [fullscreen] u scroll half-up
+map [fullscreen] d scroll half-down
+map [fullscreen] D toggle_page_mode
+map [fullscreen] r reload
+map [fullscreen] R rotate
+map [fullscreen] K zoom in
+map [fullscreen] J zoom out
+map [fullscreen] i recolor
+map [fullscreen] p print
+map [fullscreen] g goto top

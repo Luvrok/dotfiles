@@ -1,0 +1,11 @@
+! the x resources, for the xwayland apps: nsxiv, whose bar and font come
+! from here. theme-apply runs xrdb -merge after a switch
+Xcursor.theme: Vanilla-DMZ
+Xcursor.size: 32
+
+Nsxiv.window.background: @bg1@
+Nsxiv.window.foreground: @fg@
+Nsxiv.bar.background: @bg1@
+Nsxiv.bar.foreground: @fg@
+Nsxiv.mark.foreground: @sel@
+Nsxiv.bar.font: @font@:size=@font-size@

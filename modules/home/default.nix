@@ -1,4 +1,6 @@
 {
+  appearance,
+  lib,
   pkgs,
   username,
   ...
@@ -23,20 +25,14 @@
   home.file.".local/share/v2rayN/bin/xray/xray".source = "${pkgs.xray}/bin/xray";
   home.file.".local/share/v2rayN/bin/sing_box/sing-box".source = "${pkgs.sing-box}/bin/sing-box";
 
-  home.file.".Xresources" = {
-    executable = true;
-    text = ''
-      Xcursor.theme: Vanilla-DMZ
-      Xcursor.size: 32
-
-      Nsxiv.window.background: #1d2021
-      Nsxiv.window.foreground: #ebdbb2
-      Nsxiv.bar.background: #1d2021
-      Nsxiv.bar.foreground: #ebdbb2
-      Nsxiv.mark.foreground: #d65d0e
-      Nsxiv.bar.font: OpenMono Nerd:size=14
-    '';
-  };
+  # every themed file goes through ~/.local/state/hypr-theme
+  # (modules/nixos/appearance). a switch puts the configured theme there;
+  # theme-apply repoints the same link at runtime
+  home.activation.hyprTheme = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    run mkdir -p "$HOME/.local/state" "$HOME/.cache/hypr-theme"
+    run ln -sfn ${appearance.bundle} "$HOME/.local/state/hypr-theme"
+    run cp ${appearance.bundle}/theme.json "$HOME/.cache/hypr-theme/theme.json"
+  '';
 
   home.pointerCursor = {
     enable = true;

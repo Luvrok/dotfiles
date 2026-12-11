@@ -5,11 +5,35 @@
   lib,
   pkgs,
   pkgs-hypr,
+  username,
   ...
 }:
 
 let
   cfg = config.dotfiles.hyprland;
+  look = config.dotfiles.appearance;
+  rgb = lib.removePrefix "#";
+  # the theme as the bar and the menus see it: the configured one here, the
+  # theme menu rewrites the cache copy at runtime
+  themeVars = look.colors // {
+    font = look.font.family;
+    name = look.info.name;
+    mode = look.info.mode;
+  };
+  themeQml = pkgs.writeText "Theme.qml" (
+    builtins.replaceStrings (map (k: "@${k}@") (builtins.attrNames themeVars)) (map (
+      k: themeVars.${k}
+    ) (builtins.attrNames themeVars)) (builtins.readFile ./quickshell/Theme.qml)
+  );
+  # the list behind the theme menu, with the colors it previews
+  themesJson = pkgs.writeText "themes.json" (
+    builtins.toJSON (
+      lib.mapAttrsToList (name: theme: {
+        inherit name;
+        inherit (theme) mode palette;
+      }) look.themes
+    )
+  );
 in
 {
   options.dotfiles.hyprland.enable = lib.mkEnableOption "the hyprland session with its quickshell";
@@ -36,19 +60,33 @@ in
     # both look in XDG_CONFIG_DIRS (/etc/xdg) after ~/.config: hyprland for
     # hypr/hyprland.lua, quickshell for quickshell/<name> (qs -c hyprland).
     # hyprland checks its config while the system builds, so an update that
-    # changes the lua api fails nixos-rebuild, not the next login
+    # changes the lua api fails nixos-rebuild, not the next login. the border
+    # colors are the palette's (modules/nixos/appearance); theme-apply
+    # overrides them at runtime
     environment.etc."xdg/hypr/hyprland.lua".source = pkgs.runCommand "hyprland.lua" { } ''
       mkdir run
+      cat > hyprland.lua <<'EOF'
+      ${builtins.readFile ./hyprland.lua}
+      EOF
+      sed -i \
+        -e 's|@sel-rgb@|${rgb look.colors.sel}|' \
+        -e 's|@border-rgb@|${rgb look.colors.border}|' \
+        -e 's|@bg-rgb@|${rgb look.colors.bg}|' \
+        hyprland.lua
       XDG_RUNTIME_DIR=$PWD/run HOME=$PWD \
-        ${config.programs.hyprland.package}/bin/Hyprland --verify-config -c ${./hyprland.lua} --i-am-really-stupid
-      cp ${./hyprland.lua} $out
+        ${config.programs.hyprland.package}/bin/Hyprland --verify-config -c hyprland.lua --i-am-really-stupid
+      cp hyprland.lua $out
     '';
     # the quickshell config, with what the host has on (Features.qml) written
     # in. jarvis off: its menu, bar icon and key stay in the code and do
-    # nothing, and its line is gone from the keys menu
+    # nothing, and its line is gone from the keys menu. the theme's name and
+    # palette go into Theme.qml, and themes.json is the list the theme menu
+    # draws
     environment.etc."xdg/quickshell/hyprland".source = pkgs.runCommand "quickshell-hyprland" { } ''
       cp -r ${./quickshell} $out
       chmod -R u+w $out
+      cp ${themeQml} $out/Theme.qml
+      cp ${themesJson} $out/themes.json
       cat > $out/Features.qml <<'EOF'
       pragma Singleton
 
@@ -61,10 +99,11 @@ in
       EOF
       sed -i '/^ *mod+ctrl+j  *jarvis$/d' $out/keys.conf
     '';
-    # the lock screen and the idle timer, started from hyprland.lua. both read
-    # /etc/xdg/hypr (XDG_CONFIG_DIRS), like hyprland.lua above
-    environment.etc."xdg/hypr/hyprlock.conf".source = ./hyprlock.conf;
-    environment.etc."xdg/hypr/hypridle.conf".source = ./hypridle.conf;
+    # the idle timer, started from hyprland.lua; it runs the lock screen with
+    # the lock config of the current theme (modules/nixos/appearance)
+    environment.etc."xdg/hypr/hypridle.conf".text =
+      builtins.replaceStrings [ "@home@" ] [ config.users.users.${username}.home ]
+        (builtins.readFile ./hypridle.conf);
     # jarvis' menu and bar icon (Luvrok/jarvis): its build checks them (no
     # rounded shapes) while services.jarvis is enabled. off with the input
     # services.jarvis.ui.qmlFiles = [
@@ -200,18 +239,21 @@ in
 
     # gtk on wayland takes theme, icons, font and cursor from dconf through the
     # settings portal and skips settings.ini, so the same as modules/nixos/gtk's
-    # settings.ini goes here. locked: a value in the user db (home-manager's old
-    # gtk module left gtk-theme=gruvbox-dark there, a theme that's gone) would
-    # win otherwise
+    # settings.ini goes here. the values come from modules/nixos/appearance.
+    # locked: a value in the user db (home-manager's old gtk module left
+    # gtk-theme=gruvbox-dark there, a theme that's gone) would win otherwise
     programs.dconf.profiles.user.databases = [
       {
         lockAll = true;
         settings."org/gnome/desktop/interface" = {
-          gtk-theme = "gruvbox-flat";
-          icon-theme = "Gruvbox-Plus-Dark";
-          font-name = "OpenMono Nerd 10";
+          gtk-theme = "flat";
+          icon-theme = "Gruvbox-Plus-${if look.info.mode == "dark" then "Dark" else "Light"}";
+          font-name = "${look.font.family} 10";
           cursor-theme = "Vanilla-DMZ";
           cursor-size = lib.gvariant.mkInt32 32;
+          # what the settings portal reports as org.freedesktop.appearance:
+          # libadwaita apps, firefox and others follow it while they run
+          color-scheme = if look.info.mode == "dark" then "prefer-dark" else "prefer-light";
         };
       }
     ];

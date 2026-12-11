@@ -95,7 +95,11 @@ return {
 	},
 	config = function(_, opts)
 		require("gruvbox").setup(opts)
-		vim.cmd("colorscheme gruvbox")
+		-- theme.lua picks the one the desktop is on, this spec only sets its
+		-- options
+		if require("theme").nvim() == "gruvbox" then
+			vim.cmd("colorscheme gruvbox")
+		end
 
 		vim.opt.fillchars:append({
 			eob = " ",

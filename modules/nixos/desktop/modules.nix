@@ -3,6 +3,7 @@
 {
   imports = [
     ../fonts.nix
+    ../appearance
     ../qmk
     ../virtualisation.nix
     ../udevil.nix

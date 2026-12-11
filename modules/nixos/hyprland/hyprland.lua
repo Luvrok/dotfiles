@@ -20,8 +20,8 @@ hl.config({
         gaps_in = 5,
         gaps_out = 10,
         col = {
-            active_border = "rgb(d65d0e)",
-            inactive_border = "rgb(3c3836)",
+            active_border = "rgb(@sel-rgb@)",
+            inactive_border = "rgb(@border-rgb@)",
         },
         -- dwm tile: master on the left, the stack on the right
         layout = "master",
@@ -50,7 +50,7 @@ hl.config({
 
     misc = {
         -- the wallpaper is quickshell, this shows when the file is missing
-        background_color = "rgb(171717)",
+        background_color = "rgb(@bg-rgb@)",
         disable_hyprland_logo = true,
         disable_splash_rendering = true,
         force_default_wallpaper = 0,

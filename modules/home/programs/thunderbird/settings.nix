@@ -1,4 +1,4 @@
-{ ... }:
+{ fontFamily, ... }:
 
 let
   # The same face and size as librewolf (settings.nix) and the gtk
@@ -6,8 +6,8 @@ let
   # font from gtk through the desktop portal.
   fonts = {
     "font.default.x-western" = "sans-serif";
-    "font.name.sans-serif.x-western" = "OpenMono Nerd";
-    "font.name.monospace.x-western" = "OpenMono Nerd";
+    "font.name.sans-serif.x-western" = fontFamily;
+    "font.name.monospace.x-western" = fontFamily;
     "font.size.variable.x-western" = 14;
     "font.size.monospace.x-western" = 14;
   };

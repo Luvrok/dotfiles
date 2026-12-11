@@ -1,7 +1,10 @@
-{ pkgs, ... }:
+{ pkgs, appearance, ... }:
 
 let
-  cfg = import ./settings.nix { inherit pkgs; };
+  cfg = import ./settings.nix {
+    inherit pkgs;
+    fontFamily = appearance.font.family;
+  };
 in
 {
   programs.thunderbird = {
