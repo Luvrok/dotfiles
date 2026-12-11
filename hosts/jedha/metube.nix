@@ -6,7 +6,9 @@
 }:
 
 let
-  proxy = "http://127.0.0.1:10808";
+  # youtube goes direct through zapret on the host; the xray exit only added
+  # bot checks and region blocks, and musicbrainz is the case for a proxy
+  proxy = null;
   inbox = "/var/lib/media/inbox";
   image = "ghcr.io/alexta69/metube:latest";
   uid = toString config.users.users.metube.uid;
