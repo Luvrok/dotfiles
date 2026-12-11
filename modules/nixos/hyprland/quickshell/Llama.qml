@@ -59,8 +59,36 @@ Singleton {
     property int runFails: 0
     property int slotFails: 0
     property bool prevBusy: false
-    property double prevPromptTps: 0
-    property double prevDecodeTps: 0
+
+    // the counters from /metrics, they only move when a request ends: the
+    // difference between two of them is that request's average
+    property double promptTokensTotal: 0
+    property double promptSecondsTotal: 0
+    property double predictedTokensTotal: 0
+    property double predictedSecondsTotal: 0
+    property bool haveTotals: false
+
+    // the last few slot samples, for the live rate over a couple of seconds
+    property var samples: []
+
+    function rate(list, key, seconds) {
+        if (list.length < 2)
+            return 0;
+        const last = list[list.length - 1];
+        let first = list[0];
+        for (let i = list.length - 1; i >= 0; i--) {
+            if ((last.t - list[i].t) / 1000 <= seconds) {
+                first = list[i];
+                continue;
+            }
+            break;
+        }
+        const dt = (last.t - first.t) / 1000;
+        const d = last[key] - first[key];
+        if (dt < 1 || d < 0)
+            return 0;
+        return d / dt;
+    }
 
     function reset() {
         model = "";
@@ -76,6 +104,7 @@ Singleton {
         ctxSize = 0;
         ctxUsed = 0;
         prevBusy = false;
+        samples = [];
     }
 
     function parseRunning(text) {
@@ -135,29 +164,42 @@ Singleton {
             ctxUsed = (s.n_prompt_tokens ?? 0) + n;
         }
         if (!busy) {
-            // the request ended: the server's gauges already hold its average
+            // the request ended: the counters' difference is its average,
+            // read on the next metrics poll
             if (prevBusy) {
-                if (promptTps >= 1)
-                    lastPromptTps = promptTps;
                 if (decodeTps >= 1)
                     lastDecodeTps = decodeTps;
+                if (promptTps >= 1)
+                    lastPromptTps = promptTps;
             }
             promptTps = 0;
             decodeTps = 0;
             promptDone = 0;
             decoded = 0;
+            samples = [];
             phase = model === "" ? "off" : loading ? "loading" : "idle";
         } else {
             // prefill runs before the first decoded token
             phase = decoded > 0 ? "decode" : "prefill";
+            samples.push({ t: Date.now(), n: decoded, p: promptDone });
+            while (samples.length > 0 && Date.now() - samples[0].t > 5000)
+                samples.shift();
+            decodeTps = rate(samples, "n", 3);
+            promptTps = rate(samples, "p", 3);
         }
         prevBusy = busy;
     }
 
-    // the server's own prometheus text: the gauges are the smoothed rates
+    // the server's prometheus text. its gauges stay at zero while a request
+    // runs, the counters move when it ends: keep them and diff
     function parseMetrics(text) {
-        let prompt = -1;
-        let decode = -1;
+        const before = {
+            p: promptTokensTotal,
+            ps: promptSecondsTotal,
+            n: predictedTokensTotal,
+            ns: predictedSecondsTotal
+        };
+        let seen = 0;
         for (const line of text.split("\n")) {
             if (line.startsWith("#") || !line.startsWith("llamacpp:"))
                 continue;
@@ -168,15 +210,33 @@ Singleton {
             const value = parseFloat(line.slice(i + 1));
             if (isNaN(value))
                 continue;
-            if (name === "prompt_tokens_seconds")
-                prompt = value;
-            else if (name === "predicted_tokens_seconds")
-                decode = value;
+            if (name === "prompt_tokens_total") {
+                promptTokensTotal = value;
+                seen++;
+            } else if (name === "prompt_seconds_total") {
+                promptSecondsTotal = value;
+                seen++;
+            } else if (name === "tokens_predicted_total") {
+                predictedTokensTotal = value;
+                seen++;
+            } else if (name === "tokens_predicted_seconds_total") {
+                predictedSecondsTotal = value;
+                seen++;
+            }
         }
-        if (prompt >= 0 && phase === "prefill")
-            promptTps = prompt;
-        if (decode >= 0 && phase === "decode")
-            decodeTps = decode;
+        if (seen < 4)
+            return;
+        if (haveTotals && !prevBusy) {
+            const dt = predictedTokensTotal - before.n;
+            const dts = predictedSecondsTotal - before.ns;
+            const dp = promptTokensTotal - before.p;
+            const dps = promptSecondsTotal - before.ps;
+            if (dt > 0 && dts > 0)
+                lastDecodeTps = dt / dts;
+            if (dp > 0 && dps > 0)
+                lastPromptTps = dp / dps;
+        }
+        haveTotals = true;
     }
 
     // the largest vram of the machine: the dgpu, not the igpu

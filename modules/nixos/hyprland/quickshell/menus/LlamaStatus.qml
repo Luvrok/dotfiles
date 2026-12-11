@@ -3,8 +3,8 @@ import Quickshell
 import qs
 import qs.widgets
 
-// the local model under the bar glyph: what it is doing, the server's own
-// smoothed speeds, how much of the prompt is left, the context and the
+// the local model under the bar glyph: what it is doing, the speed over the
+// last few seconds, how much of the prompt is left, the context and the
 // memory. u stops the model now instead of waiting for its ttl
 Menu {
     id: menu
@@ -26,8 +26,10 @@ Menu {
         return g >= 10 ? `${Math.round(g)} GiB` : `${g.toFixed(1)} GiB`;
     }
 
-    function rate(v) {
-        return v >= 0.1 ? `${v.toFixed(1)} t/s` : "—";
+    function rate(v, last) {
+        if (v >= 0.1)
+            return `${v.toFixed(1)} t/s`;
+        return last > 0.1 ? `last ${last.toFixed(1)} t/s` : "—";
     }
 
     function state() {
@@ -50,13 +52,11 @@ Menu {
     status: model.model !== "" ? model.model : "off"
     statusAccent: model.phase !== "off"
     lines: 0
-    menuWidth: menu.ch(56)
+    menuWidth: menu.ch(46)
     hints: [
         ...(model.model !== "" ? [["u", model.unloading ? "unloading…" : "unload"]] : []),
         ["esc", "close"]
     ]
-
-    Component.onCompleted: show([])
 
     keys: e => {
         if (key(e, "u")) {
@@ -66,42 +66,47 @@ Menu {
         return false;
     }
 
+    Component.onCompleted: show([])
+
     body: Component {
         Column {
             id: lines
 
             width: parent?.width ?? 0
-            topPadding: 2
-            bottomPadding: 8
+            topPadding: 6
+            bottomPadding: 10
+            spacing: 4
 
             Meter {
                 width: lines.width
                 label: "state"
                 text: menu.state()
                 value: -1
-                labelWidth: 58
-                barWidth: 150
+                reserve: true
+                labelWidth: 62
+                barWidth: 130
                 font: menu.rowFont
             }
 
             Meter {
                 width: lines.width
                 label: "decode"
-                text: menu.rate(menu.model.decodeTps)
-                info: menu.model.lastDecodeTps > 0.1 ? `last ${menu.rate(menu.model.lastDecodeTps)}` : ""
+                text: menu.rate(menu.model.decodeTps, menu.model.lastDecodeTps)
                 value: -1
-                labelWidth: 58
-                barWidth: 150
+                reserve: true
+                labelWidth: 62
+                barWidth: 130
                 font: menu.rowFont
             }
 
             Meter {
                 width: lines.width
                 label: "prefill"
-                text: menu.model.phase === "prefill" ? `${menu.rate(menu.model.promptTps)} · ${menu.tokens(menu.model.prefillLeft)} left` : menu.rate(menu.model.lastPromptTps)
+                text: menu.model.phase === "prefill" ? `${menu.rate(menu.model.promptTps)} · ${menu.tokens(menu.model.prefillLeft)} left` : menu.rate(0, menu.model.lastPromptTps)
                 value: menu.model.phase === "prefill" ? menu.model.prefillPct : -1
-                labelWidth: 58
-                barWidth: 150
+                reserve: true
+                labelWidth: 62
+                barWidth: 130
                 font: menu.rowFont
             }
 
@@ -109,10 +114,10 @@ Menu {
                 width: lines.width
                 label: "context"
                 text: `${menu.tokens(menu.model.ctxUsed)} / ${menu.tokens(menu.model.ctxSize)}`
-                info: menu.model.promptCached > 0 ? `${menu.tokens(menu.model.promptCached)} cached` : ""
                 value: menu.model.ctxSize > 0 ? menu.model.ctxUsed / menu.model.ctxSize : -1
-                labelWidth: 58
-                barWidth: 150
+                reserve: true
+                labelWidth: 62
+                barWidth: 130
                 font: menu.rowFont
             }
 
@@ -121,8 +126,9 @@ Menu {
                 label: "vram"
                 text: `${menu.bytes(menu.model.vramUsed)} / ${menu.bytes(menu.model.vramTotal)}`
                 value: menu.model.vramTotal > 0 ? menu.model.vramUsed / menu.model.vramTotal : -1
-                labelWidth: 58
-                barWidth: 150
+                reserve: true
+                labelWidth: 62
+                barWidth: 130
                 font: menu.rowFont
             }
 
@@ -131,8 +137,9 @@ Menu {
                 label: "ram"
                 text: `${menu.bytes(menu.model.ramUsed)} / ${menu.bytes(menu.model.ramTotal)}`
                 value: menu.model.ramTotal > 0 ? menu.model.ramUsed / menu.model.ramTotal : -1
-                labelWidth: 58
-                barWidth: 150
+                reserve: true
+                labelWidth: 62
+                barWidth: 130
                 font: menu.rowFont
             }
         }

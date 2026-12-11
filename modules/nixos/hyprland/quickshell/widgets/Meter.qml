@@ -16,6 +16,9 @@ Item {
     // the same on every line, so the bars line up
     property real labelWidth: 40
     property real barWidth: 160
+    // a row without a bar keeps the value where the bars end, so a column of
+    // meters lines up
+    property bool reserve: false
 
     implicitHeight: valueText.implicitHeight + 6
 
@@ -51,7 +54,7 @@ Item {
 
     Text {
         id: valueText
-        x: 12 + meter.labelWidth + (track.visible ? meter.barWidth + 12 : 0)
+        x: 12 + meter.labelWidth + (track.visible || meter.reserve ? meter.barWidth + 12 : 0)
         anchors.verticalCenter: parent.verticalCenter
         text: meter.text
         textFormat: Text.PlainText
