@@ -41,7 +41,7 @@ Menu {
     }
 
     // ssid, then security and signal in the dim column, like eww but with
-    // squares, jetbrains mono has no ▮. signal is dbm * 100
+    // squares, they stay one cell wide in the bar font. signal is dbm * 100
     function label(n) {
         if (n.eth)
             return `${n.ssid}\t${n.name}  ${n.connected ? "active" : "cable"}`;

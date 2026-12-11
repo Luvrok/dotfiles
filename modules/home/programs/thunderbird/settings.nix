@@ -6,8 +6,8 @@ let
   # font from gtk through the desktop portal.
   fonts = {
     "font.default.x-western" = "sans-serif";
-    "font.name.sans-serif.x-western" = "JetBrainsMonoNL Nerd Font Propo";
-    "font.name.monospace.x-western" = "JetBrainsMonoNL Nerd Font Propo";
+    "font.name.sans-serif.x-western" = "OpenMono Nerd";
+    "font.name.monospace.x-western" = "OpenMono Nerd";
     "font.size.variable.x-western" = 14;
     "font.size.monospace.x-western" = 14;
   };

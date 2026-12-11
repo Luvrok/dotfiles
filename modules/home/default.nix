@@ -31,7 +31,7 @@
       Nsxiv.bar.background: #1d2021
       Nsxiv.bar.foreground: #ebdbb2
       Nsxiv.mark.foreground: #d65d0e
-      Nsxiv.bar.font: JetBrainsMonoNL Nerd Font:size=14
+      Nsxiv.bar.font: OpenMono Nerd:size=14
     '';
   };
 

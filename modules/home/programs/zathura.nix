@@ -5,7 +5,7 @@
     enable = true;
 
     options = {
-      font = "JetBrainsMonoNL Nerd Font 14";
+      font = "OpenMono Nerd 14";
       selection-clipboard = "clipboard";
       adjust-open = "best-fit";
       pages-per-row = "1";

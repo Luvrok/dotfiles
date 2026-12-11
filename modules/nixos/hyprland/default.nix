@@ -209,7 +209,7 @@ in
         settings."org/gnome/desktop/interface" = {
           gtk-theme = "gruvbox-flat";
           icon-theme = "Gruvbox-Plus-Dark";
-          font-name = "JetBrainsMonoNL Nerd Font Propo 10";
+          font-name = "OpenMono Nerd 10";
           cursor-theme = "Vanilla-DMZ";
           cursor-size = lib.gvariant.mkInt32 32;
         };

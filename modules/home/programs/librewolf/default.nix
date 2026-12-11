@@ -227,7 +227,7 @@ in
       displayTitles = false;
 
       font = {
-        family = "JetBrainsMonoNL Nerd Font Propo";
+        family = "OpenMono Nerd";
         size = "14px";
         color = "#ebdbb2";
         accent = "#d65d0e";

@@ -7,7 +7,7 @@
     shellIntegration.mode = "no-rc no-cursor";
     themeFile = "gruvbox-dark";
     settings = {
-      font_family = "JetBrainsMonoNL Nerd Font";
+      font_family = "OpenMono Nerd";
       font_size = "${toString fontSize}.0";
 
       clear_all_shortcuts = "yes";
@@ -23,8 +23,6 @@
       enable_audio_bell = "no";
       visual_bell_duration = "0";
       bell_on_tab = "no";
-
-      symbol_map = "U+0025 JetBrains Mono";
 
       cursor_trail = 1;
       cursor_trail_decay = "0.45 0.45";
