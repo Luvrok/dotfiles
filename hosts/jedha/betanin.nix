@@ -1,7 +1,14 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
-  proxy = null;
+  # musicbrainz times out on jedha's direct route, the xray mixed inbound is
+  # the working path; no_proxy keeps the local navidrome calls direct
+  proxy = "http://127.0.0.1:10808";
 
   betanin = pkgs.python3Packages.buildPythonApplication rec {
     pname = "betanin";
