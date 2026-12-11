@@ -38,14 +38,35 @@ in
 
   programs.vim.enable = true;
 
-  # lazy builds telescope-fzf-native and nvim-treesitter compiles parsers the
-  # first time nvim runs: both need make and a c/c++ compiler in PATH. the
-  # desktops have them system-wide, the servers do not, so they come with the
-  # config itself
+  # the binaries the config calls itself: lazy builds telescope-fzf-native
+  # and nvim-treesitter compiles parsers the first time nvim runs, telescope
+  # greps with rg and finds files with fd, the plugins open lazygit and yazi,
+  # and the nix/lua/shell/markdown/yaml/json servers and formatters are the
+  # ones used on a server. the heavy language toolchains (clangd, basedpyright,
+  # qt, tex, typescript) stay on the desktops: they cost gigabytes and the
+  # vps does not edit those languages
   home.packages = with pkgs; [
     gcc
     gnumake
     tree-sitter
+
+    ripgrep
+    fd
+    lazygit
+    yazi
+
+    nixd
+    nixfmt
+    lua-language-server
+    stylua
+    bash-language-server
+    shellcheck
+    marksman
+    taplo
+    yaml-language-server
+    vscode-langservers-extracted
+    prettierd
+    beautysh
   ];
 
   home.file.".config/nvim" = {
