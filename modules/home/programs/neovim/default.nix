@@ -40,11 +40,13 @@ in
 
   # the binaries the config calls itself: lazy builds telescope-fzf-native
   # and nvim-treesitter compiles parsers the first time nvim runs, telescope
-  # greps with rg and finds files with fd, the plugins open lazygit and yazi,
+  # greps with rg and finds files with fd, lazygit.nvim opens lazygit,
   # and the nix/lua/shell/markdown/yaml/json servers and formatters are the
   # ones used on a server. the heavy language toolchains (clangd, basedpyright,
   # qt, tex, typescript) stay on the desktops: they cost gigabytes and the
-  # vps does not edit those languages
+  # vps does not edit those languages. yazi is not here: the desktops take it
+  # from programs.yazi, and a second copy in home.packages collides with the
+  # wrapped one in the same profile
   home.packages = with pkgs; [
     gcc
     gnumake
@@ -53,7 +55,6 @@ in
     ripgrep
     fd
     lazygit
-    yazi
 
     nixd
     nixfmt
