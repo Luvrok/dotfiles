@@ -356,7 +356,11 @@
           {
             services.zapret-discord-youtube = {
               enable = true;
-              configName = "general (ALT13)";
+              # ALT12 has no dedicated Googlevideo profile: Youtube keeps the
+              # zapret1 hostfakesplit with host=www.google.com.
+              configName = "general (ALT12)";
+              youtubeWs = "disabled";
+              ipv6 = false;
             };
           }
           ./modules/nixos
