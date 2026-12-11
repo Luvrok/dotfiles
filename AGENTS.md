@@ -638,7 +638,9 @@ but if it fails to bind, `systemctl restart nginx` after xray is active.
   break format extraction); the queue survives in `STATE_DIR`. metube itself
   downloads directly, youtube is left to zapret; the xray proxy only brought
   bot checks and region blocks, and its mixed inbound is for services like
-  betanin that cannot reach their API directly.
+  betanin that cannot reach their API directly. a `proxy` preset
+  (`YTDL_OPTIONS_PRESETS_FILE`) is picked per download for the tracks youtube
+  blocks in russia.
 - `jedha-tunnel` is a desktop SSH tunnel/sshfs to jedha; the host is in
   git-crypt, the ports are local. It is separate from the mos-eisley xray
   tunnel.
