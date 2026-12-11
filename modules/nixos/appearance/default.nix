@@ -180,9 +180,9 @@ let
       gsettings set org.gnome.desktop.interface color-scheme "$scheme" 2>/dev/null || true
       gsettings set org.gnome.desktop.interface icon-theme "$icons" 2>/dev/null || true
 
-      # the window borders hyprland draws now
-      hyprctl keyword general:col.active_border "rgb($(cat "$bundle/active"))" >/dev/null 2>&1 || true
-      hyprctl keyword general:col.inactive_border "rgb($(cat "$bundle/inactive"))" >/dev/null 2>&1 || true
+      # the window borders hyprland draws now. the config is lua here, so
+      # hyprctl keyword answers "unknown request"; eval goes through hl.config
+      hyprctl eval "hl.config({ general = { col = { active_border = \"rgb($(cat "$bundle/active"))\", inactive_border = \"rgb($(cat "$bundle/inactive"))\" } } })" >/dev/null 2>&1 || true
 
       # kitty reloads its config on sigusr1, the include points at the link
       pkill -USR1 -x kitty 2>/dev/null || true

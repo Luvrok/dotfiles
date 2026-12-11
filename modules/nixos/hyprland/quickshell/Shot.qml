@@ -18,7 +18,8 @@ PanelWindow {
     property string frame: ""
     signal done
 
-    readonly property var colors: [Theme.selBg, Theme.urgent, "#98971a", "#458588", Theme.sel, "#171717"]
+    // the annotation colors follow the palette like everything else
+    readonly property var colors: [Theme.selBg, Theme.urgent, Theme.p.green, Theme.p.blue, Theme.sel, Theme.barBg]
     property int colorAt: 0
     // the drawing color (the window has a color of its own)
     readonly property color ink: colors[colorAt]
@@ -285,7 +286,7 @@ PanelWindow {
             text: `${Math.round(shot.sel.width)}×${Math.round(shot.sel.height)}`
             color: Theme.sel
             style: Text.Outline
-            styleColor: "#171717"
+            styleColor: Theme.barBg
             font.family: Theme.font
             font.pointSize: 9
         }
