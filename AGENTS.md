@@ -117,7 +117,9 @@ quickshell palette, with `@bg@`-style tokens filled by
 `~/.local/state/hypr-theme` from home-manager activation. Every app config
 points at that link, so `theme = "kanagawa"` plus a rebuild moves the whole
 desktop. `theme-apply <name>` does the same at runtime (see §5); the mode also
-sets the portal `color-scheme` and the icon theme.
+sets the portal `color-scheme` and the icon theme. `dotfiles.appearance.fonts`
+is the list the font menu offers next to `font.family`; `font-apply` switches
+kitty, the bar and the x resources live, gtk/qt follow on the next start.
 
 The desktop network is in `modules/nixos/desktop/network.nix`: systemd-networkd
 plus iwd, the wired `enp14s0` with DHCP and route metric 100, `wlan0` with 600,

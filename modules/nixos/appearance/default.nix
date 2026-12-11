@@ -223,6 +223,72 @@ let
       xrdb -merge "$bundle/xresources" >/dev/null 2>&1 || true
     '';
   };
+  # the fonts the menu offers. each is one directory with what the live
+  # switch needs: the kitty line, the xresources line, a json for quickshell
+  fontList = lib.unique ([ cfg.font.family ] ++ cfg.fonts);
+  mkFont =
+    name:
+    pkgs.runCommandLocal "hypr-font" { } ''
+      mkdir -p $out
+      printf '%s\n' '${name}' > $out/name
+      printf 'font_family %s\n' '${name}' > $out/kitty.conf
+      printf 'Nsxiv.bar.font: %s:size=14\n' '${name}' > $out/xresources
+      cp ${pkgs.writeText "font.json" (builtins.toJSON { font = name; })} $out/font.json
+    '';
+  fontsRoot = pkgs.linkFarm "hypr-fonts" (
+    [
+      {
+        name = "fonts.json";
+        path = pkgs.writeText "fonts.json" (builtins.toJSON fontList);
+      }
+    ]
+    ++ map (name: {
+      inherit name;
+      path = mkFont name;
+    }) fontList
+  );
+
+  # the same switch for the font: kitty reloads, the bar reads the json, the
+  # gtk and qt apps follow on their next start (their font lives in dconf and
+  # the /etc configs, which a rebuild owns)
+  fontApply = pkgs.writeShellApplication {
+    name = "font-apply";
+    runtimeInputs = with pkgs; [
+      coreutils
+      kitty
+      procps
+      xorg.xrdb
+    ];
+    text = ''
+      state="''${XDG_STATE_HOME:-$HOME/.local/state}"
+      cache="''${XDG_CACHE_HOME:-$HOME/.cache}"
+
+      font=""
+      if [ $# -ge 1 ]; then
+        font="$1"
+      elif [ -f "$state/hypr-font/name" ]; then
+        font="$(cat "$state/hypr-font/name")"
+      else
+        exit 0
+      fi
+
+      bundle="${fontsRoot}/$font"
+      if [ ! -d "$bundle" ]; then
+        echo "no such font: $font" >&2
+        exit 2
+      fi
+
+      mkdir -p "$state" "$cache/hypr-font"
+      ln -sfn "$bundle" "$state/hypr-font"
+      cat "$bundle/font.json" > "$cache/hypr-font/font.json"
+
+      # kitty re-reads its includes on sigusr1
+      pkill -USR1 -x kitty 2>/dev/null || true
+
+      # xwayland apps (nsxiv)
+      xrdb -merge "$bundle/xresources" >/dev/null 2>&1 || true
+    '';
+  };
 in
 {
   options.dotfiles.appearance = {
@@ -230,6 +296,38 @@ in
       type = lib.types.str;
       default = "OpenMono Nerd";
       description = "the one font family of the session, terminal, editor and ui";
+    };
+
+    fonts = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [
+        "JetBrainsMono Nerd Font"
+        "FiraCode Nerd Font"
+        "Hack Nerd Font"
+        "Iosevka Nerd Font"
+        "MesloLGL Nerd Font"
+        "RobotoMono Nerd Font"
+        "DejaVuSansM Nerd Font"
+      ];
+      description = "the fonts the tools menu offers besides font.family";
+    };
+
+    fontList = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      readOnly = true;
+      description = "font.family and the rest, unique";
+    };
+
+    fontsRoot = lib.mkOption {
+      type = lib.types.path;
+      readOnly = true;
+      description = "the directory with every font bundle and fonts.json";
+    };
+
+    fontBundle = lib.mkOption {
+      type = lib.types.str;
+      readOnly = true;
+      description = "the bundle of the configured font";
     };
 
     theme = lib.mkOption {
@@ -278,9 +376,14 @@ in
       };
       inherit themes themesRoot;
       bundle = "${themesRoot}/${cfg.theme}";
+      inherit fontList fontsRoot;
+      fontBundle = "${fontsRoot}/${cfg.font.family}";
     };
 
-    environment.systemPackages = [ themeApply ];
+    environment.systemPackages = [
+      themeApply
+      fontApply
+    ];
 
     # the files that are not read from a directory: the x resources (nsxiv,
     # xrdb at session start) and zathura's conf. both follow the state link

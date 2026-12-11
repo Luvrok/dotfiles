@@ -6,7 +6,6 @@
     enable = true;
     shellIntegration.mode = "no-rc no-cursor";
     settings = {
-      font_family = appearance.font.family;
       font_size = "${toString fontSize}.0";
 
       clear_all_shortcuts = "yes";
@@ -30,8 +29,12 @@
       auto_reload_config = -1;
     };
 
-    # the colors of the theme, through the state link theme-apply repoints
-    extraConfig = "include ~/.local/state/hypr-theme/kitty.conf";
+    # the colors of the theme and the family of the font, both through the
+    # state links theme-apply and font-apply repoint
+    extraConfig = ''
+      include ~/.local/state/hypr-theme/kitty.conf
+      include ~/.local/state/hypr-font/kitty.conf
+    '';
 
     keybindings = {
       "ctrl+c" = "copy_or_interrupt";

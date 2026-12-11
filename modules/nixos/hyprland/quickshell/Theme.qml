@@ -25,6 +25,27 @@ Singleton {
         onLoaded: theme.read(text())
     }
 
+    // font-apply writes this one, the font menu switches it
+    property string fontName: "@font@"
+
+    FileView {
+        id: fontFile
+
+        path: `${theme.cacheHome}/hypr-font/font.json`
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: theme.readFont(text())
+    }
+
+    function readFont(text) {
+        try {
+            const t = JSON.parse(text);
+            if (t && t.font)
+                theme.fontName = t.font;
+        } catch (e) {
+        }
+    }
+
     // the name and the mode of the theme, for the menu and anything that
     // asks; the palette below is the colors themselves
     property string themeName: "@name@"
@@ -87,14 +108,14 @@ Singleton {
     // mix lands on text nobody can read
     readonly property color dim: p.dim
     readonly property color line: p.border
-    readonly property string font: "@font@"
+    readonly property string font: fontName
     readonly property int fontSize: 10
 
     // bar
     readonly property color barBg: pBg
     readonly property color urgent: p.red
     readonly property color hover: withAlpha(pSel, 0.25)
-    readonly property string barFont: "@font@"
+    readonly property string barFont: fontName
     // px: 14 is the eww bar's 10pt plus a bit
     readonly property int barFontSize: 14
     // openmono draws the nerd glyphs inside the cap height, the jetbrains

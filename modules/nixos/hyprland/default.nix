@@ -25,6 +25,8 @@ let
       k: themeVars.${k}
     ) (builtins.attrNames themeVars)) (builtins.readFile ./quickshell/Theme.qml)
   );
+  # the fonts the font menu offers
+  fontsJson = pkgs.writeText "fonts.json" (builtins.toJSON look.fontList);
   # the list behind the theme menu, with the colors it previews
   themesJson = pkgs.writeText "themes.json" (
     builtins.toJSON (
@@ -87,6 +89,7 @@ in
       chmod -R u+w $out
       cp ${themeQml} $out/Theme.qml
       cp ${themesJson} $out/themes.json
+      cp ${fontsJson} $out/fonts.json
       cat > $out/Features.qml <<'EOF'
       pragma Singleton
 

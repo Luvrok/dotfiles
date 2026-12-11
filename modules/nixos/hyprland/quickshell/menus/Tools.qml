@@ -54,6 +54,12 @@ Menu {
             menu: "theme"
         },
         {
+            key: "f",
+            name: "font",
+            icon: "\u{f0311}",
+            menu: "font"
+        },
+        {
             key: "u",
             name: "systemd",
             icon: "\u{f08d6}",

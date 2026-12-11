@@ -413,6 +413,35 @@ ShellRoot {
             onDone: shell.close("theme")
         }
     }
+
+    // the font menu, the same way: close, then font-apply
+    property string fontPending: ""
+
+    function applyFont(name) {
+        shell.fontPending = name;
+        shell.menu = "";
+        fontApply.restart();
+    }
+
+    Timer {
+        id: fontApply
+
+        interval: 220
+        onTriggered: {
+            if (shell.fontPending !== "")
+                Quickshell.execDetached(["font-apply", shell.fontPending]);
+            shell.fontPending = "";
+        }
+    }
+
+    LazyLoader {
+        active: shell.menu === "font"
+        Fonts {
+            screen: shell.menuScreen
+            onPicked: name => shell.applyFont(name)
+            onDone: shell.close("font")
+        }
+    }
     LazyLoader {
         active: shell.menu === "system"
         System {
