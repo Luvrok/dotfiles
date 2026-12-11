@@ -16,8 +16,17 @@ Menu {
     property var list: []
 
     readonly property string current: Theme.fontName
-    readonly property int side: menu.ch(26)
     readonly property int columns: Math.min(2, Math.max(1, list.length))
+    // the widest name at 15 px: ten pixels a glyph covers any mono face the
+    // list can hold, plus the tile's padding. the current desktop font must
+    // not decide it, or a narrow one leaves the names cut
+    readonly property int nameWidth: {
+        let widest = 0;
+        for (const font of list)
+            widest = Math.max(widest, font.length);
+        return widest * 10 + 20;
+    }
+    readonly property int side: Math.max(menu.ch(26), nameWidth)
 
     // h/l move by a cell, j/k by a row (Menu.qml)
     gridColumns: columns
@@ -52,8 +61,6 @@ Menu {
     }
 
     Component.onCompleted: show([])
-
-
 
     FileView {
         id: file

@@ -53,6 +53,10 @@ Menu {
     statusAccent: model.phase !== "off"
     lines: 0
     menuWidth: menu.ch(46)
+    // the meters follow the font, like the system menu: a narrow face
+    // shortens the label and the bar and the value still fits
+    readonly property real labelW: menu.ch(7) + 2
+    readonly property real barW: menu.ch(13)
     hints: [
         ...(model.model !== "" ? [["u", model.unloading ? "unloading…" : "unload"]] : []),
         ["esc", "close"]
@@ -84,8 +88,8 @@ Menu {
                 text: menu.state()
                 value: -1
                 reserve: true
-                labelWidth: 62
-                barWidth: 130
+                labelWidth: menu.labelW
+                barWidth: menu.barW
                 font: menu.rowFont
             }
 
@@ -95,8 +99,8 @@ Menu {
                 text: menu.rate(menu.model.decodeTps, menu.model.lastDecodeTps)
                 value: -1
                 reserve: true
-                labelWidth: 62
-                barWidth: 130
+                labelWidth: menu.labelW
+                barWidth: menu.barW
                 font: menu.rowFont
             }
 
@@ -106,8 +110,8 @@ Menu {
                 text: menu.model.phase === "prefill" ? `${Math.round(menu.model.prefillPct * 100)}% · ${menu.model.prefillTps.toFixed(0)} t/s` : menu.rate(0, menu.model.lastPromptTps)
                 value: menu.model.phase === "prefill" ? menu.model.prefillPct : -1
                 reserve: true
-                labelWidth: 62
-                barWidth: 130
+                labelWidth: menu.labelW
+                barWidth: menu.barW
                 font: menu.rowFont
             }
 
@@ -117,8 +121,8 @@ Menu {
                 text: `${menu.tokens(menu.model.ctxUsed)} / ${menu.tokens(menu.model.ctxSize)}`
                 value: menu.model.ctxSize > 0 ? menu.model.ctxUsed / menu.model.ctxSize : -1
                 reserve: true
-                labelWidth: 62
-                barWidth: 130
+                labelWidth: menu.labelW
+                barWidth: menu.barW
                 font: menu.rowFont
             }
 
@@ -128,8 +132,8 @@ Menu {
                 text: `${menu.bytes(menu.model.vramUsed)} / ${menu.bytes(menu.model.vramTotal)}`
                 value: menu.model.vramTotal > 0 ? menu.model.vramUsed / menu.model.vramTotal : -1
                 reserve: true
-                labelWidth: 62
-                barWidth: 130
+                labelWidth: menu.labelW
+                barWidth: menu.barW
                 font: menu.rowFont
             }
 
@@ -139,8 +143,8 @@ Menu {
                 text: `${menu.bytes(menu.model.ramUsed)} / ${menu.bytes(menu.model.ramTotal)}`
                 value: menu.model.ramTotal > 0 ? menu.model.ramUsed / menu.model.ramTotal : -1
                 reserve: true
-                labelWidth: 62
-                barWidth: 130
+                labelWidth: menu.labelW
+                barWidth: menu.barW
                 font: menu.rowFont
             }
 

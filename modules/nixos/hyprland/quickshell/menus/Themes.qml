@@ -17,8 +17,9 @@ Menu {
     property var list: []
 
     readonly property string current: Theme.themeName
-    readonly property int cardW: menu.ch(17)
-    readonly property int cardH: menu.ch(9)
+    readonly property int cardW: menu.ch(18)
+    // a short card still holds the title bar, the accent row and both lines
+    readonly property int cardH: Math.max(menu.ch(9), 66)
     readonly property int columns: Math.min(3, Math.max(1, list.length))
 
     // h/l move by a cell, j/k by a row (Menu.qml)
@@ -97,7 +98,9 @@ Menu {
                     border.color: picked ? Theme.fg : active ? Theme.selBg : Theme.line
 
                     // the window the theme would give you: a title bar, a
-                    // selected row and two lines of text
+                    // selected row and two lines of text. the body lines hang
+                    // from the bottom: a narrow font makes the card shorter
+                    // and they still stay inside the frame
                     Rectangle {
                         id: shot
 
@@ -113,6 +116,8 @@ Menu {
                         border.color: p.border
 
                         Rectangle {
+                            id: titleBar
+
                             anchors.left: parent.left
                             anchors.right: parent.right
                             anchors.top: parent.top
@@ -122,9 +127,12 @@ Menu {
 
                         // the selected row: the accent, with text on it
                         Rectangle {
-                            x: 4
-                            y: 15
-                            width: shot.width - 8
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.top: titleBar.bottom
+                            anchors.leftMargin: 4
+                            anchors.rightMargin: 4
+                            anchors.topMargin: 5
                             height: 7
                             color: p.sel
 
@@ -137,21 +145,27 @@ Menu {
                             }
                         }
 
-                        // two lines of body text
+                        // two lines of body text, from the bottom up
                         Rectangle {
-                            x: 4
-                            y: 27
-                            width: Math.round((shot.width - 8) * 0.65)
+                            id: bodyLine
+
+                            anchors.left: parent.left
+                            anchors.bottom: parent.bottom
+                            anchors.leftMargin: 4
+                            anchors.bottomMargin: 4
+                            width: Math.round((parent.width - 8) * 0.45)
                             height: 3
-                            color: p.fg2
+                            color: p.dim
                         }
 
                         Rectangle {
-                            x: 4
-                            y: 33
-                            width: Math.round((shot.width - 8) * 0.45)
+                            anchors.left: parent.left
+                            anchors.bottom: bodyLine.top
+                            anchors.leftMargin: 4
+                            anchors.bottomMargin: 4
+                            width: Math.round((parent.width - 8) * 0.65)
                             height: 3
-                            color: p.dim
+                            color: p.fg2
                         }
                     }
 
