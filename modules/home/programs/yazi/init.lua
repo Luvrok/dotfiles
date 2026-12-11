@@ -1,4 +1,14 @@
-local gruvbox_theme = require("yatline-gruvbox"):setup("dark")
+-- the yatline colors of the desktop theme (modules/nixos/appearance). the
+-- file comes through the state link, like the flavor; without it (a fresh
+-- home) the gruvbox plugin is the fallback
+local function yatline_theme()
+	local path = (os.getenv("HOME") or "") .. "/.local/state/hypr-theme/yazi/yatline.lua"
+	local ok, colors = pcall(dofile, path)
+	if ok and type(colors) == "table" then
+		return colors
+	end
+	return require("yatline-gruvbox"):setup("dark")
+end
 
 require("smart-enter"):setup { open_multi = true }
 
@@ -27,7 +37,7 @@ require("full-border"):setup({
 })
 
 require("yatline"):setup({
-	theme = gruvbox_theme,
+	theme = yatline_theme(),
 
 	section_separator = { open = "", close = "" },
 	part_separator = { open = "", close = "" },

@@ -1,0 +1,178 @@
+# vim:fileencoding=utf-8:foldmethod=marker
+# built from the desktop palette (modules/nixos/appearance)
+
+# Manager
+
+[mgr]
+cwd = { fg = "@blue@" }
+
+# Find
+find_keyword  = { fg = "@green@", bold = true, italic = true, underline = true }
+find_position = { fg = "@orange@", bg = "reset", bold = true, italic = true }
+
+# Symlink
+symlink_target = { italic = true }
+
+# Marker
+marker_copied   = { fg = "@aqua@", bg = "@aqua@" }
+marker_cut      = { fg = "@purple@", bg = "@purple@" }
+marker_marked   = { fg = "@blue@", bg = "@blue@" }
+marker_selected = { fg = "@selFg@", bg = "@selFg@" }
+
+# Count
+count_copied   = { fg = "@bg@", bg = "@aqua@" }
+count_cut      = { fg = "@bg@", bg = "@purple@" }
+count_selected = { fg = "@bg@", bg = "@selFg@" }
+
+# Border
+border_symbol = "│"
+border_style  = { fg = "@gray@" }
+
+# Tabs
+
+[tabs]
+active   = { fg = "@bg@", bg = "@fg2@" }
+inactive = { fg = "@fg2@", bg = "@bg3@" }
+
+# Separator
+sep_inner = { open = "", close = "" }
+sep_outer = { open = "", close = "" }
+
+# Mode
+
+[mode]
+normal_main = { fg = "@bg@", bg = "@fg2@", bold = true }
+normal_alt  = { fg = "@fg2@", bg = "@bg3@" }
+
+# Select mode
+select_main = { fg = "@bg@", bg = "@orange@", bold = true }
+select_alt  = { fg = "@fg2@", bg = "@bg3@" }
+
+# Unset mode
+unset_main = { fg = "@bg@", bg = "@green@", bold = true }
+unset_alt  = { fg = "@fg2@", bg = "@bg3@" }
+
+# Indicator of hovered file
+
+[indicator]
+parent  = { reversed = true }
+current = { reversed = true }
+preview = { underline = true }
+padding = { open = "█", close = "█" }
+
+# Status
+
+[status]
+overall = { }
+sep_left = { open = "\ue0be", close = "\ue0b8" }
+sep_right = { open = "\ue0be", close = "\ue0b8" }
+# Permissions
+perm_sep   = { fg = "@gray@" }
+perm_type  = { fg = "@bg3@" }
+perm_read  = { fg = "@green@" }
+perm_write = { fg = "@red@" }
+perm_exec  = { fg = "@green@" }
+
+# Progress
+progress_label  = { fg = "@fg@", bold = true }
+progress_normal = { fg = "@bg3@", bg   = "@border@" }
+progress_error  = { fg = "@red@", bg   = "@border@" }
+
+# Which
+
+[which]
+cols            = 3
+mask            = { bg = "@border@" }
+cand            = { fg = "@blue@" }
+rest            = { fg = "@dim@" }
+desc            = { fg = "@orange@" }
+separator       = "  "
+separator_style = { fg = "@bg3@" }
+
+# Confirmation
+
+[confirm]
+border     = { fg = "@fg2@" }
+title      = { fg = "@blue@" }
+body       = { fg = "@selFg@" }
+list       = { fg = "@fg@" }
+btn_yes    = { reversed = true, fg = "@fg@" }
+btn_no     = {}
+btn_labels = [ "  [Y]es  ", "  (N)o  " ]
+
+# Spotter
+
+[spot]
+border = { fg = "@blue@" }
+title  = { fg = "@blue@" }
+
+# Table
+tbl_col  = { fg = "@blue@" }
+tbl_cell = { fg = "@yellow@", reversed = true }
+
+# Notification
+
+[notify]
+title_info  = { fg = "@aqua@" }
+title_warn  = { fg = "@selFg@" }
+title_error = { fg = "@purple@" }
+
+# Picker
+
+[pick]
+border   = { fg = "@blue@" }
+active   = { fg = "@purple@", bold = true }
+inactive = {}
+
+# Input
+
+[input]
+border   = { fg = "@fg@" }
+title    = {}
+value    = {}
+selected = { reversed = true }
+
+# Completion
+
+[cmp]
+border   = { fg = "@fg2@" }
+active   = { reversed = true, fg = "@blue@" }
+inactive = { fg = "@fg@" }
+
+#  Task manager
+
+[tasks]
+border  = { fg = "@bg3@" }
+title   = {}
+hovered = { underline = true }
+
+# Help
+
+[help]
+on      = { fg = "@blue@" }
+run     = { fg = "@purple@" }
+desc    = {}
+hovered = { reversed = true, bold = true }
+footer  = { fg = "@border@", bg = "@fg2@" }
+
+# File-specific styles
+
+[filetype]
+rules = [
+  # Images
+  { mime = "image/*", fg = "@purple@" },
+
+  # Media
+  { mime = "{audio,video}/*", fg = "@yellow@" },
+
+  # Archives
+  { mime = "application/*zip", fg = "@red@" },
+  { mime = "application/x-{tar,bzip*,7z-compressed,xz,rar}", fg = "@red@" },
+
+  # Documents
+  { mime = "application/{pdf,doc,rtf,vnd.*}", fg = "@aqua@" },
+
+  # Fallback
+  { url = "*", fg = "@fg@" },
+  { url = "*/", fg = "@blue@" },
+]

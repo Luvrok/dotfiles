@@ -307,8 +307,11 @@ in
         suppress_preload = true;
       };
     };
+    # the flavor and the yatline colors come from the theme bundle
+    # (modules/nixos/appearance): the directory follows the state link, so a
+    # theme switch changes what yazi reads on its next start
     flavors = {
-      gruvbox-dark = ./gruvbox-dark.yazi;
+      theme = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.local/state/hypr-theme/yazi";
     };
     theme = {
       indicator.preview = {
@@ -322,8 +325,9 @@ in
         conds = [ ];
       };
       flavor = {
-        use = "gruvbox-dark";
-        dark = "gruvbox-dark";
+        use = "theme";
+        dark = "theme";
+        light = "theme";
       };
     };
   };

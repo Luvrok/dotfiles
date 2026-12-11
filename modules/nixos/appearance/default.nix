@@ -48,7 +48,7 @@ let
         );
     in
     pkgs.runCommandLocal "hypr-theme-${name}" { } ''
-      mkdir -p $out/gtk/gtk-3.0 $out/qt6ct/colors $out/qt6ct/qss $out/zathura
+      mkdir -p $out/gtk/gtk-3.0 $out/qt6ct/colors $out/qt6ct/qss $out/yazi $out/zathura
 
       cp -r ${./templates/gtk-theme}/gtk-3.0/assets $out/gtk/gtk-3.0/assets
       install -m644 ${./templates/gtk-theme}/index.theme $out/gtk/index.theme
@@ -58,6 +58,8 @@ let
       install -m644 ${fill ./templates/qss.qss} $out/qt6ct/qss/style.qss
 
       install -m644 ${fill ./templates/zathurarc} $out/zathura/zathurarc
+      install -m644 ${fill ./templates/yazi-flavor.toml} $out/yazi/flavor.toml
+      install -m644 ${fill ./templates/yazi-yatline.lua} $out/yazi/yatline.lua
       install -m644 ${fill ./templates/hyprlock.conf} $out/hyprlock.conf
       install -m644 ${fill ./templates/xresources} $out/xresources
 
