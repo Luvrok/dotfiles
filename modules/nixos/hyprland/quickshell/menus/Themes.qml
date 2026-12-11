@@ -70,134 +70,142 @@ Menu {
     }
 
     body: Component {
-        // a Grid, not a Flow: the number of columns is known and the cards
-        // are exactly its width, so nothing depends on when the list arrives
-        Grid {
-            id: grid
-
+        // the grid, with room under the last row: the hints come right after
+        // the body and were touching the cards
+        Column {
             x: 12
-            y: 8
             width: menu.implicitWidth - 24
-            columns: menu.columns
-            columnSpacing: 10
-            rowSpacing: 10
+            topPadding: 8
+            bottomPadding: 10
 
-            Repeater {
-                model: menu.list
+            // a Grid, not a Flow: the number of columns is known and the
+            // cards are exactly its width, so nothing depends on when the
+            // list arrives
+            Grid {
+                id: grid
 
-                delegate: Rectangle {
-                    id: card
+                width: parent.width
+                columns: menu.columns
+                columnSpacing: 10
+                rowSpacing: 10
 
-                    required property var modelData
-                    required property int index
+                Repeater {
+                    model: menu.list
 
-                    readonly property var p: modelData.palette
-                    readonly property bool picked: menu.selected === index
-                    readonly property bool active: modelData.name === menu.current
+                    delegate: Rectangle {
+                        id: card
 
-                    width: menu.cardW
-                    height: menu.cardH
-                    color: p.bg
-                    // the pick is a thick bright frame, the active theme an
-                    // accent one; a grey accent still reads as a frame, a
-                    // white one as the cursor
-                    border.width: picked ? 2 : 1
-                    border.color: picked ? Theme.fg : active ? Theme.selBg : Theme.line
+                        required property var modelData
+                        required property int index
 
-                    // the window the theme would give you: a title bar, a
-                    // selected row and two lines of text. the body lines hang
-                    // from the bottom: a narrow font makes the card shorter
-                    // and they still stay inside the frame
-                    Rectangle {
-                        id: shot
+                        readonly property var p: modelData.palette
+                        readonly property bool picked: menu.selected === index
+                        readonly property bool active: modelData.name === menu.current
 
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.top: parent.top
-                        anchors.leftMargin: 6
-                        anchors.rightMargin: 6
-                        anchors.topMargin: 6
-                        height: menu.cardH - 28
-                        color: p.bg1
-                        border.width: 1
-                        border.color: p.border
+                        width: menu.cardW
+                        height: menu.cardH
+                        color: p.bg
+                        // the pick is a thick bright frame, the active theme an
+                        // accent one; a grey accent still reads as a frame, a
+                        // white one as the cursor
+                        border.width: picked ? 2 : 1
+                        border.color: picked ? Theme.fg : active ? Theme.selBg : Theme.line
 
+                        // the window the theme would give you: a title bar, a
+                        // selected row and two lines of text. the body lines hang
+                        // from the bottom: a narrow font makes the card shorter
+                        // and they still stay inside the frame
                         Rectangle {
-                            id: titleBar
+                            id: shot
 
                             anchors.left: parent.left
                             anchors.right: parent.right
                             anchors.top: parent.top
-                            height: 10
-                            color: p.bg2
-                        }
-
-                        // the selected row: the accent, with text on it
-                        Rectangle {
-                            anchors.left: parent.left
-                            anchors.right: parent.right
-                            anchors.top: titleBar.bottom
-                            anchors.leftMargin: 4
-                            anchors.rightMargin: 4
-                            anchors.topMargin: 5
-                            height: 7
-                            color: p.sel
+                            anchors.leftMargin: 6
+                            anchors.rightMargin: 6
+                            anchors.topMargin: 6
+                            height: menu.cardH - 28
+                            color: p.bg1
+                            border.width: 1
+                            border.color: p.border
 
                             Rectangle {
-                                x: 3
-                                y: 2
-                                width: Math.round(parent.width * 0.45)
+                                id: titleBar
+
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.top: parent.top
+                                height: 10
+                                color: p.bg2
+                            }
+
+                            // the selected row: the accent, with text on it
+                            Rectangle {
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.top: titleBar.bottom
+                                anchors.leftMargin: 4
+                                anchors.rightMargin: 4
+                                anchors.topMargin: 5
+                                height: 7
+                                color: p.sel
+
+                                Rectangle {
+                                    x: 3
+                                    y: 2
+                                    width: Math.round(parent.width * 0.45)
+                                    height: 3
+                                    color: p.selFg
+                                }
+                            }
+
+                            // two lines of body text, from the bottom up
+                            Rectangle {
+                                id: bodyLine
+
+                                anchors.left: parent.left
+                                anchors.bottom: parent.bottom
+                                anchors.leftMargin: 4
+                                anchors.bottomMargin: 4
+                                width: Math.round((parent.width - 8) * 0.45)
                                 height: 3
-                                color: p.selFg
+                                color: p.dim
+                            }
+
+                            Rectangle {
+                                anchors.left: parent.left
+                                anchors.bottom: bodyLine.top
+                                anchors.leftMargin: 4
+                                anchors.bottomMargin: 4
+                                width: Math.round((parent.width - 8) * 0.65)
+                                height: 3
+                                color: p.fg2
                             }
                         }
 
-                        // two lines of body text, from the bottom up
-                        Rectangle {
-                            id: bodyLine
-
+                        // the name; the active one is the accent frame and the
+                        // accent word, no marker needed
+                        Text {
                             anchors.left: parent.left
+                            anchors.leftMargin: 7
+                            anchors.right: parent.right
+                            anchors.rightMargin: 6
                             anchors.bottom: parent.bottom
-                            anchors.leftMargin: 4
-                            anchors.bottomMargin: 4
-                            width: Math.round((parent.width - 8) * 0.45)
-                            height: 3
-                            color: p.dim
+                            anchors.bottomMargin: 3
+                            text: card.modelData.name.replace(/-/g, " ")
+                            color: card.active ? p.sel : p.fg
+                            elide: Text.ElideRight
+                            font: menu.rowFont
                         }
 
-                        Rectangle {
-                            anchors.left: parent.left
-                            anchors.bottom: bodyLine.top
-                            anchors.leftMargin: 4
-                            anchors.bottomMargin: 4
-                            width: Math.round((parent.width - 8) * 0.65)
-                            height: 3
-                            color: p.fg2
-                        }
-                    }
-
-                    // the name; the active one is the accent frame and the
-                    // accent word, no marker needed
-                    Text {
-                        anchors.left: parent.left
-                        anchors.leftMargin: 7
-                        anchors.right: parent.right
-                        anchors.rightMargin: 6
-                        anchors.bottom: parent.bottom
-                        anchors.bottomMargin: 3
-                        text: card.modelData.name.replace(/-/g, " ")
-                        color: card.active ? p.sel : p.fg
-                        elide: Text.ElideRight
-                        font: menu.rowFont
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            menu.selected = card.index;
-                            menu.apply(card.modelData.name);
+                        MouseArea {
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                menu.selected = card.index;
+                                menu.apply(card.modelData.name);
+                            }
                         }
                     }
                 }

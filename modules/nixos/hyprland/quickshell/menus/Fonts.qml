@@ -70,69 +70,77 @@ Menu {
     }
 
     body: Component {
-        // a Grid, not a Flow: the number of columns is known and the tiles are
-        // exactly its width, so nothing depends on when the list arrives
-        Grid {
-            id: grid
-
+        // the grid, with room under the last row: the hints come right after
+        // the body and were touching the tiles
+        Column {
             x: 12
-            y: 6
             width: menu.implicitWidth - 24
-            columns: menu.columns
-            columnSpacing: 10
-            rowSpacing: 10
+            topPadding: 6
+            bottomPadding: 10
 
-            Repeater {
-                model: menu.list
+            // a Grid, not a Flow: the number of columns is known and the
+            // tiles are exactly its width, so nothing depends on when the
+            // list arrives
+            Grid {
+                id: grid
 
-                delegate: Rectangle {
-                    id: tile
+                width: parent.width
+                columns: menu.columns
+                columnSpacing: 10
+                rowSpacing: 10
 
-                    required property var modelData
-                    required property int index
+                Repeater {
+                    model: menu.list
 
-                    readonly property bool picked: menu.selected === index
-                    readonly property bool active: modelData === menu.current
+                    delegate: Rectangle {
+                        id: tile
 
-                    width: menu.side
-                    height: menu.ch(7)
-                    color: "transparent"
-                    border.width: picked ? 2 : 1
-                    border.color: picked ? Theme.fg : active ? Theme.selBg : Theme.line
+                        required property var modelData
+                        required property int index
 
-                    Text {
-                        anchors.left: parent.left
-                        anchors.leftMargin: 10
-                        anchors.top: parent.top
-                        anchors.topMargin: 8
-                        anchors.right: parent.right
-                        anchors.rightMargin: 8
-                        text: tile.modelData
-                        color: Theme.fg
-                        elide: Text.ElideRight
-                        font.family: tile.modelData
-                        font.pixelSize: 15
-                    }
+                        readonly property bool picked: menu.selected === index
+                        readonly property bool active: modelData === menu.current
 
-                    Text {
-                        anchors.left: parent.left
-                        anchors.leftMargin: 10
-                        anchors.bottom: parent.bottom
-                        anchors.bottomMargin: 6
-                        text: tile.active ? "\u{f00c} the desktop" : "Aa 0123 {} [] () ->"
-                        color: tile.active ? Theme.selBg : Theme.dim
-                        elide: Text.ElideRight
-                        font.family: tile.modelData
-                        font.pixelSize: 10
-                    }
+                        width: menu.side
+                        height: menu.ch(7)
+                        color: "transparent"
+                        border.width: picked ? 2 : 1
+                        border.color: picked ? Theme.fg : active ? Theme.selBg : Theme.line
 
-                    MouseArea {
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            menu.selected = tile.index;
-                            menu.apply(tile.modelData);
+                        Text {
+                            anchors.left: parent.left
+                            anchors.leftMargin: 10
+                            anchors.top: parent.top
+                            anchors.topMargin: 8
+                            anchors.right: parent.right
+                            anchors.rightMargin: 8
+                            text: tile.modelData
+                            color: Theme.fg
+                            elide: Text.ElideRight
+                            font.family: tile.modelData
+                            font.pixelSize: 15
+                        }
+
+                        Text {
+                            anchors.left: parent.left
+                            anchors.leftMargin: 10
+                            anchors.bottom: parent.bottom
+                            anchors.bottomMargin: 6
+                            text: tile.active ? "\u{f00c} the desktop" : "Aa 0123 {} [] () ->"
+                            color: tile.active ? Theme.selBg : Theme.dim
+                            elide: Text.ElideRight
+                            font.family: tile.modelData
+                            font.pixelSize: 10
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                menu.selected = tile.index;
+                                menu.apply(tile.modelData);
+                            }
                         }
                     }
                 }
