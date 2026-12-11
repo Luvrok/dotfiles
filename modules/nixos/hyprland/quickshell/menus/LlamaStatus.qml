@@ -102,7 +102,7 @@ Menu {
             Meter {
                 width: lines.width
                 label: "prefill"
-                text: menu.model.phase === "prefill" ? `${menu.rate(menu.model.promptTps)} · ${menu.tokens(menu.model.prefillLeft)} left` : menu.rate(0, menu.model.lastPromptTps)
+                text: menu.model.phase === "prefill" ? `${Math.round(menu.model.prefillPct * 100)}% · ${menu.model.prefillTps.toFixed(0)} t/s` : menu.rate(0, menu.model.lastPromptTps)
                 value: menu.model.phase === "prefill" ? menu.model.prefillPct : -1
                 reserve: true
                 labelWidth: 62

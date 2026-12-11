@@ -25,9 +25,11 @@ Singleton {
     // what the model is doing: off, loading, prefill, decode, idle
     property string phase: "off"
 
-    // prefill of the current request, tokens
-    property int promptTotal: 0
-    property int promptDone: 0
+    // prefill of the current request: progress 0..1 and tokens/s, from the
+    // server's own "prompt processing" log lines (/slots has no live progress)
+    property real prefillPct: 0
+    property double prefillTps: 0
+    property double prefillAt: 0
     property int promptCached: 0
     // decode of the current request, tokens
     property int decoded: 0
@@ -52,9 +54,6 @@ Singleton {
 
     // the unload request is in flight
     property bool unloading: false
-
-    readonly property real prefillPct: promptTotal > 0 ? Math.min(1, promptDone / Math.max(1, promptTotal - promptCached)) : 0
-    readonly property int prefillLeft: Math.max(0, promptTotal - promptCached - promptDone)
 
     property int runFails: 0
     property int slotFails: 0
@@ -95,8 +94,8 @@ Singleton {
         proxy = "";
         loading = false;
         phase = "off";
-        promptTotal = 0;
-        promptDone = 0;
+        prefillPct = 0;
+        prefillTps = 0;
         promptCached = 0;
         decoded = 0;
         promptTps = 0;
@@ -153,15 +152,13 @@ Singleton {
                 // the slot keeps the last task's numbers: the menu still
                 // shows how much context that was
                 if ((s.n_prompt_tokens ?? 0) > 0)
-                    ctxUsed = s.n_prompt_tokens + n;
+                    ctxUsed = s.n_prompt_tokens;
                 continue;
             }
             busy = true;
-            promptTotal = s.n_prompt_tokens ?? 0;
-            promptDone = s.n_prompt_tokens_processed ?? 0;
             promptCached = s.n_prompt_tokens_cache ?? 0;
             decoded = n;
-            ctxUsed = (s.n_prompt_tokens ?? 0) + n;
+            ctxUsed = s.n_prompt_tokens ?? 0;
         }
         if (!busy) {
             // the request ended: the counters' difference is its average,
@@ -174,18 +171,18 @@ Singleton {
             }
             promptTps = 0;
             decodeTps = 0;
-            promptDone = 0;
             decoded = 0;
             samples = [];
+            prefillPct = 0;
+            prefillTps = 0;
             phase = model === "" ? "off" : loading ? "loading" : "idle";
         } else {
             // prefill runs before the first decoded token
             phase = decoded > 0 ? "decode" : "prefill";
-            samples.push({ t: Date.now(), n: decoded, p: promptDone });
+            samples.push({ t: Date.now(), n: decoded });
             while (samples.length > 0 && Date.now() - samples[0].t > 5000)
                 samples.shift();
             decodeTps = rate(samples, "n", 3);
-            promptTps = rate(samples, "p", 3);
         }
         prevBusy = busy;
     }
@@ -258,6 +255,43 @@ Singleton {
         }
     }
 
+    // the server's own lines in the journal: live prefill progress and rate,
+    // and the final speeds of a request (the "print_timing" line)
+    function parseLog(line) {
+        let m = line.match(/prompt processing, n_tokens =\s+\d+, progress = ([\d.]+), t =\s+[\d.]+ s \/ ([\d.]+) tokens per second/);
+        if (m) {
+            prefillPct = Math.min(1, parseFloat(m[1]));
+            prefillTps = parseFloat(m[2]);
+            prefillAt = Date.now();
+            phase = "prefill";
+            return;
+        }
+        m = line.match(/prompt eval time =.*?([\d.]+) tokens per second/);
+        if (m) {
+            lastPromptTps = parseFloat(m[1]);
+            return;
+        }
+        m = line.match(/\|\s+eval time =.*?([\d.]+) tokens per second/);
+        if (m) {
+            lastDecodeTps = parseFloat(m[1]);
+            return;
+        }
+        m = line.match(/print_timing:.*tg_3s =\s+([\d.]+) t\/s/);
+        if (m)
+            lastDecodeTps = parseFloat(m[1]);
+    }
+
+    // the llama-swap journal: llama-server's output lands there
+    Process {
+        id: log
+
+        command: ["journalctl", "-u", "llama-swap", "-f", "-n", "0", "--output=cat"]
+        running: true
+        stdout: SplitParser {
+            onRead: line => root.parseLog(line)
+        }
+    }
+
     // stop the model now: llama-swap keeps it in vram until its ttl runs out
     function unload() {
         if (model === "" || unloading)
@@ -315,8 +349,8 @@ Singleton {
         }
         onExited: code => {
             if (code !== 0) {
-                if (++root.slotFails >= 3)
-                    root.phase = root.model === "" ? "off" : "idle";
+                // a slow reply during a long prefill must not look idle
+                ++root.slotFails;
                 return;
             }
             root.slotFails = 0;
