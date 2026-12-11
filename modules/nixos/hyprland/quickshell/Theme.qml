@@ -25,6 +25,11 @@ Singleton {
         onLoaded: theme.read(text())
     }
 
+    // the name and the mode of the theme, for the menu and anything that
+    // asks; the palette below is the colors themselves
+    property string themeName: "@name@"
+    property string themeMode: "@mode@"
+
     // the theme built in; replaced by the file above when there is one
     property var p: ({
         name: "@name@",
@@ -53,8 +58,11 @@ Singleton {
     function read(text) {
         try {
             const t = JSON.parse(text);
-            if (t && t.palette)
+            if (t && t.palette) {
                 p = t.palette;
+                theme.themeName = t.name ?? theme.themeName;
+                theme.themeMode = t.mode ?? theme.themeMode;
+            }
         } catch (e) {
         }
     }
@@ -75,7 +83,9 @@ Singleton {
     readonly property color border: pSel
     readonly property color sel: p.selFg
     readonly property color selBg: pSel
-    readonly property color dim: withAlpha(pFg, 0.45)
+    // the palette's own dim, not the fg at 45%: on a dark theme the alpha
+    // mix lands on text nobody can read
+    readonly property color dim: p.dim
     readonly property color line: p.border
     readonly property string font: "@font@"
     readonly property int fontSize: 10
@@ -94,5 +104,5 @@ Singleton {
     readonly property int barHeight: 24
 
     // the desktop is set to dark or light (org.freedesktop.appearance)
-    readonly property bool dark: p.mode !== "light"
+    readonly property bool dark: themeMode !== "light"
 }

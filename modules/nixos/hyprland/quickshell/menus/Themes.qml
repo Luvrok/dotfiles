@@ -16,7 +16,7 @@ Menu {
     property int selected: 0
     property var list: []
 
-    readonly property string current: Theme.p.name ?? ""
+    readonly property string current: Theme.themeName
     readonly property int side: menu.ch(13)
     readonly property int columns: Math.min(3, Math.max(1, list.length))
 
@@ -90,7 +90,9 @@ Menu {
                     height: menu.side
                     color: p.bg
                     border.width: picked ? 2 : 1
-                    border.color: picked ? Theme.border : Theme.line
+                    // the accent can be a grey (cursor): the cursor uses the
+                    // text color, which stands out on every palette
+                    border.color: picked ? Theme.fg : active ? Theme.selBg : Theme.line
 
                     // a strip of the surfaces and the accent, the three
                     // colors that say what a theme looks like
@@ -115,7 +117,7 @@ Menu {
                         anchors.leftMargin: 12
                         anchors.baseline: name.baseline
                         text: swatch.active ? "\u{f00c}" : ""
-                        color: p.sel
+                        color: Theme.sel
                         font.family: Theme.font
                         font.pixelSize: 10
                     }
