@@ -63,8 +63,34 @@ let
       install -m644 ${fill ./templates/hyprlock.conf} $out/hyprlock.conf
       install -m644 ${fill ./templates/xresources} $out/xresources
 
-      # kitty ships the ansi colors, the window colors come from the palette
-      cat ${pkgs.kitty-themes}/share/kitty-themes/themes/${theme.kitty}.conf > $out/kitty.conf
+      # kitty ships the ansi colors for the themes it has, the window colors
+      # come from the palette. a theme without a kitty file (cursor) gets the
+      # whole 16-color set from the palette
+      ${lib.optionalString (theme.kitty != null) ''
+        cat ${pkgs.kitty-themes}/share/kitty-themes/themes/${theme.kitty}.conf > $out/kitty.conf
+      ''}
+      ${lib.optionalString (theme.kitty == null) ''
+        cat > $out/kitty.conf <<EOF
+        color0 ${c.bg3}
+        color1 ${c.red}
+        color2 ${c.green}
+        color3 ${c.yellow}
+        color4 ${c.blue}
+        color5 ${c.purple}
+        color6 ${c.aqua}
+        color7 ${c.fg2}
+        color8 ${c.gray}
+        color9 ${c.red}
+        color10 ${c.green}
+        color11 ${c.yellow2}
+        color12 ${c.blue}
+        color13 ${c.purple}
+        color14 ${c.aqua}
+        color15 ${c.fg}
+        selection_background ${c.sel}
+        selection_foreground ${c.selFg}
+        EOF
+      ''}
       cat >> $out/kitty.conf <<EOF
       background ${c.bg}
       foreground ${c.fg}

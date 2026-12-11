@@ -173,4 +173,61 @@
       aqua = "#007197";
     };
   };
+
+  # the palette of opencode's cursor theme (packages/tui/src/theme/assets/
+  # cursor.json in the opencode source), the one used in the editor
+  cursor = {
+    mode = "dark";
+    # no upstream colorscheme: nvim draws one from this palette
+    nvim = "desktop";
+    kitty = null;
+    palette = {
+      bg = "#181818";
+      bg1 = "#141414";
+      bg2 = "#262626";
+      bg3 = "#333333";
+      border = "#363636";
+      fg = "#e4e4e4";
+      fg2 = "#b8b8b8";
+      gray = "#6b6b6b";
+      dim = "#9a9a9a";
+      sel = "#88c0d0";
+      selFg = "#181818";
+      red = "#e34671";
+      orange = "#d2943e";
+      yellow = "#f1b467";
+      yellow2 = "#f8c762";
+      green = "#3fa266";
+      blue = "#81a1c1";
+      purple = "#aaa0fa";
+      aqua = "#82d2ce";
+    };
+  };
+
+  cursor-light = {
+    mode = "light";
+    nvim = "desktop";
+    kitty = null;
+    palette = {
+      bg = "#fcfcfc";
+      bg1 = "#f3f3f3";
+      bg2 = "#ededed";
+      bg3 = "#e0e0e0";
+      border = "#d4d4d4";
+      fg = "#141414";
+      fg2 = "#4a4a4a";
+      gray = "#8a8a8a";
+      dim = "#6a6a6a";
+      sel = "#6f9ba6";
+      selFg = "#fcfcfc";
+      red = "#cf2d56";
+      orange = "#db704b";
+      yellow = "#c08532";
+      yellow2 = "#c08532";
+      green = "#1f8a65";
+      blue = "#3c7cab";
+      purple = "#9e94d5";
+      aqua = "#55a583";
+    };
+  };
 }
