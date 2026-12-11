@@ -164,8 +164,10 @@ let
 
       mkdir -p "$state" "$cache/hypr-theme"
       ln -sfn "$bundle" "$state/hypr-theme"
-      cp "$bundle/theme.json" "$cache/hypr-theme/theme.json.tmp"
-      mv "$cache/hypr-theme/theme.json.tmp" "$cache/hypr-theme/theme.json"
+      # in place, not cp+mv: the file stays the user's (cp of a store file
+      # leaves it read-only for the next activation) and quickshell's FileView
+      # sees the write on the same inode
+      cat "$bundle/theme.json" > "$cache/hypr-theme/theme.json"
 
       # what the portal and the gtk apps that follow it ask for
       if [ "$(cat "$bundle/mode")" = light ]; then

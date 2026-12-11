@@ -31,7 +31,11 @@
   home.activation.hyprTheme = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     run mkdir -p "$HOME/.local/state" "$HOME/.cache/hypr-theme"
     run ln -sfn ${appearance.bundle} "$HOME/.local/state/hypr-theme"
-    run cp ${appearance.bundle}/theme.json "$HOME/.cache/hypr-theme/theme.json"
+    # a store file copied with cp stays 0444 and the next activation could
+    # not overwrite it (that failed the whole home-manager activation once).
+    # cat writes the file the user owns, every time
+    run rm -f "$HOME/.cache/hypr-theme/theme.json"
+    run cat ${appearance.bundle}/theme.json > "$HOME/.cache/hypr-theme/theme.json"
   '';
 
   home.pointerCursor = {
