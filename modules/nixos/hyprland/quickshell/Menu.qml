@@ -90,6 +90,17 @@ PanelWindow {
     property string parentMenu: ""
     property bool atTop: true
 
+    // a grid body (the tools, the switches, the themes): h/l move one cell,
+    // j/k one row of gridColumns. the menu keeps its own cursor, clamps it
+    // and gets the step; the keys are the same in every grid
+    property int gridColumns: 0
+    property int gridCount: 0
+    signal gridMoved(int step)
+
+    function gridClamp(i) {
+        return Math.max(0, Math.min(i, gridCount - 1));
+    }
+
     property var rows: []
     property var shown: []
     readonly property alias text: field.text
@@ -294,6 +305,14 @@ PanelWindow {
         if (busy !== "")
             return;
         const mods = e.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier);
+        // the grids move the same way everywhere: h/l a cell, j/k a row
+        if (gridColumns > 0 && !input && !mods) {
+            const step = key(e, "h") ? -1 : key(e, "l") ? 1 : key(e, "k") ? -gridColumns : key(e, "j") ? gridColumns : 0;
+            if (step !== 0) {
+                gridMoved(step);
+                return;
+            }
+        }
         // tab types nothing, a prompt's menu may take it
         if (keys && (!input || mods || k === Qt.Key_Tab) && keys(e))
             return;

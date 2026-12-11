@@ -97,22 +97,15 @@ Menu {
     // up to 6 squares in a row
     readonly property int columns: Math.min(5, tools.length)
     property int selected: 0
+    // h/l move by a cell, j/k by a row (Menu.qml)
+    gridColumns: columns
+    gridCount: tools.length
+    onGridMoved: step => selected = menu.gridClamp(selected + step)
     menuWidth: 26 + columns * ch(12) + (columns - 1) * 10
-    hints: [["h/l", "pick"], ["enter", "open"], ["key", "open"], ["esc", "close"]]
-
-    function move(step) {
-        const n = tools.length;
-        selected = (selected + step + n) % n;
-    }
+    hints: [["h/j/k/l", "pick"], ["enter", "open"], ["key", "open"], ["esc", "close"]]
 
     keys: e => {
-        if (key(e, "h"))
-            move(-1);
-        else if (key(e, "l"))
-            move(1);
-        else if (key(e, "j") || key(e, "k"))
-            return true;
-        else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter)
+        if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter)
             pick(tools[selected]);
         else {
             const t = tools.find(t => key(e, t.key));

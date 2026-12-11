@@ -55,8 +55,10 @@ unset_alt  = { fg = "@fg2@", bg = "@bg3@" }
 # Indicator of hovered file
 
 [indicator]
-parent  = { reversed = true }
-current = { reversed = true }
+parent  = { fg = "@fg2@", bg = "@bg3@" }
+# not reversed: that borrows the terminal's own colors and gives a black bar
+# on a light theme
+current = { fg = "@selFg@", bg = "@sel@" }
 preview = { underline = true }
 padding = { open = "█", close = "█" }
 

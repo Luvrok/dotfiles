@@ -20,12 +20,10 @@ Menu {
     readonly property int side: menu.ch(13)
     readonly property int columns: Math.min(3, Math.max(1, list.length))
 
-    function move(step) {
-        const n = menu.list.length;
-        if (n === 0)
-            return;
-        menu.selected = (menu.selected + step + n) % n;
-    }
+    // h/l move by a cell, j/k by a row (Menu.qml)
+    gridColumns: columns
+    gridCount: list.length
+    onGridMoved: step => selected = menu.gridClamp(selected + step)
 
     // the shell switches after it has closed the menu: a new layer surface
     // during the switch would clear hyprland's focus grab, and the fade
@@ -43,14 +41,10 @@ Menu {
     statusAccent: true
     lines: 0
     menuWidth: Math.max(ch(46), 24 + columns * (side * 2 + 10) + (columns - 1) * 10)
-    hints: [["h/l, j/k", "pick"], ["enter", "apply"], ...upHint, ["esc", "close"]]
+    hints: [["h/j/k/l", "pick"], ["enter", "apply"], ...upHint, ["esc", "close"]]
 
     keys: e => {
-        if (key(e, "h") || key(e, "k"))
-            move(-1);
-        else if (key(e, "l") || key(e, "j"))
-            move(1);
-        else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) {
+        if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) {
             const theme = menu.list[menu.selected];
             if (theme)
                 menu.apply(theme.name);
@@ -96,7 +90,7 @@ Menu {
                     height: menu.side
                     color: p.bg
                     border.width: picked ? 2 : 1
-                    border.color: picked ? Theme.border : active ? Theme.selBg : Theme.line
+                    border.color: picked ? Theme.border : Theme.line
 
                     // a strip of the surfaces and the accent, the three
                     // colors that say what a theme looks like

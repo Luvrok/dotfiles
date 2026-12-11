@@ -19,21 +19,15 @@ Menu {
     statusAccent: true
     lines: 0
     menuWidth: Math.max(ch(40), 26 + columns * ch(12) + (columns - 1) * 10)
-    hints: [["h/l", "pick"], ["enter", "on/off"], ["r", "reload"], ["c", "country"], ["key", "switch"], ...upHint, ["esc", "close"]]
+    hints: [["h/j/k/l", "pick"], ["enter", "on/off"], ["r", "reload"], ["c", "country"], ["key", "switch"], ...upHint, ["esc", "close"]]
 
-    function move(step) {
-        const n = Toggles.list.length;
-        selected = (selected + step + n) % n;
-    }
+    // h/l move by a cell, j/k by a row (Menu.qml)
+    gridColumns: columns
+    gridCount: Toggles.list.length
+    onGridMoved: step => selected = menu.gridClamp(selected + step)
 
     keys: e => {
-        if (key(e, "h"))
-            move(-1);
-        else if (key(e, "l"))
-            move(1);
-        else if (key(e, "j") || key(e, "k"))
-            return true;
-        else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter)
+        if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter)
             Toggles.toggle(Toggles.list[selected]);
         else if (key(e, "r"))
             Toggles.reload(Toggles.list[selected]);
