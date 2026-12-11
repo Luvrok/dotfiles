@@ -4,8 +4,8 @@ import qs
 import qs.widgets
 
 // the local model under the bar glyph: what it is doing, the speed over the
-// last few seconds, how much of the prompt is left, the context and the
-// memory. u stops the model now instead of waiting for its ttl
+// last few seconds, the prefill, the context and the memory. the button under
+// the meters, or u, unloads the model now instead of waiting for its ttl
 Menu {
     id: menu
 
@@ -141,6 +141,40 @@ Menu {
                 labelWidth: 62
                 barWidth: 130
                 font: menu.rowFont
+            }
+
+            // the unload, a button under the meters while a model is up
+            Item {
+                width: lines.width
+                height: 36
+                visible: menu.model.model !== ""
+
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.leftMargin: 12
+                    anchors.rightMargin: 12
+                    anchors.topMargin: 6
+                    anchors.bottomMargin: 4
+                    color: unloadMouse.containsMouse && !menu.model.unloading ? Theme.hover : "transparent"
+                    border.width: 1
+                    border.color: unloadMouse.containsMouse && !menu.model.unloading ? Theme.border : Theme.line
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: menu.model.unloading ? "unloading…" : "unload model · u"
+                        color: menu.model.unloading ? Theme.dim : Theme.fg
+                        font: menu.rowFont
+                    }
+
+                    MouseArea {
+                        id: unloadMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        enabled: !menu.model.unloading
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: menu.model.unload()
+                    }
+                }
             }
         }
     }

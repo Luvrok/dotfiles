@@ -5,12 +5,14 @@ import Quickshell
 import Quickshell.Io
 
 // the local llama.cpp model llama-swap keeps up (modules/nixos/llama-swap).
-// /running says which model is up and on which port; that model's /slots
-// says whether a slot works, how much of the prompt is processed and how many
-// tokens it has decoded; its /metrics (the server runs with --metrics) has the
-// smoothed prompt and decode throughput and the request counters. the backend
-// port is polled directly, not through /upstream: llama-swap counts that as a
-// request, and a model with a ttl would never swap out
+// /running says which model is up and on which port. that model's /slots says
+// whether a slot is busy, how many tokens it has decoded and how big its
+// context is: polled once a second while the model works. a slot can answer
+// late during a long prefill, so a missed poll never changes the state. the
+// server's own lines in the llama-swap journal carry the prefill progress and
+// the speed of each request. the backend port is polled directly, not through
+// /upstream: llama-swap counts that as a request, and a model with a ttl would
+// never swap out
 Singleton {
     id: root
 
@@ -25,24 +27,18 @@ Singleton {
     // what the model is doing: off, loading, prefill, decode, idle
     property string phase: "off"
 
-    // prefill of the current request: progress 0..1 and tokens/s, from the
-    // server's own "prompt processing" log lines (/slots has no live progress)
+    // the prefill of the current request, from the log: progress 0..1 and
+    // tokens/s
     property real prefillPct: 0
     property double prefillTps: 0
-    property double prefillAt: 0
-    property int promptCached: 0
-    // decode of the current request, tokens
+    // the decode of the current request: tokens so far and its live speed
     property int decoded: 0
-
-    // tokens/s, the server's own smoothed numbers (llama.cpp keeps a short
-    // bucket), 0 when the model is not doing that kind of work
-    property double promptTps: 0
     property double decodeTps: 0
-    // the last finished request, kept for the menu
+    // the last finished request, from the log
     property double lastPromptTps: 0
     property double lastDecodeTps: 0
 
-    // context of the slot, tokens
+    // the slot's context, tokens
     property int ctxSize: 0
     property int ctxUsed: 0
 
@@ -56,37 +52,24 @@ Singleton {
     property bool unloading: false
 
     property int runFails: 0
-    property int slotFails: 0
-    property bool prevBusy: false
-
-    // the counters from /metrics, they only move when a request ends: the
-    // difference between two of them is that request's average
-    property double promptTokensTotal: 0
-    property double promptSecondsTotal: 0
-    property double predictedTokensTotal: 0
-    property double predictedSecondsTotal: 0
-    property bool haveTotals: false
-
-    // the last few slot samples, for the live rate over a couple of seconds
+    // the decode samples of the last five seconds, for the live rate
     property var samples: []
 
-    function rate(list, key, seconds) {
-        if (list.length < 2)
+    // tokens/s over the last few seconds of samples
+    function rate(seconds) {
+        if (samples.length < 2)
             return 0;
-        const last = list[list.length - 1];
-        let first = list[0];
-        for (let i = list.length - 1; i >= 0; i--) {
-            if ((last.t - list[i].t) / 1000 <= seconds) {
-                first = list[i];
-                continue;
+        const last = samples[samples.length - 1];
+        let first = samples[0];
+        for (const s of samples) {
+            if ((last.t - s.t) / 1000 <= seconds) {
+                first = s;
+                break;
             }
-            break;
         }
         const dt = (last.t - first.t) / 1000;
-        const d = last[key] - first[key];
-        if (dt < 1 || d < 0)
-            return 0;
-        return d / dt;
+        const d = last.n - first.n;
+        return dt < 1 || d < 0 ? 0 : d / dt;
     }
 
     function reset() {
@@ -96,13 +79,10 @@ Singleton {
         phase = "off";
         prefillPct = 0;
         prefillTps = 0;
-        promptCached = 0;
         decoded = 0;
-        promptTps = 0;
         decodeTps = 0;
         ctxSize = 0;
         ctxUsed = 0;
-        prevBusy = false;
         samples = [];
     }
 
@@ -125,9 +105,10 @@ Singleton {
         if (active.model !== model) {
             model = active.model;
             proxy = active.proxy ?? "";
-            promptTps = 0;
+            // the speeds of the model before belong to it, not to this one
             decodeTps = 0;
-            prevBusy = false;
+            lastDecodeTps = 0;
+            lastPromptTps = 0;
         }
         loading = active.state !== "ready";
         if (loading)
@@ -148,92 +129,57 @@ Singleton {
             ctxSize = s.n_ctx ?? ctxSize;
             const nt = s.next_token;
             const n = (Array.isArray(nt) ? nt[0]?.n_decoded : nt?.n_decoded) ?? 0;
-            if (!s.is_processing) {
-                // the slot keeps the last task's numbers: the menu still
-                // shows how much context that was
-                if ((s.n_prompt_tokens ?? 0) > 0)
-                    ctxUsed = s.n_prompt_tokens;
-                continue;
+            if (s.is_processing) {
+                busy = true;
+                decoded = n;
+                ctxUsed = s.n_prompt_tokens ?? 0;
+            } else if ((s.n_prompt_tokens ?? 0) > 0) {
+                // the slot keeps the last request's context: the menu shows it
+                ctxUsed = s.n_prompt_tokens;
             }
-            busy = true;
-            promptCached = s.n_prompt_tokens_cache ?? 0;
-            decoded = n;
-            ctxUsed = s.n_prompt_tokens ?? 0;
         }
         if (!busy) {
-            // the request ended: the counters' difference is its average,
-            // read on the next metrics poll
-            if (prevBusy) {
-                if (decodeTps >= 1)
-                    lastDecodeTps = decodeTps;
-                if (promptTps >= 1)
-                    lastPromptTps = promptTps;
-            }
-            promptTps = 0;
-            decodeTps = 0;
+            // the request is over, its speeds came from the log's lines
             decoded = 0;
+            decodeTps = 0;
             samples = [];
             prefillPct = 0;
             prefillTps = 0;
             phase = model === "" ? "off" : loading ? "loading" : "idle";
-        } else {
-            // prefill runs before the first decoded token
-            phase = decoded > 0 ? "decode" : "prefill";
-            samples.push({ t: Date.now(), n: decoded });
-            while (samples.length > 0 && Date.now() - samples[0].t > 5000)
-                samples.shift();
-            decodeTps = rate(samples, "n", 3);
+            return;
         }
-        prevBusy = busy;
+        // prefill runs before the first decoded token
+        phase = decoded > 0 ? "decode" : "prefill";
+        samples.push({ t: Date.now(), n: decoded });
+        while (samples.length > 0 && Date.now() - samples[0].t > 5000)
+            samples.shift();
+        decodeTps = rate(3);
     }
 
-    // the server's prometheus text. its gauges stay at zero while a request
-    // runs, the counters move when it ends: keep them and diff
-    function parseMetrics(text) {
-        const before = {
-            p: promptTokensTotal,
-            ps: promptSecondsTotal,
-            n: predictedTokensTotal,
-            ns: predictedSecondsTotal
-        };
-        let seen = 0;
-        for (const line of text.split("\n")) {
-            if (line.startsWith("#") || !line.startsWith("llamacpp:"))
-                continue;
-            const i = line.indexOf(" ");
-            if (i < 0)
-                continue;
-            const name = line.slice(9, i);
-            const value = parseFloat(line.slice(i + 1));
-            if (isNaN(value))
-                continue;
-            if (name === "prompt_tokens_total") {
-                promptTokensTotal = value;
-                seen++;
-            } else if (name === "prompt_seconds_total") {
-                promptSecondsTotal = value;
-                seen++;
-            } else if (name === "tokens_predicted_total") {
-                predictedTokensTotal = value;
-                seen++;
-            } else if (name === "tokens_predicted_seconds_total") {
-                predictedSecondsTotal = value;
-                seen++;
-            }
-        }
-        if (seen < 4)
+    // the server's lines in the journal: the prefill progress and rate of the
+    // running request, and the speeds it finished with. the tg (the average
+    // of the whole decode) is the number that counts, not tg_3s
+    function parseLog(line) {
+        let m = line.match(/prompt processing, n_tokens =\s+\d+, progress = ([\d.]+), t =\s+[\d.]+ s \/ ([\d.]+) tokens per second/);
+        if (m) {
+            prefillPct = Math.min(1, parseFloat(m[1]));
+            prefillTps = parseFloat(m[2]);
+            phase = "prefill";
             return;
-        if (haveTotals && !prevBusy) {
-            const dt = predictedTokensTotal - before.n;
-            const dts = predictedSecondsTotal - before.ns;
-            const dp = promptTokensTotal - before.p;
-            const dps = promptSecondsTotal - before.ps;
-            if (dt > 0 && dts > 0)
-                lastDecodeTps = dt / dts;
-            if (dp > 0 && dps > 0)
-                lastPromptTps = dp / dps;
         }
-        haveTotals = true;
+        m = line.match(/prompt eval time =.*?([\d.]+) tokens per second/);
+        if (m) {
+            lastPromptTps = parseFloat(m[1]);
+            return;
+        }
+        m = line.match(/\|\s+eval time =.*?([\d.]+) tokens per second/);
+        if (m) {
+            lastDecodeTps = parseFloat(m[1]);
+            return;
+        }
+        m = line.match(/print_timing:.*\btg =\s+([\d.]+) t\/s/);
+        if (m)
+            lastDecodeTps = parseFloat(m[1]);
     }
 
     // the largest vram of the machine: the dgpu, not the igpu
@@ -252,43 +198,6 @@ Singleton {
         if (!isNaN(total) && !isNaN(avail)) {
             ramTotal = total * 1024;
             ramUsed = (total - avail) * 1024;
-        }
-    }
-
-    // the server's own lines in the journal: live prefill progress and rate,
-    // and the final speeds of a request (the "print_timing" line)
-    function parseLog(line) {
-        let m = line.match(/prompt processing, n_tokens =\s+\d+, progress = ([\d.]+), t =\s+[\d.]+ s \/ ([\d.]+) tokens per second/);
-        if (m) {
-            prefillPct = Math.min(1, parseFloat(m[1]));
-            prefillTps = parseFloat(m[2]);
-            prefillAt = Date.now();
-            phase = "prefill";
-            return;
-        }
-        m = line.match(/prompt eval time =.*?([\d.]+) tokens per second/);
-        if (m) {
-            lastPromptTps = parseFloat(m[1]);
-            return;
-        }
-        m = line.match(/\|\s+eval time =.*?([\d.]+) tokens per second/);
-        if (m) {
-            lastDecodeTps = parseFloat(m[1]);
-            return;
-        }
-        m = line.match(/print_timing:.*tg_3s =\s+([\d.]+) t\/s/);
-        if (m)
-            lastDecodeTps = parseFloat(m[1]);
-    }
-
-    // the llama-swap journal: llama-server's output lands there
-    Process {
-        id: log
-
-        command: ["journalctl", "-u", "llama-swap", "-f", "-n", "0", "--output=cat"]
-        running: true
-        stdout: SplitParser {
-            onRead: line => root.parseLog(line)
         }
     }
 
@@ -330,15 +239,12 @@ Singleton {
         }
     }
 
-    // the slot and the server's metrics, every second while the model is up
+    // the slot, every second while the model works
     Timer {
         interval: 1000
         running: root.model !== "" && !root.loading && root.proxy !== ""
         repeat: true
-        onTriggered: {
-            slotProc.running = true;
-            metricsProc.running = true;
-        }
+        onTriggered: slotProc.running = true
     }
 
     Process {
@@ -348,25 +254,8 @@ Singleton {
             id: slotOut
         }
         onExited: code => {
-            if (code !== 0) {
-                // a slow reply during a long prefill must not look idle
-                ++root.slotFails;
-                return;
-            }
-            root.slotFails = 0;
-            root.parseSlots(slotOut.text);
-        }
-    }
-
-    Process {
-        id: metricsProc
-        command: ["curl", "-sf", "--max-time", "2", `${root.proxy}/metrics`]
-        stdout: StdioCollector {
-            id: metricsOut
-        }
-        onExited: code => {
             if (code === 0)
-                root.parseMetrics(metricsOut.text);
+                root.parseSlots(slotOut.text);
         }
     }
 
@@ -414,5 +303,23 @@ Singleton {
             if (code === 0)
                 root.reset();
         }
+    }
+
+    // the llama-swap journal, followed from now on. if journalctl stops, it
+    // is started again after a few seconds
+    Process {
+        id: log
+
+        command: ["journalctl", "-u", "llama-swap", "-f", "-n", "0", "--output=cat"]
+        running: true
+        stdout: SplitParser {
+            onRead: line => root.parseLog(line)
+        }
+    }
+
+    Timer {
+        interval: 5000
+        running: !log.running
+        onTriggered: log.running = true
     }
 }
