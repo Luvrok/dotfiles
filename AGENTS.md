@@ -208,6 +208,10 @@ writes `lua/host.lua` from `local.repoDir`, so no lua file hardcodes a path.
     mpv-pip, rofi tabs, unload-pinned; `librewolf-app`. the font family and
     the css colors come from `appearance`; the browser theme itself is
     textfoxy's, the theme menu does not touch it.
+  - `yazi`: the flavor is a palette token template in
+    `modules/nixos/appearance/templates/yazi-flavor.toml`, and the yatline
+    status line reads `yatline.lua` from the theme bundle through the state
+    link (`init.lua`), so both follow the desktop theme on the next start.
   - `neovim`: config lives in `nvim/`; `lazy-lock.json` is an out-of-store link
     so `:Lazy update` writes the repo; LSP/formatters come from system packages.
   - `kitty`, `zsh` (p10k, fzf-tab, `hfget`, aliases), `yazi`, `git`, `gpg`,
