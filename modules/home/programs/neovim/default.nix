@@ -38,6 +38,16 @@ in
 
   programs.vim.enable = true;
 
+  # lazy builds telescope-fzf-native and nvim-treesitter compiles parsers the
+  # first time nvim runs: both need make and a c/c++ compiler in PATH. the
+  # desktops have them system-wide, the servers do not, so they come with the
+  # config itself
+  home.packages = with pkgs; [
+    gcc
+    gnumake
+    tree-sitter
+  ];
+
   home.file.".config/nvim" = {
     source = configDir;
     recursive = true;
