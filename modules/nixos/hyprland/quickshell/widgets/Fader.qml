@@ -65,7 +65,7 @@ Item {
             text: fader.name
             textFormat: Text.PlainText
             elide: Text.ElideRight
-            color: fader.muted ? Theme.dim : fader.accent ? Theme.selBg : fader.selected ? Theme.sel : Theme.fg
+            color: fader.muted ? Theme.dim : fader.accent || fader.selected ? Theme.selBg : Theme.fg
             font: fader.font
         }
         Text {
@@ -126,7 +126,7 @@ Item {
                     visible: !fader.muted
                     width: Math.round(fill.width * Math.max(0, Math.min(1, fader.peak)))
                     height: parent.height
-                    color: Theme.sel
+                    color: Theme.selBg
                     opacity: 0.75
                     Behavior on width {
                         NumberAnimation {

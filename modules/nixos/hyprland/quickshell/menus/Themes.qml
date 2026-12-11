@@ -117,7 +117,7 @@ Menu {
                         anchors.leftMargin: 12
                         anchors.baseline: name.baseline
                         text: swatch.active ? "\u{f00c}" : ""
-                        color: Theme.sel
+                        color: Theme.selBg
                         font.family: Theme.font
                         font.pixelSize: 10
                     }

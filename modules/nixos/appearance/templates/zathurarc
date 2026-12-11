@@ -27,7 +27,7 @@ completion-fg = @fg@
 completion-highlight-bg = @bg3@
 completion-highlight-fg = @fg@
 completion-group-bg = @bg1@
-completion-group-fg = @selFg@
+completion-group-fg = @sel@
 
 statusbar-fg = @fg@
 

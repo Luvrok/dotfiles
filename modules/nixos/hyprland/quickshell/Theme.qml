@@ -102,6 +102,8 @@ Singleton {
     readonly property color bg: withAlpha(pBg, 0.9)
     readonly property color fg: pFg
     readonly property color border: pSel
+    // the text and icons on selBg, and nothing else: on a dark or light
+    // surface the text is fg
     readonly property color sel: p.selFg
     readonly property color selBg: pSel
     // the palette's own dim, not the fg at 45%: on a dark theme the alpha

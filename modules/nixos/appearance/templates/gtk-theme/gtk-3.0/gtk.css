@@ -1,34 +1,32 @@
-/* gruvbox-flat: standalone gtk3 theme, no adwaita underneath.
-   same colors as the quickshell bar and the qt theme:
-   bg #171717, bg1 #1f1f1f views and inputs, bg2 #262626 buttons and popups,
-   bg3 #3a3a3a scrollbar and separators, fg #ebdbb2, sel #d65d0e,
-   sel fg #fbf1c7, hover is sel at 25%, disabled #665c54 */
+/* flat: standalone gtk3 theme, no adwaita underneath. the colors are the
+   palette's tokens (modules/nixos/appearance/themes.nix), the same as the
+   quickshell bar and the qt theme. hover is sel at 25%, disabled is gray */
 
 /* named colors for apps that use them */
-@define-color theme_bg_color #171717;
-@define-color theme_fg_color #ebdbb2;
-@define-color theme_base_color #1f1f1f;
-@define-color theme_text_color #ebdbb2;
-@define-color theme_selected_bg_color #d65d0e;
-@define-color theme_selected_fg_color #fbf1c7;
-@define-color theme_unfocused_bg_color #171717;
-@define-color theme_unfocused_fg_color #ebdbb2;
-@define-color theme_unfocused_base_color #1f1f1f;
-@define-color theme_unfocused_text_color #ebdbb2;
-@define-color theme_unfocused_selected_bg_color #d65d0e;
-@define-color theme_unfocused_selected_fg_color #fbf1c7;
-@define-color insensitive_bg_color #171717;
-@define-color insensitive_fg_color #665c54;
-@define-color insensitive_base_color #1f1f1f;
-@define-color borders #3a3a3a;
-@define-color unfocused_borders #3a3a3a;
-@define-color warning_color #d79921;
-@define-color error_color #cc241d;
-@define-color success_color #98971a;
+@define-color theme_bg_color @bg@;
+@define-color theme_fg_color @fg@;
+@define-color theme_base_color @bg1@;
+@define-color theme_text_color @fg@;
+@define-color theme_selected_bg_color @sel@;
+@define-color theme_selected_fg_color @selFg@;
+@define-color theme_unfocused_bg_color @bg@;
+@define-color theme_unfocused_fg_color @fg@;
+@define-color theme_unfocused_base_color @bg1@;
+@define-color theme_unfocused_text_color @fg@;
+@define-color theme_unfocused_selected_bg_color @sel@;
+@define-color theme_unfocused_selected_fg_color @selFg@;
+@define-color insensitive_bg_color @bg@;
+@define-color insensitive_fg_color @gray@;
+@define-color insensitive_base_color @bg1@;
+@define-color borders @bg3@;
+@define-color unfocused_borders @bg3@;
+@define-color warning_color @yellow@;
+@define-color error_color @red@;
+@define-color success_color @green@;
 
 /* base: flat, no borders, no shadows */
 * {
-  color: #ebdbb2;
+  color: @fg@;
   background-clip: padding-box;
   border-width: 0;
   border-radius: 0;
@@ -45,22 +43,22 @@
 }
 
 *:disabled {
-  color: #665c54;
+  color: @gray@;
 }
 
 *:link, button.link {
-  color: #fe8019;
+  color: @orange@;
 }
 
 *:visited {
-  color: #d3869b;
+  color: @purple@;
 }
 
 window, .background, dialog, messagedialog, assistant,
 decoration, headerbar, .titlebar, menubar, toolbar, statusbar,
 actionbar, searchbar, infobar, notebook > header, notebook > stack,
 stack, frame, calendar.header {
-  background-color: #171717;
+  background-color: @bg@;
   background-image: none;
 }
 
@@ -69,7 +67,7 @@ decoration {
 }
 
 tooltip, tooltip.background {
-  background-color: #262626;
+  background-color: @bg2@;
   padding: 2px;
 }
 
@@ -83,8 +81,8 @@ entry selection, textview text selection, label selection,
 .view:selected, .view text:selected, iconview:selected,
 treeview.view:selected, row:selected, flowboxchild:selected,
 calendar:selected, .rubberband, rubberband {
-  background-color: #d65d0e;
-  color: #fbf1c7;
+  background-color: @sel@;
+  color: @selFg@;
 }
 
 .rubberband, rubberband {
@@ -94,7 +92,7 @@ calendar:selected, .rubberband, rubberband {
 /* views and inputs a bit lighter, like qt */
 .view, view, treeview.view, iconview, textview text, list,
 entry, spinbutton, calendar, scrolledwindow > viewport.frame {
-  background-color: #1f1f1f;
+  background-color: @bg1@;
 }
 
 .view:hover:not(:selected), row:hover:not(:selected),
@@ -109,7 +107,7 @@ row {
 /* side panes keep the window color */
 .sidebar, .sidebar .view, .sidebar list, placessidebar,
 placessidebar list, stacksidebar list {
-  background-color: #171717;
+  background-color: @bg@;
 }
 
 placessidebar row {
@@ -122,12 +120,12 @@ label {
 }
 
 label.dim-label, .dim-label {
-  color: #a89984;
+  color: @fg2@;
 }
 
 /* buttons */
 button {
-  background-color: #262626;
+  background-color: @bg2@;
   background-image: none;
   padding: 4px 10px;
   min-height: 18px;
@@ -153,17 +151,17 @@ modelbutton:hover, button.titlebutton:hover {
 /* pressed and selected, same as eww */
 button:active, button:checked, menubar > menuitem:active,
 notebook > header tab:checked, modelbutton:active {
-  background-color: #d65d0e;
-  color: #fbf1c7;
+  background-color: @sel@;
+  color: @selFg@;
 }
 
 button:active label, button:checked label,
 notebook > header tab:checked label {
-  color: #fbf1c7;
+  color: @selFg@;
 }
 
 button:disabled {
-  background-color: #1f1f1f;
+  background-color: @bg1@;
 }
 
 button.flat:disabled, toolbar button:disabled, headerbar button:disabled,
@@ -172,24 +170,24 @@ button.flat:disabled, toolbar button:disabled, headerbar button:disabled,
 }
 
 button.suggested-action {
-  background-color: #d65d0e;
-  color: #fbf1c7;
+  background-color: @sel@;
+  color: @selFg@;
 }
 
 button.destructive-action {
-  background-color: #cc241d;
-  color: #fbf1c7;
+  background-color: @red@;
+  color: @selFg@;
 }
 
 /* entries */
 entry {
   padding: 4px 6px;
   min-height: 18px;
-  caret-color: #ebdbb2;
+  caret-color: @fg@;
 }
 
 entry:focus {
-  background-color: #262626;
+  background-color: @bg2@;
 }
 
 entry.flat {
@@ -197,16 +195,16 @@ entry.flat {
 }
 
 entry progress {
-  background-color: #d65d0e;
+  background-color: @sel@;
   min-height: 2px;
 }
 
 entry image {
-  color: #a89984;
+  color: @fg2@;
 }
 
 entry.error, entry.warning {
-  color: #cc241d;
+  color: @red@;
 }
 
 /* spin buttons */
@@ -220,7 +218,7 @@ spinbutton button:hover {
 }
 
 spinbutton:focus {
-  background-color: #262626;
+  background-color: @bg2@;
 }
 
 /* combo boxes */
@@ -235,12 +233,12 @@ combobox arrow, button arrow {
 }
 
 combobox window menu, combobox window {
-  background-color: #262626;
+  background-color: @bg2@;
 }
 
 /* check and radio boxes, flat like the qt ones */
 check, radio {
-  background-color: #262626;
+  background-color: @bg2@;
   background-image: none;
   min-width: 14px;
   min-height: 14px;
@@ -249,14 +247,14 @@ check, radio {
 }
 
 check:checked {
-  background-color: #d65d0e;
+  background-color: @sel@;
   -gtk-icon-source: -gtk-scaled(url("assets/check.png"), url("assets/check@2.png"));
 }
 
 check:indeterminate {
-  background-color: #d65d0e;
+  background-color: @sel@;
   -gtk-icon-source: -gtk-icontheme("list-remove-symbolic");
-  color: #fbf1c7;
+  color: @selFg@;
 }
 
 radio {
@@ -264,24 +262,24 @@ radio {
 }
 
 radio:checked {
-  background-color: #d65d0e;
-  background-image: radial-gradient(circle, #fbf1c7 30%, transparent 35%);
+  background-color: @sel@;
+  background-image: radial-gradient(circle, @selFg@ 30%, transparent 35%);
 }
 
 radio:indeterminate {
-  background-color: #d65d0e;
+  background-color: @sel@;
 }
 
 check:hover, radio:hover {
-  background-color: #3a3a3a;
+  background-color: @bg3@;
 }
 
 check:checked:hover, radio:checked:hover {
-  background-color: #fe8019;
+  background-color: @orange@;
 }
 
 check:disabled, radio:disabled {
-  background-color: #1f1f1f;
+  background-color: @bg1@;
 }
 
 menuitem check, menuitem radio, treeview check, treeview radio {
@@ -290,18 +288,18 @@ menuitem check, menuitem radio, treeview check, treeview radio {
 
 /* switches */
 switch {
-  background-color: #262626;
+  background-color: @bg2@;
   min-width: 36px;
   font-size: 0;
   color: transparent;
 }
 
 switch:checked {
-  background-color: #d65d0e;
+  background-color: @sel@;
 }
 
 switch slider {
-  background-color: #ebdbb2;
+  background-color: @fg@;
   min-width: 18px;
   min-height: 18px;
 }
@@ -318,49 +316,49 @@ scale {
 }
 
 scale trough {
-  background-color: #262626;
+  background-color: @bg2@;
   min-height: 4px;
   min-width: 4px;
 }
 
 scale highlight {
-  background-color: #d65d0e;
+  background-color: @sel@;
 }
 
 scale slider {
-  background-color: #ebdbb2;
+  background-color: @fg@;
   min-width: 12px;
   min-height: 12px;
   margin: -4px;
 }
 
 scale slider:hover {
-  background-color: #fbf1c7;
+  background-color: @fg@;
 }
 
 scale marks, scale value {
-  color: #a89984;
+  color: @fg2@;
 }
 
 /* progress and level bars */
 progressbar trough {
-  background-color: #262626;
+  background-color: @bg2@;
   min-height: 6px;
   min-width: 6px;
 }
 
 progressbar progress {
-  background-color: #d65d0e;
+  background-color: @sel@;
   min-height: 6px;
   min-width: 6px;
 }
 
 progressbar text {
-  color: #a89984;
+  color: @fg2@;
 }
 
 levelbar trough {
-  background-color: #262626;
+  background-color: @bg2@;
   min-height: 4px;
   padding: 0;
 }
@@ -371,15 +369,15 @@ levelbar block {
 }
 
 levelbar block.filled, levelbar block.high, levelbar block.full {
-  background-color: #d65d0e;
+  background-color: @sel@;
 }
 
 levelbar block.low {
-  background-color: #d79921;
+  background-color: @yellow@;
 }
 
 levelbar block.empty {
-  background-color: #262626;
+  background-color: @bg2@;
 }
 
 /* thin flat scrollbars */
@@ -390,13 +388,13 @@ scrollbar {
 }
 
 scrollbar slider {
-  background-color: #3a3a3a;
+  background-color: @bg3@;
   min-width: 8px;
   min-height: 8px;
 }
 
 scrollbar slider:hover, scrollbar slider:active {
-  background-color: #d65d0e;
+  background-color: @sel@;
 }
 
 scrollbar button {
@@ -425,7 +423,7 @@ notebook > header tab button.flat {
 
 /* menus */
 menu, .menu, .context-menu, popover, popover.background {
-  background-color: #262626;
+  background-color: @bg2@;
   padding: 2px 0;
 }
 
@@ -436,17 +434,17 @@ menuitem, modelbutton {
 
 menu menuitem:hover, .menu menuitem:hover, .context-menu menuitem:hover,
 popover modelbutton:hover {
-  background-color: #d65d0e;
-  color: #fbf1c7;
+  background-color: @sel@;
+  color: @selFg@;
 }
 
 menu menuitem:hover label, .menu menuitem:hover label,
 menu menuitem:hover accelerator, menu menuitem:hover arrow {
-  color: #fbf1c7;
+  color: @selFg@;
 }
 
 menuitem accelerator {
-  color: #a89984;
+  color: @fg2@;
 }
 
 menuitem arrow {
@@ -460,11 +458,11 @@ menubar > menuitem {
 }
 
 menubar > menuitem:hover {
-  color: #ebdbb2;
+  color: @fg@;
 }
 
 menu separator, .menu separator, popover separator {
-  background-color: #3a3a3a;
+  background-color: @bg3@;
   min-height: 1px;
   margin: 3px 6px;
 }
@@ -475,7 +473,7 @@ popover {
 
 /* tree views */
 treeview.view header button {
-  background-color: #171717;
+  background-color: @bg@;
   padding: 3px 6px;
 }
 
@@ -487,7 +485,7 @@ treeview.view.expander, expander arrow {
   -gtk-icon-source: -gtk-icontheme("pan-end-symbolic");
   min-width: 14px;
   min-height: 14px;
-  color: #a89984;
+  color: @fg2@;
 }
 
 treeview.view.expander:checked, expander arrow:checked {
@@ -495,15 +493,15 @@ treeview.view.expander:checked, expander arrow:checked {
 }
 
 treeview.view.expander:selected {
-  color: #fbf1c7;
+  color: @selFg@;
 }
 
 treeview.view.progressbar {
-  background-color: #d65d0e;
+  background-color: @sel@;
 }
 
 treeview.view.trough {
-  background-color: #262626;
+  background-color: @bg2@;
 }
 
 treeview.view.dnd {
@@ -512,13 +510,13 @@ treeview.view.dnd {
 
 /* separators and pane handles */
 separator {
-  background-color: #262626;
+  background-color: @bg2@;
   min-width: 1px;
   min-height: 1px;
 }
 
 paned > separator {
-  background-color: #262626;
+  background-color: @bg2@;
   min-width: 1px;
   min-height: 1px;
 }
@@ -543,7 +541,7 @@ headerbar .title {
 }
 
 headerbar .subtitle {
-  color: #a89984;
+  color: @fg2@;
 }
 
 statusbar {
@@ -551,15 +549,15 @@ statusbar {
 }
 
 infobar {
-  background-color: #262626;
+  background-color: @bg2@;
 }
 
 infobar.error {
-  background-color: #cc241d;
+  background-color: @red@;
 }
 
 infobar.warning {
-  background-color: #b57614;
+  background-color: @yellow2@;
 }
 
 /* frames get a faint line only where gtk asks for one */
@@ -569,11 +567,11 @@ frame > border, frame border {
 }
 
 frame > label {
-  color: #a89984;
+  color: @fg2@;
 }
 
 textview border {
-  background-color: #1f1f1f;
+  background-color: @bg1@;
 }
 
 /* calendar */
@@ -582,11 +580,11 @@ calendar {
 }
 
 calendar:indeterminate {
-  color: #665c54;
+  color: @gray@;
 }
 
 calendar.highlight {
-  color: #d65d0e;
+  color: @sel@;
 }
 
 /* spinner */
@@ -613,12 +611,12 @@ spinner:checked {
 
 .path-bar button:checked {
   background-color: transparent;
-  color: #d65d0e;
+  color: @sel@;
   font-weight: bold;
 }
 
 .path-bar button:checked label {
-  color: #d65d0e;
+  color: @sel@;
 }
 
 /* stack switchers and linked buttons stay apart only by color */

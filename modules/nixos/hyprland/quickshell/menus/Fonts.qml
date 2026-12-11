@@ -107,7 +107,7 @@ Menu {
                         anchors.bottom: parent.bottom
                         anchors.bottomMargin: 6
                         text: tile.active ? "\u{f00c} the desktop" : "Aa 0123 {} [] () ->"
-                        color: tile.active ? Theme.sel : Theme.dim
+                        color: tile.active ? Theme.selBg : Theme.dim
                         elide: Text.ElideRight
                         font.family: tile.modelData
                         font.pixelSize: 10

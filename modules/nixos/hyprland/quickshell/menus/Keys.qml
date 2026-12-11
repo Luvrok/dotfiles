@@ -272,7 +272,7 @@ Menu {
                                 id: label
                                 anchors.centerIn: parent
                                 text: menu.words.length > 0 ? `${tab.modelData.name} ${menu.counts[tab.index]}` : tab.modelData.name
-                                color: tab.open ? Theme.sel : tab.none ? Theme.line : Theme.dim
+                                color: tab.open ? Theme.selBg : tab.none ? Theme.line : Theme.dim
                                 font: menu.rowFont
                                 Behavior on color {
                                     ColorAnimation {
@@ -483,7 +483,7 @@ Menu {
             anchors.centerIn: parent
             text: cap.modelData.t
             textFormat: Text.PlainText
-            color: cap.modelData.c === "key" ? Theme.sel : Theme.dim
+            color: cap.modelData.c === "key" ? Theme.fg : Theme.dim
             font: capFm.font
         }
     }

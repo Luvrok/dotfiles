@@ -1,7 +1,5 @@
-/* same colors as the quickshell bar
-   bg #171717, bg1 #1f1f1f inputs, bg2 #262626 buttons and popups,
-   bg3 #3a3a3a scrollbar, fg #ebdbb2, sel #d65d0e, sel fg #fbf1c7,
-   hover is sel at 25%, disabled #665c54 */
+/* the palette's tokens (modules/nixos/appearance/themes.nix), the same as the
+   quickshell bar. hover is sel at 25%, disabled is gray */
 
 /* no borders anywhere */
 QFrame, QAbstractScrollArea, QLineEdit, QTextEdit, QPlainTextEdit,
@@ -23,7 +21,7 @@ QMainWindow, QToolBar {
 
 /* buttons */
 QPushButton, QComboBox {
-  background-color: #262626;
+  background-color: @bg2@;
   padding: 4px 12px;
 }
 
@@ -43,12 +41,12 @@ QToolButton::menu-button {
 
 /* inputs, a bit lighter on focus since there is no border */
 QLineEdit, QAbstractSpinBox, QComboBox:editable {
-  background-color: #1f1f1f;
+  background-color: @bg1@;
   padding: 3px 6px;
 }
 
 QLineEdit:focus, QAbstractSpinBox:focus, QComboBox:editable:focus {
-  background-color: #262626;
+  background-color: @bg2@;
 }
 
 /* line edits inside spin and combo boxes */
@@ -58,7 +56,7 @@ QAbstractSpinBox QLineEdit, QComboBox QLineEdit {
 }
 
 QComboBox QAbstractItemView {
-  background-color: #262626;
+  background-color: @bg2@;
   outline: 0;
 }
 
@@ -97,7 +95,7 @@ QTreeView {
 }
 
 QHeaderView::section {
-  background-color: #171717;
+  background-color: @bg@;
   padding: 3px 6px;
 }
 
@@ -109,7 +107,7 @@ QTabBar::tab {
 
 /* menus */
 QMenu {
-  background-color: #262626;
+  background-color: @bg2@;
   padding: 2px 0;
 }
 
@@ -120,12 +118,12 @@ QMenu::item {
 
 QMenu::separator {
   height: 1px;
-  background-color: #3a3a3a;
+  background-color: @bg3@;
   margin: 3px 6px;
 }
 
 QMenuBar {
-  background-color: #171717;
+  background-color: @bg@;
 }
 
 QMenuBar::item {
@@ -134,8 +132,8 @@ QMenuBar::item {
 }
 
 QToolTip {
-  background-color: #262626;
-  color: #ebdbb2;
+  background-color: @bg2@;
+  color: @fg@;
   padding: 3px 6px;
 }
 
@@ -151,8 +149,8 @@ QPushButton:pressed, QPushButton:checked,
 QToolButton:pressed, QToolButton:checked,
 QTabBar::tab:selected, QAbstractItemView::item:selected,
 QMenu::item:selected, QMenuBar::item:pressed {
-  background-color: #d65d0e;
-  color: #fbf1c7;
+  background-color: @sel@;
+  color: @selFg@;
 }
 
 QMenu::item:disabled {
@@ -173,7 +171,7 @@ QScrollBar:horizontal {
 }
 
 QScrollBar::handle {
-  background-color: #3a3a3a;
+  background-color: @bg3@;
 }
 
 QScrollBar::handle:vertical {
@@ -185,7 +183,7 @@ QScrollBar::handle:horizontal {
 }
 
 QScrollBar::handle:hover, QScrollBar::handle:pressed {
-  background-color: #d65d0e;
+  background-color: @sel@;
 }
 
 QScrollBar::add-line, QScrollBar::sub-line {
@@ -202,12 +200,12 @@ QAbstractScrollArea::corner {
 }
 
 QProgressBar {
-  background-color: #262626;
+  background-color: @bg2@;
   text-align: center;
 }
 
 QProgressBar::chunk {
-  background-color: #d65d0e;
+  background-color: @sel@;
 }
 
 QGroupBox {

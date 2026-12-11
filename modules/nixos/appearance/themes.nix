@@ -1,17 +1,24 @@
 # the palettes, one entry per theme and mode. every app takes its colors from
 # here: the gtk flat theme, qt6ct, the bar and the menus (quickshell), kitty,
-# zathura, hyprlock, the hyprland borders. adding a theme is a block here and
-# nothing else; the menu and theme-apply pick it up on the next rebuild
+# zathura, hyprlock, yazi, the nvim desktop scheme and the hyprland borders.
+# a theme is a block here and nothing else
 #
-# tokens, from the gruvbox flat theme the desktop already had:
+# tokens and the job each one does. the ratios are WCAG, measured against the
+# background the token is drawn on; every theme here keeps them
 #   bg/bg1/bg2/bg3  window, views and inputs, buttons and popups, scrollbars
-#   border          separators, hyprland's inactive window border
-#   fg/fg2/gray     text, dim labels, disabled
-#   sel/selFg       accent (selection, focus) and the text on it
-#   red/orange/yellow/yellow2/green/blue/purple/aqua  the syntax and status
+#   border          separators, and hyprland's inactive window border
+#   fg              text, 4.5:1
+#   fg2             secondary text, 4.5:1
+#   dim             labels and hints, 4.5:1
+#   gray            disabled, no minimum
+#   sel             the accent: a selected row, a tag, a tile, a key, the
+#                   focused window's border. 3:1 against bg
+#   selFg           text and icons on sel only, 4.5:1 against sel. never a
+#                   text on a dark or light surface: that is fg
+#   red/orange/yellow/yellow2/green/blue/purple/aqua  syntax and status
 {
-  # the hex of the dark flat theme, kept as it was: everything else was built
-  # against these numbers
+  # the hex of the dark flat theme, kept as it was. selFg is dark: the cream
+  # text it had on the orange was 3.4:1
   gruvbox-dark = {
     mode = "dark";
     nvim = "gruvbox";
@@ -27,7 +34,7 @@
       gray = "#665c54";
       dim = "#928374";
       sel = "#d65d0e";
-      selFg = "#fbf1c7";
+      selFg = "#171717";
       red = "#cc241d";
       orange = "#fe8019";
       yellow = "#d79921";
@@ -50,11 +57,11 @@
       bg3 = "#d5c4a1";
       border = "#d5c4a1";
       fg = "#3c3836";
-      fg2 = "#7c6f64";
+      fg2 = "#786b60";
       gray = "#928374";
-      dim = "#7c6f64";
+      dim = "#786b60";
       sel = "#d65d0e";
-      selFg = "#fbf1c7";
+      selFg = "#171717";
       red = "#cc241d";
       orange = "#fe8019";
       yellow = "#d79921";
@@ -79,7 +86,7 @@
       fg = "#dcd7ba";
       fg2 = "#c8c093";
       gray = "#54546d";
-      dim = "#727169";
+      dim = "#888780";
       sel = "#ffa066";
       selFg = "#1f1f28";
       red = "#c34043";
@@ -104,11 +111,11 @@
       bg3 = "#c9cbd1";
       border = "#c9cbd1";
       fg = "#545464";
-      fg2 = "#716e61";
+      fg2 = "#6d6a5e";
       gray = "#8a8980";
-      dim = "#8a8980";
+      dim = "#6b6a63";
       sel = "#cc6d00";
-      selFg = "#f2ecbc";
+      selFg = "#16161d";
       red = "#c84053";
       orange = "#cc6d00";
       yellow = "#77713f";
@@ -133,7 +140,7 @@
       fg = "#c0caf5";
       fg2 = "#a9b1d6";
       gray = "#414868";
-      dim = "#565f89";
+      dim = "#7b82a3";
       sel = "#ff9e64";
       selFg = "#1a1b26";
       red = "#f7768e";
@@ -158,11 +165,11 @@
       bg3 = "#b7c1e3";
       border = "#b7c1e3";
       fg = "#3760bf";
-      fg2 = "#6172b0";
+      fg2 = "#536297";
       gray = "#a1a6c5";
-      dim = "#6172b0";
+      dim = "#536297";
       sel = "#b15c00";
-      selFg = "#e1e2e7";
+      selFg = "#ffffff";
       red = "#f52a65";
       orange = "#b15c00";
       yellow = "#8c6c3e";
@@ -175,7 +182,10 @@
   };
 
   # the palette of opencode's cursor theme (packages/tui/src/theme/assets/
-  # cursor.json in the opencode source), the one used in the editor
+  # cursor.json in the opencode source), the one used in the editor. the ui is
+  # black, greys and white, so its accent is a light grey: a focused window or
+  # a selected row has to show against the dark greys, and its text on that
+  # grey is near black
   cursor = {
     mode = "dark";
     # no upstream colorscheme: nvim draws one from this palette
@@ -191,10 +201,8 @@
       fg2 = "#b8b8b8";
       gray = "#6b6b6b";
       dim = "#9a9a9a";
-      # the cursor ui is black, dark greys and white: the accent is a grey
-      # too, not the cyan opencode uses for its own chrome
-      sel = "#4d4d4d";
-      selFg = "#f2f2f2";
+      sel = "#8a8a8a";
+      selFg = "#141414";
       red = "#e34671";
       orange = "#d2943e";
       yellow = "#f1b467";
@@ -220,8 +228,8 @@
       fg2 = "#4a4a4a";
       gray = "#8a8a8a";
       dim = "#6a6a6a";
-      sel = "#d6d6d6";
-      selFg = "#181818";
+      sel = "#5c5c5c";
+      selFg = "#fcfcfc";
       red = "#cf2d56";
       orange = "#db704b";
       yellow = "#c08532";

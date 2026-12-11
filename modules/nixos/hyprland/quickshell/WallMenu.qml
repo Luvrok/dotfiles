@@ -659,7 +659,7 @@ PanelWindow {
                         text: tile.name !== "" ? Wall.base(tile.name) : ""
                         elide: Text.ElideMiddle
                         horizontalAlignment: Text.AlignHCenter
-                        color: gridView.currentIndex === tile.index ? Theme.sel : Theme.dim
+                        color: gridView.currentIndex === tile.index ? Theme.fg : Theme.dim
                         font: metrics.font
                     }
 

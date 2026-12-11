@@ -335,6 +335,13 @@ Menu {
                 verticalAlignment: Text.AlignVCenter
                 text: inMonth || grid.weeks ? modelData.getDate() : ""
                 color: isCursor ? Theme.sel : isToday && inMonth ? Theme.selBg : inMonth ? Theme.fg : Theme.line
+                // the cursor day has a bar of accent behind it, like the year
+                Rectangle {
+                    z: -1
+                    anchors.fill: parent
+                    visible: isCursor
+                    color: Theme.selBg
+                }
                 font.family: grid.font.family
                 font.pointSize: grid.font.pointSize
                 font.bold: isToday && inMonth

@@ -17,12 +17,12 @@ symlink_target = { italic = true }
 marker_copied   = { fg = "@aqua@", bg = "@aqua@" }
 marker_cut      = { fg = "@purple@", bg = "@purple@" }
 marker_marked   = { fg = "@blue@", bg = "@blue@" }
-marker_selected = { fg = "@selFg@", bg = "@selFg@" }
+marker_selected = { fg = "@sel@", bg = "@sel@" }
 
 # Count
 count_copied   = { fg = "@bg@", bg = "@aqua@" }
 count_cut      = { fg = "@bg@", bg = "@purple@" }
-count_selected = { fg = "@bg@", bg = "@selFg@" }
+count_selected = { fg = "@selFg@", bg = "@sel@" }
 
 # Border
 border_symbol = "│"
@@ -96,7 +96,7 @@ separator_style = { fg = "@bg3@" }
 [confirm]
 border     = { fg = "@fg2@" }
 title      = { fg = "@blue@" }
-body       = { fg = "@selFg@" }
+body       = { fg = "@fg@" }
 list       = { fg = "@fg@" }
 btn_yes    = { reversed = true, fg = "@fg@" }
 btn_no     = {}
@@ -116,7 +116,7 @@ tbl_cell = { fg = "@yellow@", reversed = true }
 
 [notify]
 title_info  = { fg = "@aqua@" }
-title_warn  = { fg = "@selFg@" }
+title_warn  = { fg = "@yellow@" }
 title_error = { fg = "@purple@" }
 
 # Picker
