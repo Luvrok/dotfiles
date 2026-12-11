@@ -110,16 +110,21 @@ stack. Hosts turn features on with `dotfiles.*`.
 
 `modules/nixos/appearance/` owns the look: `dotfiles.appearance.font.family`
 and `dotfiles.appearance.theme` (a name from `themes.nix`: gruvbox, kanagawa,
-tokyo night and cursor, each in dark and light). It builds one bundle per theme — gtk css,
-qt6ct conf/colors/qss, kitty colors, zathura, hyprlock, x resources and the
-quickshell palette, with `@bg@`-style tokens filled by
-`builtins.replaceStrings` — and links the configured one to
-`~/.local/state/hypr-theme` from home-manager activation. Every app config
-points at that link, so `theme = "kanagawa"` plus a rebuild moves the whole
-desktop. `theme-apply <name>` does the same at runtime (see §5); the mode also
-sets the portal `color-scheme` and the icon theme. `dotfiles.appearance.fonts`
+tokyo night and cursor, each in dark and light). A palette is tokens with a
+job, and the header of `themes.nix` states the contrast each one has to keep
+(text 4.5:1, the accent 3:1 against its background, `selFg` only ever text on
+`sel`). `mkTheme` builds one bundle per theme — gtk css, qt6ct
+conf/colors/qss, kitty colors, zathura, hyprlock, x resources, the yazi flavor
+and the quickshell palette, with `@bg@`-style tokens filled by
+`builtins.replaceStrings` — and home-manager activation links the configured
+one to `~/.local/state/hypr-theme`. Every app config points at that link, so
+`theme = "kanagawa"` plus a rebuild moves the whole desktop.
+`theme-apply <name>` does the same at runtime (see §5); the mode also sets the
+portal `color-scheme` and the icon theme, and the gtk and qt themes read their
+colours from the bundle's own files, not from dconf. `dotfiles.appearance.fonts`
 is the list the font menu offers next to `font.family`; `font-apply` switches
-kitty, the bar and the x resources live, gtk/qt follow on the next start.
+kitty, the bar, the x resources and the gtk font live, qt follows on the next
+start (its font is in the theme's qt6ct.conf).
 
 The desktop network is in `modules/nixos/desktop/network.nix`: systemd-networkd
 plus iwd, the wired `enp14s0` with DHCP and route metric 100, `wlan0` with 600,
@@ -591,15 +596,27 @@ but if it fails to bind, `systemctl restart nginx` after xray is active.
 - `neovim`'s `lazy-lock.json` is out-of-store: `:Lazy update` writes the repo.
   On the servers the link points into `/root/nixos-config`, which every deploy
   recreates, so plugin updates made there do not survive; update on a desktop.
-- the theme menu is `mod+a` then `y` (`quickshell/menus/Themes.qml`). it runs
-  `theme-apply`, which repoints `~/.local/state/hypr-theme` and rewrites
-  `~/.cache/hypr-theme/theme.json`; the bar and menus (FileView), the
-  hyprland borders, `color-scheme`/icon theme, kitty (SIGUSR1) and the
-  running neovims (server socket) change at once. gtk and qt apps read their
-  config at start, so they follow on the next window. the pick lasts until
-  the next rebuild (activation and `hyprland.lua` restore the configured
-  theme); to keep it, set `dotfiles.appearance.theme` in the host config.
-  the browser is textfoxy's own theme, `theme-apply` does not touch it.
+- the theme menu is `mod+a` then `y` (`quickshell/menus/Themes.qml`), the font
+  menu `mod+a` then `f` (`menus/Fonts.qml`). they run `theme-apply` and
+  `font-apply`, which repoint `~/.local/state/hypr-theme` and
+  `~/.local/state/hypr-font` and rewrite the json under `~/.cache`; the bar and
+  menus (FileView), the hyprland borders, `color-scheme`/icon theme, the gtk
+  apps (dconf), kitty (SIGUSR1), the x resources and the running neovims
+  (server socket, `User DesktopTheme`) change at once. qt follows on its next
+  start, its palette and font live in the theme's qt6ct.conf. the pick lasts
+  until the next rebuild (activation and `hyprland.lua` restore the configured
+  theme and font); to keep it, set `dotfiles.appearance.theme` or
+  `font.family` in the host config. the browser is textfoxy's own theme,
+  `theme-apply` does not touch it.
+- the dconf profile locks the gtk theme and the cursor only; the icon theme,
+  the font and `color-scheme` are defaults in the user database, because
+  `theme-apply` and `font-apply` write them with `gsettings` (a locked key
+  makes that write fail silently).
+- the llama bar glyph opens a menu under itself (`menus/LlamaStatus.qml`) with
+  the speeds, prefill, context and memory and an unload button. the numbers
+  come from the model's `/slots` and from the `llama-swap` journal, which
+  llama-server prints its `prompt processing` and `print_timing` lines into;
+  the user needs to read that unit in the journal.
 - `opencode`'s config is a store symlink; edit the module. `pi` overwrites
   `settings.json`/`mcp.json` on switch. Both use xray `10808`; loopback is
   direct.
