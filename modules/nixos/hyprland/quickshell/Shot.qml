@@ -237,7 +237,7 @@ PanelWindow {
                         ctx.lineTo(p.x, p.y);
                     ctx.stroke();
                 } else if (s.tool === "text") {
-                    ctx.font = `bold ${10 + s.width * 3}px "OpenMono Nerd"`;
+                    ctx.font = `bold ${10 + s.width * 3}px "${Theme.font}"`;
                     ctx.textBaseline = "top";
                     ctx.fillText(s.text, a.x, a.y);
                 } else if (s.tool === "blur" && isImageLoaded(shot.frame)) {
@@ -260,7 +260,7 @@ PanelWindow {
             x: (shot.typing?.x ?? 0) - crop.x
             y: (shot.typing?.y ?? 0) - crop.y
             color: shot.ink
-            font.family: "OpenMono Nerd"
+            font.family: Theme.font
             font.bold: true
             font.pixelSize: 10 + shot.lineWidth * 3
             onAccepted: shot.commitText()
