@@ -1,11 +1,34 @@
 # the whole config is the ./nvim dir, lazy-lock.json included: a copy of it
-# works on another machine. nothing here is generated from nix: the paths of
-# the qml modules and hyprland's lua stubs are found from the binaries at
-# startup (nvim/lua/lsp.lua). the one thing nix does is the lock's link
-{ config, lib, ... }:
+# works on another machine. nothing here is generated from nix except
+# lua/host.lua, which carries the one path that differs per host. the paths
+# of the qml modules and hyprland's lua stubs are found from the binaries at
+# startup (nvim/lua/lsp.lua). nix does the lock's link too
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
-  lock = "${config.home.homeDirectory}/HOME/infra/dotfiles/modules/home/programs/neovim/nvim/lazy-lock.json";
+  # lazy-lock.json is the repo's own file, linked out of the store: a store
+  # link is read-only, :Lazy update could not write it, and it writes the
+  # repo's copy, the one the next switch and a copy of the config use
+  lock = "${config.local.repoDir}/modules/home/programs/neovim/nvim/lazy-lock.json";
+
+  src = lib.cleanSourceWith {
+    src = ./nvim;
+    filter = path: _: baseNameOf path != "lazy-lock.json";
+  };
+
+  # the repo path is a host fact: the desktops keep the checkout in $HOME,
+  # the servers get the deploy copy in /root/nixos-config. it is written next
+  # to the config, so no lua file hardcodes it
+  configDir = pkgs.runCommand "nvim-config" { } ''
+    cp -r ${src} $out
+    chmod -R u+w $out
+    printf 'return {\n\trepo = "%s",\n}\n' "${config.local.repoDir}" > $out/lua/host.lua
+  '';
 in
 {
   programs.neovim = {
@@ -16,16 +39,9 @@ in
   programs.vim.enable = true;
 
   home.file.".config/nvim" = {
-    # the lock is not a store file: see below
-    source = lib.cleanSourceWith {
-      src = ./nvim;
-      filter = path: _: baseNameOf path != "lazy-lock.json";
-    };
+    source = configDir;
     recursive = true;
   };
 
-  # lazy-lock.json is the repo's own file, linked out of the store: a store
-  # link is read-only, :Lazy update could not write it, and it writes the
-  # repo's copy, the one the next switch and a copy of the config use
   home.file.".config/nvim/lazy-lock.json".source = config.lib.file.mkOutOfStoreSymlink lock;
 }

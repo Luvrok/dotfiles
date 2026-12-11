@@ -8,10 +8,13 @@
   programs.home-manager.enable = true;
 
   imports = [
+    ./options.nix
     ./packages.nix
     ./services
     ./programs
   ];
+
+  local.desktop.enable = true;
 
   home.stateVersion = "26.05";
   home.username = "${username}";

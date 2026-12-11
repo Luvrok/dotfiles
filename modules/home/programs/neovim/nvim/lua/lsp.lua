@@ -2,7 +2,9 @@
 -- here only what differs. capabilities come from blink, its plugin file
 -- sets them on vim.lsp.config("*"). binaries come from nix, no mason
 
-local flake = vim.env.HOME .. "/HOME/infra/dotfiles"
+-- the repo path is a host fact, written by nix into lua/host.lua: the
+-- desktops keep the checkout in the home dir, the servers get a copy
+local flake = require("host").repo
 -- hostName = username, which is also the nixosConfigurations name
 local host = vim.uv.os_gethostname()
 local flakeExpr = ('(builtins.getFlake "%s")'):format(flake)

@@ -194,6 +194,17 @@
             };
           };
         };
+
+      # root's home on the servers: zsh and the neovim config from the same
+      # modules the desktops use. no videoDrivers or fontSize here
+      hm_root = {
+        home-manager = {
+          useGlobalPkgs = true;
+          useUserPackages = true;
+          backupFileExtension = "backup";
+          users.root.imports = [ "${self}/modules/home/server.nix" ];
+        };
+      };
     in
     {
       # bump the storytold AppImages to their latest releases:
@@ -301,6 +312,9 @@
           ./modules/nixos
           ./hosts/kessel
           ./hosts/kessel/disk-config.nix
+
+          home-manager.nixosModules.home-manager
+          hm_root
         ];
       };
 
@@ -315,6 +329,9 @@
           ./modules/nixos
           ./hosts/mos-eisley
           ./hosts/mos-eisley/disk-config.nix
+
+          home-manager.nixosModules.home-manager
+          hm_root
         ];
       };
 
@@ -336,6 +353,9 @@
           }
           ./modules/nixos
           ./hosts/jedha
+
+          home-manager.nixosModules.home-manager
+          hm_root
         ];
       };
     };

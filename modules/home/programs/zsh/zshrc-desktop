@@ -1,0 +1,8 @@
+# desktop-only: the directories and tools these point at live on the
+# desktops, not on the servers. sourced after zshrc when local.desktop is on
+alias dt='cd $HOME/HOME/infra/dotfiles'
+alias gg='cd $HOME/HOME/wizzard/Holocron'
+alias mustore='cd $HOME/HOME/wizzard/music-store'
+alias learn='cd $HOME/HOME/learn'
+alias llm-off='curl -s localhost:11434/unload'
+alias piu='pi --no-extensions --provider llama-swap --model qwen-uncensored'

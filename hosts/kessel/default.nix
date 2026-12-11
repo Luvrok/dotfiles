@@ -38,6 +38,11 @@
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKfVMnRoTEwUBqxcm6tzRTiFGZVafQ6dHr95HDM//Wk+ barnard"
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGifq/+thCOHb5sXkWRQl9RXtddSAemKErUkdngEa7sJ dash@dash"
   ];
+  users.users.root.shell = pkgs.zsh;
+  # the nixos check wants the system zsh module when a shell is zsh: it puts
+  # the nix directories in the login PATH. the prompt and the rest come from
+  # home-manager's zsh module
+  programs.zsh.enable = true;
 
   users.users.kessel = {
     isNormalUser = true;
@@ -92,6 +97,7 @@
 
   environment.systemPackages = with pkgs; [
     vim
+    zsh
     jq
     htop
     curl

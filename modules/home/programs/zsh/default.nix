@@ -1,4 +1,9 @@
-{ pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 {
   programs.zsh = {
@@ -26,7 +31,12 @@
       }
     ];
 
-    initContent = builtins.readFile ./zshrc;
+    # the desktop aliases point at the desktop's directories and tools, so
+    # the servers get the same shell without them
+    initContent = lib.concatStringsSep "\n" (
+      [ (builtins.readFile ./zshrc) ]
+      ++ lib.optional config.local.desktop.enable (builtins.readFile ./zshrc-desktop)
+    );
   };
 
   home.file.".p10k.zsh".source = ./p10k.zsh;

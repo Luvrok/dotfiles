@@ -89,6 +89,11 @@
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBgLYyw9OjtzpBqHkmEXr0J9iDjGBInUG9YC7CoOIlEs tunneluser@barnard"
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIn4ANeVS4CR7pGZW1pctYx7RXZtPixdUQnZDfPs7i6V tunneluser@kessel"
   ];
+  users.users.root.shell = pkgs.zsh;
+  # the nixos check wants the system zsh module when a shell is zsh: it puts
+  # the nix directories in the login PATH. the prompt and the rest come from
+  # home-manager's zsh module
+  programs.zsh.enable = true;
 
   users.users.jedha = {
     isNormalUser = true;
@@ -118,6 +123,7 @@
 
   environment.systemPackages = with pkgs; [
     vim
+    zsh
     neovim
     htop
     jq

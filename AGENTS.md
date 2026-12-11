@@ -180,7 +180,12 @@ Host-specific pieces:
 
 ## 5. Home-manager layer
 
-`modules/home/` is imported for barnard and dash only (`make_hm`).
+`modules/home/` is imported whole for barnard and dash (`make_hm`). The
+servers get root's home from `modules/home/server.nix` (`hm_root` in
+`flake.nix`): the same `programs/zsh`, `programs/neovim` and `programs/git`,
+with `local.desktop.enable` off and `local.repoDir = "/root/nixos-config"`.
+`modules/home/options.nix` is the only host-specific switch; the neovim module
+writes `lua/host.lua` from `local.repoDir`, so no lua file hardcodes a path.
 
 - `modules/home/local/sh/`: `snix` plus wrappers `sapply`, `sboot`, `supdate`,
   `sclean`; `vm` (QEMU launcher); `qwen-batch` (Qwen image batch);
@@ -565,6 +570,8 @@ but if it fails to bind, `systemctl restart nginx` after xray is active.
   then resume. A check every 15 min marks a button orange. A just-written note
   is read by path. The notes library excludes `memory/`, `_meta`, templates.
 - `neovim`'s `lazy-lock.json` is out-of-store: `:Lazy update` writes the repo.
+  On the servers the link points into `/root/nixos-config`, which every deploy
+  recreates, so plugin updates made there do not survive; update on a desktop.
 - `opencode`'s config is a store symlink; edit the module. `pi` overwrites
   `settings.json`/`mcp.json` on switch. Both use xray `10808`; loopback is
   direct.
