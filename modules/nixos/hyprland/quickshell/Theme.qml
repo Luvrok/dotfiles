@@ -73,7 +73,9 @@ Singleton {
         green: "@green@",
         blue: "@blue@",
         purple: "@purple@",
-        aqua: "@aqua@"
+        aqua: "@aqua@",
+        warn: "@warn@",
+        danger: "@danger@"
     })
 
     // theme-apply writes the file again even when the theme is the same: the

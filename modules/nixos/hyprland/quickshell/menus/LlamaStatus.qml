@@ -72,10 +72,11 @@ Menu {
         Column {
             id: lines
 
-            width: parent?.width ?? 0
+            // the window's width, not the loader's
+            width: menu.implicitWidth - 2
             topPadding: 6
             bottomPadding: 10
-            spacing: 4
+            spacing: 6
 
             Meter {
                 width: lines.width

@@ -6,9 +6,9 @@ import qs.widgets
 
 // the fonts (modules/nixos/appearance.fonts): every name is drawn in its own
 // face, so the list is the preview. enter runs font-apply, which repoints the
-// state link: kitty reloads at once, the bar and the menus redraw, xwayland
-// apps take it from the x resources; gtk and qt apps read their font at start
-// and the rebuild owns that value, so they follow on the next switch
+// state link: kitty reloads at once, the bar and the menus redraw, gtk apps
+// follow through dconf, xwayland apps take it from the x resources; qt keeps
+// the font of the theme's qt6ct.conf and follows on the next rebuild
 Menu {
     id: menu
 
@@ -29,7 +29,9 @@ Menu {
     status: current
     statusAccent: true
     lines: 0
-    menuWidth: Math.max(ch(46), 24 + columns * (side + 10) + (columns - 1) * 10)
+    // the frame is exactly what the grid needs: two sides of padding, one
+    // gap between the columns
+    menuWidth: Math.max(ch(46), 24 + columns * side + (columns - 1) * 10)
     hints: [["h/j/k/l", "pick"], ["enter", "apply"], ...upHint, ["esc", "close"]]
 
     signal picked(string name)
@@ -51,6 +53,8 @@ Menu {
 
     Component.onCompleted: show([])
 
+
+
     FileView {
         id: file
 
@@ -59,15 +63,17 @@ Menu {
     }
 
     body: Component {
-        Flow {
+        // a Grid, not a Flow: the number of columns is known and the tiles are
+        // exactly its width, so nothing depends on when the list arrives
+        Grid {
             id: grid
 
-            width: parent?.width ?? 0
-            leftPadding: 12
-            rightPadding: 12
-            topPadding: 6
-            bottomPadding: 4
-            spacing: 10
+            x: 12
+            y: 6
+            width: menu.implicitWidth - 24
+            columns: menu.columns
+            columnSpacing: 10
+            rowSpacing: 10
 
             Repeater {
                 model: menu.list

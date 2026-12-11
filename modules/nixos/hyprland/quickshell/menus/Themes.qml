@@ -63,15 +63,17 @@ Menu {
     }
 
     body: Component {
-        Flow {
+        // a Grid, not a Flow: the number of columns is known and the swatches
+        // are exactly its width, so nothing depends on when the list arrives
+        Grid {
             id: grid
 
-            width: parent?.width ?? 0
-            leftPadding: 12
-            rightPadding: 12
-            topPadding: 6
-            bottomPadding: 4
-            spacing: 10
+            x: 12
+            y: 6
+            width: menu.implicitWidth - 24
+            columns: menu.columns
+            columnSpacing: 10
+            rowSpacing: 10
 
             Repeater {
                 model: menu.list

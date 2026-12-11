@@ -84,6 +84,9 @@ Singleton {
         ctxSize = 0;
         ctxUsed = 0;
         samples = [];
+        // an unloaded model has no last request to show
+        lastDecodeTps = 0;
+        lastPromptTps = 0;
     }
 
     function parseRunning(text) {
