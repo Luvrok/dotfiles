@@ -30,15 +30,16 @@
   # theme-apply repoints the same link at runtime
   home.activation.hyprTheme = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     run mkdir -p "$HOME/.local/state" "$HOME/.cache/hypr-theme" "$HOME/.cache/hypr-font"
-    run ln -sfn ${appearance.bundle} "$HOME/.local/state/hypr-theme"
-    run ln -sfn ${appearance.fontBundle} "$HOME/.local/state/hypr-font"
+    run ln -sfn "${appearance.bundle}" "$HOME/.local/state/hypr-theme"
+    # quoted: a family name has spaces in it
+    run ln -sfn "${appearance.fontBundle}" "$HOME/.local/state/hypr-font"
     # a store file copied with cp stays 0444 and the next activation could
     # not overwrite it (that failed the whole home-manager activation once).
     # cat writes the file the user owns, every time
     run rm -f "$HOME/.cache/hypr-theme/theme.json"
-    run cat ${appearance.bundle}/theme.json > "$HOME/.cache/hypr-theme/theme.json"
+    run cat "${appearance.bundle}/theme.json" > "$HOME/.cache/hypr-theme/theme.json"
     run rm -f "$HOME/.cache/hypr-font/font.json"
-    run cat ${appearance.fontBundle}/font.json > "$HOME/.cache/hypr-font/font.json"
+    run cat "${appearance.fontBundle}/font.json" > "$HOME/.cache/hypr-font/font.json"
   '';
 
   home.pointerCursor = {
