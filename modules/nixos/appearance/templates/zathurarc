@@ -27,15 +27,15 @@ completion-fg = @fg@
 completion-highlight-bg = @bg3@
 completion-highlight-fg = @fg@
 completion-group-bg = @bg1@
-completion-group-fg = @sel@
+completion-group-fg = @fg2@
 
 statusbar-fg = @fg@
 
 notification-fg = @fg@
 notification-error-bg = @bg2@
-notification-error-fg = @red@
+notification-error-fg = @danger@
 notification-warning-bg = @bg2@
-notification-warning-fg = @yellow@
+notification-warning-fg = @warn@
 
 inputbar-fg = @fg@
 

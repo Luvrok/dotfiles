@@ -1,7 +1,9 @@
 -- the theme of the desktop (modules/nixos/appearance). nix writes the
 -- configured one into host.lua; theme-apply rewrites the cache file, and a
 -- running nvim switches with apply() (the script calls it over the server
--- socket), so a new shell and a live session end up on the same colorscheme
+-- socket), so a new shell and a live session end up on the same colorscheme.
+-- the plugins that paint their own colors listen for the User DesktopTheme
+-- event apply() fires, and set themselves up again from the palette
 local M = {}
 
 local function file()
@@ -22,8 +24,7 @@ function M.current()
 	return require("host").theme or { nvim = "gruvbox", mode = "dark" }
 end
 
--- a palette color, for the bits of the config that paint themselves (the
--- mode indicator) and for the generated scheme below
+-- one palette color, read when asked
 function M.color(name, fallback)
 	local palette = M.current().palette
 	return (palette and palette[name]) or fallback
@@ -31,9 +32,10 @@ end
 
 -- a colorscheme drawn from the desktop palette, for the themes without an
 -- upstream nvim scheme (cursor). the others keep their own scheme
-function M.desktop()
+local function desktop()
+	local p = M.current().palette or {}
 	local function c(name, fallback)
-		return M.color(name, fallback)
+		return p[name] or fallback
 	end
 	local function hl(group, opts)
 		vim.api.nvim_set_hl(0, group, opts)
@@ -49,7 +51,7 @@ function M.desktop()
 	local fg, bg = c("fg", "#e4e4e4"), c("bg", "#181818")
 	local bg1, bg2, bg3 = c("bg1", "#141414"), c("bg2", "#262626"), c("bg3", "#333333")
 	local border, fg2, gray, dim = c("border", "#363636"), c("fg2", "#b8b8b8"), c("gray", "#6b6b6b"), c("dim", "#9a9a9a")
-	local sel, selFg = c("sel", "#88c0d0"), c("selFg", "#181818")
+	local sel, selFg = c("sel", "#8a8a8a"), c("selFg", "#141414")
 	local red, orange, yellow = c("red", "#e34671"), c("orange", "#d2943e"), c("yellow", "#f1b467")
 	local green, blue, purple, aqua = c("green", "#3fa266"), c("blue", "#81a1c1"), c("purple", "#aaa0fa"), c("aqua", "#82d2ce")
 
@@ -112,7 +114,6 @@ function M.desktop()
 	hl("Todo", { fg = selFg, bg = sel, bold = true })
 	hl("ErrorMsg", { fg = red })
 	hl("WarningMsg", { fg = yellow })
-	hl("Directory", { fg = blue })
 
 	hl("DiagnosticError", { fg = red })
 	hl("DiagnosticWarn", { fg = yellow })
@@ -125,14 +126,30 @@ function M.desktop()
 	hl("DiffText", { fg = orange, bold = true })
 end
 
+-- the mode indicator (modicator.nvim) in the palette too. set after the
+-- colorscheme, which clears every group
+local function modes()
+	local function fg(group, name, fallback)
+		vim.api.nvim_set_hl(0, group, { fg = M.color(name, fallback) })
+	end
+	fg("NormalMode", "sel", "#d65d0e")
+	fg("InsertMode", "green", "#98971a")
+	fg("VisualMode", "yellow", "#d79921")
+	fg("CommandMode", "bg", "#282828")
+	fg("ReplaceMode", "red", "#cc241d")
+	fg("SelectMode", "blue", "#458588")
+end
+
 function M.apply()
 	local theme = M.current()
 	vim.o.background = theme.mode == "light" and "light" or "dark"
 	if theme.nvim == "desktop" then
-		M.desktop()
+		desktop()
 	else
 		pcall(vim.cmd.colorscheme, theme.nvim)
 	end
+	modes()
+	vim.api.nvim_exec_autocmds("User", { pattern = "DesktopTheme" })
 end
 
 -- the name of the chosen colorscheme, for the spec that sets its own

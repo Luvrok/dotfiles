@@ -116,8 +116,8 @@ tbl_cell = { fg = "@yellow@", reversed = true }
 
 [notify]
 title_info  = { fg = "@aqua@" }
-title_warn  = { fg = "@yellow@" }
-title_error = { fg = "@purple@" }
+title_warn  = { fg = "@warn@" }
+title_error = { fg = "@danger@" }
 
 # Picker
 

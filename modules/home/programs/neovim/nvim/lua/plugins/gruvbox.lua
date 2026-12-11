@@ -108,14 +108,7 @@ return {
 
 		vim.api.nvim_set_hl(0, "WinSeparator", { fg = "NONE", bg = "NONE" })
 
-		-- modicator, in the palette of whatever theme the desktop is on
-		local theme = require("theme")
-		vim.api.nvim_set_hl(0, "NormalMode", { fg = theme.color("sel", "#d65d0e") })
-		vim.api.nvim_set_hl(0, "InsertMode", { fg = theme.color("green", "#98971a") })
-		vim.api.nvim_set_hl(0, "VisualMode", { fg = theme.color("yellow", "#d79921") })
-
-		vim.api.nvim_set_hl(0, "CommandMode", { fg = theme.color("bg", "#282828") })
-		vim.api.nvim_set_hl(0, "ReplaceMode", { fg = theme.color("red", "#cc241d") })
-		vim.api.nvim_set_hl(0, "SelectMode", { fg = theme.color("blue", "#458588") })
+		-- the mode indicator and its friends are set by lua/theme.lua, after
+		-- every colorscheme, in the palette of the desktop theme
 	end,
 }

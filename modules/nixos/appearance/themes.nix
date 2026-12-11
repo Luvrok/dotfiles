@@ -16,6 +16,7 @@
 #   selFg           text and icons on sel only, 4.5:1 against sel. never a
 #                   text on a dark or light surface: that is fg
 #   red/orange/yellow/yellow2/green/blue/purple/aqua  syntax and status
+#   warn/danger     warning and error text on a panel (bg2), 4.5:1 there too
 {
   # the hex of the dark flat theme, kept as it was. selFg is dark: the cream
   # text it had on the orange was 3.4:1
@@ -42,6 +43,8 @@
       green = "#98971a";
       blue = "#458588";
       purple = "#d3869b";
+      warn = "#d79921";
+      danger = "#d86d58";
       aqua = "#689d6a";
     };
   };
@@ -57,9 +60,9 @@
       bg3 = "#d5c4a1";
       border = "#d5c4a1";
       fg = "#3c3836";
-      fg2 = "#786b60";
+      fg2 = "#6b5f56";
       gray = "#928374";
-      dim = "#786b60";
+      dim = "#6b5f56";
       sel = "#d65d0e";
       selFg = "#171717";
       red = "#cc241d";
@@ -69,6 +72,8 @@
       green = "#98971a";
       blue = "#458588";
       purple = "#b16286";
+      warn = "#7f5a13";
+      danger = "#bd211b";
       aqua = "#689d6a";
     };
   };
@@ -96,6 +101,8 @@
       green = "#76946a";
       blue = "#7e9cd8";
       purple = "#957fb8";
+      warn = "#c0a36e";
+      danger = "#cd7c72";
       aqua = "#6a9589";
     };
   };
@@ -111,9 +118,9 @@
       bg3 = "#c9cbd1";
       border = "#c9cbd1";
       fg = "#545464";
-      fg2 = "#6d6a5e";
+      fg2 = "#605d53";
       gray = "#8a8980";
-      dim = "#6b6a63";
+      dim = "#5e5e57";
       sel = "#cc6d00";
       selFg = "#16161d";
       red = "#c84053";
@@ -123,6 +130,8 @@
       green = "#6f894e";
       blue = "#4d699b";
       purple = "#b35b79";
+      warn = "#635e35";
+      danger = "#a53544";
       aqua = "#597b75";
     };
   };
@@ -150,6 +159,8 @@
       green = "#9ece6a";
       blue = "#7aa2f7";
       purple = "#bb9af7";
+      warn = "#e0af68";
+      danger = "#f7768e";
       aqua = "#7dcfff";
     };
   };
@@ -164,10 +175,10 @@
       bg2 = "#c4c8da";
       bg3 = "#b7c1e3";
       border = "#b7c1e3";
-      fg = "#3760bf";
-      fg2 = "#536297";
+      fg = "#2c4c98";
+      fg2 = "#46537f";
       gray = "#a1a6c5";
-      dim = "#536297";
+      dim = "#46537f";
       sel = "#b15c00";
       selFg = "#ffffff";
       red = "#f52a65";
@@ -177,6 +188,8 @@
       green = "#587539";
       blue = "#2e7de9";
       purple = "#9854f1";
+      warn = "#68502e";
+      danger = "#a31c43";
       aqua = "#007197";
     };
   };
@@ -210,6 +223,8 @@
       green = "#3fa266";
       blue = "#81a1c1";
       purple = "#aaa0fa";
+      warn = "#f1b467";
+      danger = "#e36084";
       aqua = "#82d2ce";
     };
   };
@@ -237,6 +252,8 @@
       green = "#1f8a65";
       blue = "#3c7cab";
       purple = "#9e94d5";
+      warn = "#8d6329";
+      danger = "#c92c54";
       aqua = "#55a583";
     };
   };

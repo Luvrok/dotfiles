@@ -1,19 +1,104 @@
 -- the open buffers at the top, one box each: a dark box with a gap of the
 -- terminal's own background between them, the current one lighter with
--- an orange name. starts right of neo-tree (offsets), above the tree goes
+-- an accent name. starts right of neo-tree (offsets), above the tree goes
 -- the project's path, neo-tree's own root line is hidden.
--- shown while a file or neo-tree is open, hidden on the dashboard
--- the desktop palette (lua/theme.lua)
-local look = require("theme")
-local colors = {
-	accent = look.color("sel", "#d65d0e"),
-	fg = look.color("fg", "#ebdbb2"),
-	dim = look.color("dim", "#928374"),
-	-- the boxes: light enough to show on the editor's background, or a tab
-	-- that isn't the current one has no box at all
-	box = look.color("bg2", "#2b2b2b"),
-	box_selected = look.color("bg3", "#3c3836"),
-}
+-- shown while a file or neo-tree is open, hidden on the dashboard.
+-- the colors are the desktop palette (lua/theme.lua): read when the plugin
+-- sets up, and again on every theme switch (User DesktopTheme)
+local build = function()
+	local look = require("theme")
+	local colors = {
+		accent = look.color("sel", "#d65d0e"),
+		on_accent = look.color("selFg", "#ebdbb2"),
+		fg = look.color("fg", "#ebdbb2"),
+		dim = look.color("dim", "#928374"),
+		-- the boxes: light enough to show on the editor's background, or a
+		-- tab that isn't the current one has no box at all
+		box = look.color("bg2", "#2b2b2b"),
+		box_selected = look.color("bg3", "#3c3836"),
+	}
+	-- bg NONE is the gap and the empty rest of the bar, a box has its own
+	local hl = function(fg, extra)
+		return vim.tbl_extend("force", { fg = fg, bg = "NONE" }, extra or {})
+	end
+	local box = function(fg, extra)
+		return vim.tbl_extend("force", { fg = fg, bg = colors.box }, extra or {})
+	end
+	local selected = function(fg, extra)
+		return vim.tbl_extend("force", { fg = fg, bg = colors.box_selected }, extra or {})
+	end
+	return {
+		options = {
+			mode = "buffers",
+			-- the palette here is the source: a group set with default = true
+			-- never replaces one that already exists, so a theme switch would
+			-- keep the old accent
+			themable = false,
+			-- the cycle wraps around: after the last one comes the first
+			-- (bufferline's own order, the one on the screen)
+			show_buffer_icons = false,
+			show_buffer_close_icons = false,
+			show_close_icon = false,
+			show_tab_indicators = true,
+			modified_icon = "●",
+			-- a space before each box is the gap, bg NONE (separator below)
+			separator_style = { " ", "" },
+			indicator = { style = "none" },
+			diagnostics = false,
+			-- bufferline shows itself from 2 buffers, here from 1 (below)
+			always_show_bufferline = true,
+			auto_toggle_bufferline = false,
+			max_name_length = 24,
+			-- no empty [No Name] in the bar, a new unsaved one with text stays
+			custom_filter = function(buf)
+				return vim.api.nvim_buf_get_name(buf) ~= "" or vim.bo[buf].modified
+			end,
+			tab_size = 0,
+			-- the bar starts where neo-tree ends, nothing over the tree
+			offsets = {
+				{
+					filetype = "neo-tree",
+					text = function()
+						return vim.fn.fnamemodify(vim.fn.getcwd(), ":~")
+					end,
+					text_align = "left",
+					highlight = "NeoTreeRootName",
+					separator = false,
+				},
+			},
+			-- Snacks.bufdelete keeps the window (and neo-tree next to it)
+			close_command = function(buf)
+				Snacks.bufdelete(buf)
+			end,
+			right_mouse_command = function(buf)
+				Snacks.bufdelete(buf)
+			end,
+		},
+		highlights = {
+			fill = hl(colors.dim),
+			background = box(colors.dim),
+			buffer_visible = box(colors.dim),
+			buffer_selected = selected(colors.accent, { bold = true, italic = false }),
+			modified = box(colors.dim),
+			modified_visible = box(colors.dim),
+			modified_selected = selected(colors.accent),
+			duplicate = box(colors.dim, { italic = false }),
+			duplicate_visible = box(colors.dim, { italic = false }),
+			duplicate_selected = selected(colors.fg, { italic = false }),
+			tab = box(colors.dim),
+			tab_selected = selected(colors.accent),
+			tab_separator = hl(colors.dim),
+			tab_separator_selected = hl(colors.dim),
+			pick = box(colors.accent, { bold = true, italic = false }),
+			pick_visible = box(colors.accent, { bold = true, italic = false }),
+			pick_selected = selected(colors.accent, { bold = true, italic = false }),
+			offset_separator = hl(colors.dim),
+			separator = hl(colors.dim),
+			separator_visible = hl(colors.dim),
+			separator_selected = hl(colors.dim),
+		},
+	}
+end
 
 return {
 	"akinsho/bufferline.nvim",
@@ -92,84 +177,28 @@ return {
 				pad(vim.api.nvim_get_current_win())
 			end,
 		})
+
+		-- the theme switch: the options read the palette, so set up again.
+		-- setup() only registers, it paints on ColorScheme, so the groups are
+		-- applied here from the plugin's own highlight module
+		vim.api.nvim_create_autocmd("User", {
+			pattern = "DesktopTheme",
+			group = group,
+			callback = function()
+				vim.schedule(function()
+					local ok, bufferline = pcall(require, "bufferline")
+					if not ok or type(bufferline.setup) ~= "function" then
+						return
+					end
+					bufferline.setup(build())
+					local okc, cfg = pcall(require, "bufferline.config")
+					local okh, hl = pcall(require, "bufferline.highlights")
+					if okc and okh and cfg.update_highlights and hl.set_all then
+						hl.set_all(cfg.update_highlights())
+					end
+				end)
+			end,
+		})
 	end,
-	opts = function()
-		-- bg NONE is the gap and the empty rest of the bar, a box has its own
-		local hl = function(fg, extra)
-			return vim.tbl_extend("force", { fg = fg, bg = "NONE" }, extra or {})
-		end
-		local box = function(fg, extra)
-			return vim.tbl_extend("force", { fg = fg, bg = colors.box }, extra or {})
-		end
-		local selected = function(fg, extra)
-			return vim.tbl_extend("force", { fg = fg, bg = colors.box_selected }, extra or {})
-		end
-		return {
-			options = {
-				mode = "buffers",
-				-- the cycle wraps around: after the last one comes the first
-				-- (bufferline's own order, the one on the screen)
-				show_buffer_icons = false,
-				show_buffer_close_icons = false,
-				show_close_icon = false,
-				show_tab_indicators = true,
-				modified_icon = "●",
-				-- a space before each box is the gap, bg NONE (separator below)
-				separator_style = { " ", "" },
-				indicator = { style = "none" },
-				diagnostics = false,
-				-- bufferline shows itself from 2 buffers, here from 1 (below)
-				always_show_bufferline = true,
-				auto_toggle_bufferline = false,
-				max_name_length = 24,
-				-- no empty [No Name] in the bar, a new unsaved one with text stays
-				custom_filter = function(buf)
-					return vim.api.nvim_buf_get_name(buf) ~= "" or vim.bo[buf].modified
-				end,
-				tab_size = 0,
-				-- the bar starts where neo-tree ends, nothing over the tree
-				offsets = {
-					{
-						filetype = "neo-tree",
-						text = function()
-							return vim.fn.fnamemodify(vim.fn.getcwd(), ":~")
-						end,
-						text_align = "left",
-						highlight = "NeoTreeRootName",
-						separator = false,
-					},
-				},
-				-- Snacks.bufdelete keeps the window (and neo-tree next to it)
-				close_command = function(buf)
-					Snacks.bufdelete(buf)
-				end,
-				right_mouse_command = function(buf)
-					Snacks.bufdelete(buf)
-				end,
-			},
-			highlights = {
-				fill = hl(colors.dim),
-				background = box(colors.dim),
-				buffer_visible = box(colors.dim),
-				buffer_selected = selected(colors.accent, { bold = true, italic = false }),
-				modified = box(colors.dim),
-				modified_visible = box(colors.dim),
-				modified_selected = selected(colors.accent),
-				duplicate = box(colors.dim, { italic = false }),
-				duplicate_visible = box(colors.dim, { italic = false }),
-				duplicate_selected = selected(colors.fg, { italic = false }),
-				tab = box(colors.dim),
-				tab_selected = selected(colors.accent),
-				tab_separator = hl(colors.dim),
-				tab_separator_selected = hl(colors.dim),
-				pick = box(colors.accent, { bold = true, italic = false }),
-				pick_visible = box(colors.accent, { bold = true, italic = false }),
-				pick_selected = selected(colors.accent, { bold = true, italic = false }),
-				offset_separator = hl(colors.dim),
-				separator = hl(colors.dim),
-				separator_visible = hl(colors.dim),
-				separator_selected = hl(colors.dim),
-			},
-		}
-	end,
+	opts = build,
 }
