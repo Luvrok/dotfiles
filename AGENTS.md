@@ -113,7 +113,8 @@ and `dotfiles.appearance.theme` (a name from `themes.nix`: gruvbox, kanagawa,
 tokyo night and cursor, each in dark and light). A palette is tokens with a
 job, and the header of `themes.nix` states the contrast each one has to keep
 (text 4.5:1, the accent 3:1 against its background, `selFg` only ever text on
-`sel`). `mkTheme` builds one bundle per theme — gtk css, qt6ct
+`sel`; gruvbox-dark keeps its cream on the orange below the ratio, by choice).
+`mkTheme` builds one bundle per theme — gtk css, qt6ct
 conf/colors/qss, kitty colors, zathura, hyprlock, x resources, the yazi flavor
 and the quickshell palette, with `@bg@`-style tokens filled by
 `builtins.replaceStrings` — and home-manager activation links the configured
