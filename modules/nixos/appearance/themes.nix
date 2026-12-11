@@ -191,8 +191,10 @@
       fg2 = "#b8b8b8";
       gray = "#6b6b6b";
       dim = "#9a9a9a";
-      sel = "#88c0d0";
-      selFg = "#181818";
+      # the cursor ui is black, dark greys and white: the accent is a grey
+      # too, not the cyan opencode uses for its own chrome
+      sel = "#4d4d4d";
+      selFg = "#f2f2f2";
       red = "#e34671";
       orange = "#d2943e";
       yellow = "#f1b467";
@@ -218,8 +220,8 @@
       fg2 = "#4a4a4a";
       gray = "#8a8a8a";
       dim = "#6a6a6a";
-      sel = "#6f9ba6";
-      selFg = "#fcfcfc";
+      sel = "#d6d6d6";
+      selFg = "#181818";
       red = "#cf2d56";
       orange = "#db704b";
       yellow = "#c08532";

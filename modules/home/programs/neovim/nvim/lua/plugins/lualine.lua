@@ -2,22 +2,25 @@ return {
 	"nvim-lualine/lualine.nvim",
 	lazy = false,
 	config = function()
+		-- the desktop palette (lua/theme.lua), not a fixed gruvbox table:
+		-- a theme switch is a restart away for the statusline
+		local look = require("theme")
 		local colors = {
-			accent = "#d65d0e",
-			accent_soft = "#af3f05",
-			accent_dim = "#8f3f1f",
+			accent = look.color("sel", "#d65d0e"),
+			accent_soft = look.color("sel", "#af3f05"),
+			accent_dim = look.color("bg3", "#8f3f1f"),
 
-			fg = "#ebdbb2",
-			dim = "#928374",
+			fg = look.color("fg", "#ebdbb2"),
+			dim = look.color("dim", "#928374"),
 
-			bg_l1 = "#121212",
-			bg_l2 = "#202020",
-			bg_l3 = "#282828",
+			bg_l1 = look.color("bg1", "#121212"),
+			bg_l2 = look.color("bg", "#202020"),
+			bg_l3 = look.color("bg2", "#282828"),
 
-			red = "#cc241d",
-			green = "#98971a",
-			yellow = "#d79921",
-			blue = "#458588",
+			red = look.color("red", "#cc241d"),
+			green = look.color("green", "#98971a"),
+			yellow = look.color("yellow", "#d79921"),
+			blue = look.color("blue", "#458588"),
 		}
 
 		local theme = {

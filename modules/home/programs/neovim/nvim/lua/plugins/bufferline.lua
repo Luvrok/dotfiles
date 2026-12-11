@@ -3,14 +3,16 @@
 -- an orange name. starts right of neo-tree (offsets), above the tree goes
 -- the project's path, neo-tree's own root line is hidden.
 -- shown while a file or neo-tree is open, hidden on the dashboard
+-- the desktop palette (lua/theme.lua)
+local look = require("theme")
 local colors = {
-	accent = "#d65d0e",
-	fg = "#ebdbb2",
-	dim = "#928374",
+	accent = look.color("sel", "#d65d0e"),
+	fg = look.color("fg", "#ebdbb2"),
+	dim = look.color("dim", "#928374"),
 	-- the boxes: light enough to show on the editor's background, or a tab
 	-- that isn't the current one has no box at all
-	box = "#2b2b2b",
-	box_selected = "#3c3836",
+	box = look.color("bg2", "#2b2b2b"),
+	box_selected = look.color("bg3", "#3c3836"),
 }
 
 return {
