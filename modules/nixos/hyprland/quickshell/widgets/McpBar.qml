@@ -44,7 +44,7 @@ Item {
                 text: modelData.icon
                 color: modelData.dirty || modelData.run ? Theme.selBg : Theme.dim
                 font.family: Theme.barFont
-                font.pixelSize: Theme.barFontSize
+                font.pixelSize: Theme.barIconSize
                 verticalAlignment: Text.AlignVCenter
                 height: root.barHeight
 

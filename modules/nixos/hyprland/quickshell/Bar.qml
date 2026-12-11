@@ -50,6 +50,13 @@ PanelWindow {
         height: bar.height
     }
 
+    // a nerd glyph with its own size: openmono draws the icons at the cap
+    // height of the letters, the jetbrains ones ran past it, so at the text
+    // size they read smaller than they used to
+    component Icon: Label {
+        font.pixelSize: Theme.barIconSize
+    }
+
     component Sep: Label {
         leftPadding: 6
         rightPadding: 6
@@ -287,11 +294,29 @@ PanelWindow {
 
             // the switches that are on (vpn, zapret, dnscrypt, rutracker), a
             // click opens the switches menu
-            Label {
+            Item {
                 id: switches
                 readonly property var on: Toggles.list.filter(t => Toggles.isOn(t.id))
                 visible: on.length > 0
-                text: on.map(t => t.icon).join(" ")
+                implicitWidth: switchIcons.implicitWidth
+                width: implicitWidth
+                height: bar.height
+
+                Row {
+                    id: switchIcons
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 4
+
+                    Repeater {
+                        model: switches.on
+
+                        delegate: Icon {
+                            required property var modelData
+                            text: modelData.icon
+                        }
+                    }
+                }
+
                 MouseArea {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
@@ -305,11 +330,31 @@ PanelWindow {
             // notifications that wait, a crossed bell while the popups are
             // off. left click: the menu, right: popups off and on, middle:
             // clear
-            Label {
+            Item {
                 id: bell
+                readonly property color fg: Notifs.quiet ? Theme.dim : Theme.fg
                 visible: Notifs.count > 0 || Notifs.quiet
-                text: (Notifs.quiet ? "\u{f009b}" : "\u{f009a}") + (Notifs.count > 0 ? ` ${Notifs.count}` : "")
-                color: Notifs.quiet ? Theme.dim : Theme.fg
+                implicitWidth: bellRow.implicitWidth
+                width: implicitWidth
+                height: bar.height
+
+                Row {
+                    id: bellRow
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 4
+
+                    Icon {
+                        text: Notifs.quiet ? "\u{f009b}" : "\u{f009a}"
+                        color: bell.fg
+                    }
+
+                    Label {
+                        visible: Notifs.count > 0
+                        text: `${Notifs.count}`
+                        color: bell.fg
+                    }
+                }
+
                 MouseArea {
                     anchors.fill: parent
                     acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
@@ -330,22 +375,35 @@ PanelWindow {
 
             // volume: scroll ±2% unless muted, middle click mutes, a click
             // opens the mixer (the audio menu)
-            Label {
+            Item {
                 id: sound
                 readonly property PwNode sink: Pipewire.defaultAudioSink
                 readonly property int volume: Math.round((sink?.audio?.volume ?? 0) * 100)
+                readonly property string icon: !sink?.audio ? "" : sink.audio.muted ? "\u{f466}" : volume > 40 ? "\u{f028}" : volume > 15 ? "\u{f027}" : "\u{f026}"
+
+                visible: icon !== ""
+                implicitWidth: soundRow.implicitWidth
+                width: implicitWidth
+                height: bar.height
 
                 PwObjectTracker {
                     objects: [Pipewire.defaultAudioSink]
                 }
 
-                text: {
-                    if (!sink?.audio)
-                        return "";
-                    if (sink.audio.muted)
-                        return "";
-                    const icon = volume > 40 ? "" : volume > 15 ? "" : "";
-                    return `${icon} ${volume}%`;
+                Row {
+                    id: soundRow
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 4
+
+                    Icon {
+                        text: sound.icon
+                    }
+
+                    Label {
+                        // muted: the icon says it, the number is old news
+                        visible: !(sound.sink?.audio?.muted ?? false)
+                        text: `${sound.volume}%`
+                    }
                 }
 
                 MouseArea {
@@ -368,7 +426,7 @@ PanelWindow {
                 }
             }
             Sep {
-                visible: sound.text !== ""
+                visible: sound.visible
             }
 
             // memory in use, like `free -h`: left click opens the system
@@ -410,7 +468,7 @@ PanelWindow {
 
             // wifi signal from iwd, or the ethernet icon when the cable is
             // the default route (scripts/wifi signal), hidden while offline
-            Label {
+            Icon {
                 id: wifi
                 visible: text !== ""
                 Process {

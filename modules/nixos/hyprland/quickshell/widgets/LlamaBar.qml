@@ -20,26 +20,15 @@ Row {
     visible: Llama.phase !== "off"
     height: barHeight
 
-    Text {
-        id: label
-
-        text: {
-            const name = Llama.model;
-            if (Llama.phase === "loading")
-                return `${root.icon} ${name} …`;
-            if (Llama.phase === "gen")
-                return Llama.tps >= 1 ? `${root.icon} ${name} ${Math.round(Llama.tps)}t/s` : `${root.icon} ${name} …`;
-            if (root.recent)
-                return `${root.icon} ${name} ${Math.round(Llama.lastTps)}t/s`;
-            return `${root.icon} ${name}`;
-        }
-        color: Llama.phase === "gen" ? Theme.selBg : Llama.phase === "loading" ? Theme.fg : Theme.dim
-        font.family: Theme.barFont
-        font.pixelSize: Theme.barFontSize
-        verticalAlignment: Text.AlignVCenter
+    Item {
+        id: group
+        implicitWidth: inner.implicitWidth
+        width: implicitWidth
         height: root.barHeight
 
-        Behavior on color {
+        property color fg: Llama.phase === "gen" ? Theme.selBg : Llama.phase === "loading" ? Theme.fg : Theme.dim
+
+        Behavior on fg {
             ColorAnimation {
                 duration: 150
             }
@@ -50,7 +39,7 @@ Row {
             running: Llama.phase === "loading"
             loops: Animation.Infinite
             onRunningChanged: if (!running)
-                label.opacity = 1
+                group.opacity = 1
             NumberAnimation {
                 to: 0.3
                 duration: 500
@@ -60,6 +49,43 @@ Row {
                 to: 1
                 duration: 500
                 easing.type: Easing.InOutSine
+            }
+        }
+
+        Row {
+            id: inner
+            anchors.verticalCenter: parent.verticalCenter
+
+            Text {
+                id: icon
+
+                text: root.icon
+                color: group.fg
+                font.family: Theme.barFont
+                font.pixelSize: Theme.barIconSize
+                verticalAlignment: Text.AlignVCenter
+                height: root.barHeight
+            }
+
+            Text {
+                id: label
+
+                text: {
+                    const name = Llama.model;
+                    if (Llama.phase === "loading")
+                        return `${name} …`;
+                    if (Llama.phase === "gen")
+                        return Llama.tps >= 1 ? `${name} ${Math.round(Llama.tps)}t/s` : `${name} …`;
+                    if (root.recent)
+                        return `${name} ${Math.round(Llama.lastTps)}t/s`;
+                    return name;
+                }
+                color: group.fg
+                font.family: Theme.barFont
+                font.pixelSize: Theme.barFontSize
+                verticalAlignment: Text.AlignVCenter
+                leftPadding: 4
+                height: root.barHeight
             }
         }
 
@@ -78,7 +104,7 @@ Row {
         color: unloadMouse.containsMouse ? Theme.fg : Theme.dim
         opacity: Llama.unloading ? 0.5 : 1
         font.family: Theme.barFont
-        font.pixelSize: Theme.barFontSize
+        font.pixelSize: Theme.barIconSize
         verticalAlignment: Text.AlignVCenter
         leftPadding: 6
         height: root.barHeight

@@ -24,5 +24,9 @@ Singleton {
     readonly property string barFont: "OpenMono Nerd"
     // px: 14 is the eww bar's 10pt plus a bit
     readonly property int barFontSize: 14
+    // openmono draws the nerd glyphs inside the cap height, the jetbrains
+    // ones ran past it: at the text size the icons read small next to the
+    // digits, so they get their own size (a 14 px bell is 9 px, 17 is 11)
+    readonly property int barIconSize: 17
     readonly property int barHeight: 24
 }

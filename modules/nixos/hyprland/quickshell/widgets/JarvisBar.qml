@@ -36,7 +36,7 @@ Text {
     text: state_ === "paused" ? "\u{f036d}" : "\u{f036c}"
     color: state_ === "error" ? Theme.urgent : live || working ? Theme.selBg : Theme.dim
     font.family: Theme.barFont
-    font.pixelSize: Theme.barFontSize
+    font.pixelSize: Theme.barIconSize
     verticalAlignment: Text.AlignVCenter
     height: barHeight
 
