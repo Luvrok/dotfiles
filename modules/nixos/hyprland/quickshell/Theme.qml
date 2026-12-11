@@ -11,11 +11,15 @@ import Quickshell.Io
 Singleton {
     id: theme
 
-    // theme-apply keeps this copy in sync with ~/.local/state/hypr-theme
+    // theme-apply keeps this copy in sync with ~/.local/state/hypr-theme.
+    // not Quickshell.cachePath: that is per shell instance, the script
+    // writes one file for the whole session
+    readonly property string cacheHome: Quickshell.env("XDG_CACHE_HOME") || `${Quickshell.env("HOME")}/.cache`
+
     FileView {
         id: current
 
-        path: Quickshell.cachePath("hypr-theme/theme.json")
+        path: `${theme.cacheHome}/hypr-theme/theme.json`
         watchChanges: true
         onFileChanged: reload()
         onLoaded: theme.read(text())
@@ -55,25 +59,31 @@ Singleton {
         }
     }
 
+    // the palette comes from json, so the values are strings: the typed
+    // properties below do the conversion once
     function withAlpha(c, a) {
         return Qt.rgba(c.r, c.g, c.b, a);
     }
 
+    readonly property color pBg: p.bg
+    readonly property color pFg: p.fg
+    readonly property color pSel: p.sel
+
     // menus
-    readonly property color bg: withAlpha(p.bg, 0.9)
-    readonly property color fg: p.fg
-    readonly property color border: p.sel
+    readonly property color bg: withAlpha(pBg, 0.9)
+    readonly property color fg: pFg
+    readonly property color border: pSel
     readonly property color sel: p.selFg
-    readonly property color selBg: p.sel
-    readonly property color dim: withAlpha(p.fg, 0.45)
+    readonly property color selBg: pSel
+    readonly property color dim: withAlpha(pFg, 0.45)
     readonly property color line: p.border
     readonly property string font: "@font@"
     readonly property int fontSize: 10
 
     // bar
-    readonly property color barBg: p.bg
+    readonly property color barBg: pBg
     readonly property color urgent: p.red
-    readonly property color hover: withAlpha(p.sel, 0.25)
+    readonly property color hover: withAlpha(pSel, 0.25)
     readonly property string barFont: "@font@"
     // px: 14 is the eww bar's 10pt plus a bit
     readonly property int barFontSize: 14
