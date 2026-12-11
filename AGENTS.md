@@ -124,8 +124,10 @@ one to `~/.local/state/hypr-theme`. Every app config points at that link, so
 portal `color-scheme` and the icon theme, and the gtk and qt themes read their
 colours from the bundle's own files, not from dconf. `dotfiles.appearance.fonts`
 is the list the font menu offers next to `font.family`; `font-apply` switches
-kitty, the bar, the x resources and the gtk font live, qt follows on the next
-start (its font is in the theme's qt6ct.conf).
+kitty, the menus, the x resources and the gtk font live, qt follows on the next
+start (its font is in the theme's qt6ct.conf). The bar keeps
+`dotfiles.appearance.barFont` (OpenMono) whatever the font menu picks, so its
+icons and 24 px text look the same in every font.
 
 The desktop network is in `modules/nixos/desktop/network.nix`: systemd-networkd
 plus iwd, the wired `enp14s0` with DHCP and route metric 100, `wlan0` with 600,
