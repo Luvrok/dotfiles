@@ -12,7 +12,7 @@
 > right: fix this file. Never invent facts to fill a gap; point to the file or
 > say it is unknown.
 >
-> Last full review: 2026-12-07. Deployed hosts may be older than the repo;
+> Last full review: 2026-12-11. Deployed hosts may be older than the repo;
 > check the live unit (`systemctl`, `journalctl`, `ss`, `curl`) before saying a
 > change is live. The repo is public: no secret values, addresses, client
 > names, tokens or private domains belong in this file.
@@ -108,6 +108,17 @@ groups, sudo policy, SDDM, PipeWire, fonts, GTK/Qt themes, XDG/MIME/portals,
 QMK, udevil, libvirt, Syncthing, RGB-off, the Hyprland session and the AI/MCP
 stack. Hosts turn features on with `dotfiles.*`.
 
+`modules/nixos/appearance/` owns the look: `dotfiles.appearance.font.family`
+and `dotfiles.appearance.theme` (a name from `themes.nix`: gruvbox, kanagawa,
+tokyo night, each in dark and light). It builds one bundle per theme — gtk css,
+qt6ct conf/colors/qss, kitty colors, zathura, hyprlock, x resources and the
+quickshell palette, with `@bg@`-style tokens filled by
+`builtins.replaceStrings` — and links the configured one to
+`~/.local/state/hypr-theme` from home-manager activation. Every app config
+points at that link, so `theme = "kanagawa"` plus a rebuild moves the whole
+desktop. `theme-apply <name>` does the same at runtime (see §5); the mode also
+sets the portal `color-scheme` and the icon theme.
+
 The desktop network is in `modules/nixos/desktop/network.nix`: systemd-networkd
 plus iwd, the wired `enp14s0` with DHCP and route metric 100, `wlan0` with 600,
 and only one link live. `network-link-boot` decides once at boot by the cable's
@@ -194,7 +205,9 @@ writes `lua/host.lua` from `local.repoDir`, so no lua file hardcodes a path.
 - `modules/home/programs/`:
   - `librewolf` + `firefox` via textfoxy: profiles `life`/`work`, policies,
     privacy prefs, local DoH, containers, app-window, container toggle,
-    mpv-pip, rofi tabs, unload-pinned; `librewolf-app`.
+    mpv-pip, rofi tabs, unload-pinned; `librewolf-app`. the font family and
+    the css colors come from `appearance`; the browser theme itself is
+    textfoxy's, the theme menu does not touch it.
   - `neovim`: config lives in `nvim/`; `lazy-lock.json` is an out-of-store link
     so `:Lazy update` writes the repo; LSP/formatters come from system packages.
   - `kitty`, `zsh` (p10k, fzf-tab, `hfget`, aliases), `yazi`, `git`, `gpg`,
@@ -572,6 +585,15 @@ but if it fails to bind, `systemctl restart nginx` after xray is active.
 - `neovim`'s `lazy-lock.json` is out-of-store: `:Lazy update` writes the repo.
   On the servers the link points into `/root/nixos-config`, which every deploy
   recreates, so plugin updates made there do not survive; update on a desktop.
+- the theme menu is `mod+a` then `y` (`quickshell/menus/Themes.qml`). it runs
+  `theme-apply`, which repoints `~/.local/state/hypr-theme` and rewrites
+  `~/.cache/hypr-theme/theme.json`; the bar and menus (FileView), the
+  hyprland borders, `color-scheme`/icon theme, kitty (SIGUSR1) and the
+  running neovims (server socket) change at once. gtk and qt apps read their
+  config at start, so they follow on the next window. the pick lasts until
+  the next rebuild (activation and `hyprland.lua` restore the configured
+  theme); to keep it, set `dotfiles.appearance.theme` in the host config.
+  the browser is textfoxy's own theme, `theme-apply` does not touch it.
 - `opencode`'s config is a store symlink; edit the module. `pi` overwrites
   `settings.json`/`mcp.json` on switch. Both use xray `10808`; loopback is
   direct.

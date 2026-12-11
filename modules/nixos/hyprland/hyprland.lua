@@ -791,6 +791,10 @@ hl.bind(mod .. " + mouse:274", hl.dsp.window.float())
 -- hyprland-session.target pulls in graphical-session.target, see default.nix
 hl.on("hyprland.start", function()
     hl.exec_cmd("systemctl --user start hyprland-session.target")
+    -- the theme of the session (modules/nixos/appearance): the borders here
+    -- are the configured theme's, a runtime switch from the menu is
+    -- remembered in ~/.local/state/hypr-theme and this applies it again
+    hl.exec_cmd("theme-apply")
     hl.exec_cmd("xrdb -merge ~/.Xresources")
     hl.exec_cmd("wl-paste --watch cliphist -max-items 200 store")
     -- the idle timer (hypridle.conf): after 10 min of no input the session
