@@ -19,6 +19,8 @@ PanelWindow {
 
     // a menu on this monitor: the system one, the calendar
     signal openMenu(string name)
+    // a menu under the item that opened it (the llama glyph), x on the screen
+    signal openMenuAt(string name, int x)
 
     function dispatch(lua) {
         Hyprland.dispatch(lua);
@@ -256,10 +258,12 @@ PanelWindow {
             rightPadding: 6
             leftPadding: 6
 
-            // the loaded local model and its decode speed (widgets/LlamaBar.qml)
+            // the loaded local model: one glyph while it works, the menu
+            // under it has the numbers (widgets/LlamaBar.qml)
             LlamaBar {
                 id: llama
                 barHeight: bar.height
+                onOpenAt: x => bar.openMenuAt("llama", x)
             }
             // also the left edge of the mcp buttons while no model is up
             Sep {}

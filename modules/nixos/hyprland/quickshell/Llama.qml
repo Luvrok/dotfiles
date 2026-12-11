@@ -4,14 +4,13 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// the local llama.cpp model llama-swap keeps up (modules/nixos/llama-swap):
-// the bar shows the model while it's loaded and its decode speed while it
-// generates. /running says which model is up and on which port, that model's
-// own /slots says whether a slot is busy and how many tokens it has decoded.
-// the backend port is polled directly, not through /upstream: llama-swap
-// counts that as a request, and a model with a ttl would never swap out.
-// unload() posts /api/models/unload/<model>, so the bar can free the gpu
-// without waiting for the model's ttl
+// the local llama.cpp model llama-swap keeps up (modules/nixos/llama-swap).
+// /running says which model is up and on which port; that model's /slots
+// says whether a slot works, how much of the prompt is processed and how many
+// tokens it has decoded; its /metrics (the server runs with --metrics) has the
+// smoothed prompt and decode throughput and the request counters. the backend
+// port is polled directly, not through /upstream: llama-swap counts that as a
+// request, and a model with a ttl would never swap out
 Singleton {
     id: root
 
@@ -19,36 +18,63 @@ Singleton {
 
     // the model llama-swap has up, "" while none or the service is down
     property string model: ""
-    // state "starting": the weights are still loading
+    property string proxy: ""
+    // "starting" while the weights load
     property bool loading: false
-    // a request is in the slot, tps is the speed of the last second
-    property bool busy: false
-    property double tps: 0
-    // the last request's speed, the bar shows it dim for a while after
-    property double lastTps: 0
-    property double lastAt: 0
+
+    // what the model is doing: off, loading, prefill, decode, idle
+    property string phase: "off"
+
+    // prefill of the current request, tokens
+    property int promptTotal: 0
+    property int promptDone: 0
+    property int promptCached: 0
+    // decode of the current request, tokens
+    property int decoded: 0
+
+    // tokens/s, the server's own smoothed numbers (llama.cpp keeps a short
+    // bucket), 0 when the model is not doing that kind of work
+    property double promptTps: 0
+    property double decodeTps: 0
+    // the last finished request, kept for the menu
+    property double lastPromptTps: 0
+    property double lastDecodeTps: 0
+
+    // context of the slot, tokens
+    property int ctxSize: 0
+    property int ctxUsed: 0
+
+    // gpu and system memory, bytes
+    property double vramUsed: 0
+    property double vramTotal: 0
+    property double ramUsed: 0
+    property double ramTotal: 0
+
     // the unload request is in flight
     property bool unloading: false
 
-    readonly property string phase: model === "" ? "off" : loading ? "loading" : busy ? "gen" : "idle"
+    readonly property real prefillPct: promptTotal > 0 ? Math.min(1, promptDone / Math.max(1, promptTotal - promptCached)) : 0
+    readonly property int prefillLeft: Math.max(0, promptTotal - promptCached - promptDone)
 
-    property string proxy: ""
-    property double prevTokens: 0
-    property double prevAt: 0
-    property bool prevBusy: false
     property int runFails: 0
     property int slotFails: 0
+    property bool prevBusy: false
+    property double prevPromptTps: 0
+    property double prevDecodeTps: 0
 
     function reset() {
         model = "";
         proxy = "";
         loading = false;
-        busy = false;
-        tps = 0;
-        lastTps = 0;
-        lastAt = 0;
-        prevTokens = 0;
-        prevAt = 0;
+        phase = "off";
+        promptTotal = 0;
+        promptDone = 0;
+        promptCached = 0;
+        decoded = 0;
+        promptTps = 0;
+        decodeTps = 0;
+        ctxSize = 0;
+        ctxUsed = 0;
         prevBusy = false;
     }
 
@@ -71,15 +97,15 @@ Singleton {
         if (active.model !== model) {
             model = active.model;
             proxy = active.proxy ?? "";
-            busy = false;
-            tps = 0;
-            lastTps = 0;
-            lastAt = 0;
-            prevTokens = 0;
-            prevAt = 0;
+            promptTps = 0;
+            decodeTps = 0;
             prevBusy = false;
         }
         loading = active.state !== "ready";
+        if (loading)
+            phase = "loading";
+        else if (phase === "loading" || phase === "off")
+            phase = "idle";
     }
 
     function parseSlots(text) {
@@ -89,38 +115,87 @@ Singleton {
         } catch (e) {
             return;
         }
-        let tokens = 0;
-        let any = false;
+        let busy = false;
         for (const s of list) {
-            if (!s.is_processing)
-                continue;
-            any = true;
+            ctxSize = s.n_ctx ?? ctxSize;
             const nt = s.next_token;
-            tokens += (Array.isArray(nt) ? nt[0]?.n_decoded : nt?.n_decoded) ?? 0;
-        }
-        const now = Date.now();
-        if (any && prevBusy && prevAt > 0) {
-            const dt = (now - prevAt) / 1000;
-            const d = tokens - prevTokens;
-            // n_decoded restarts at 0 between requests, and a prefill sample
-            // stands still; only a sane positive step is a rate
-            if (dt > 0.2 && d >= 0 && d / dt < 1000)
-                tps = d / dt;
-        } else if (any) {
-            tps = 0;
-        }
-        if (!any && prevBusy) {
-            // a request shorter than one poll has no rate to keep
-            if (tps >= 1) {
-                lastTps = tps;
-                lastAt = now;
+            const n = (Array.isArray(nt) ? nt[0]?.n_decoded : nt?.n_decoded) ?? 0;
+            if (!s.is_processing) {
+                // the slot keeps the last task's numbers: the menu still
+                // shows how much context that was
+                if ((s.n_prompt_tokens ?? 0) > 0)
+                    ctxUsed = s.n_prompt_tokens + n;
+                continue;
             }
-            tps = 0;
+            busy = true;
+            promptTotal = s.n_prompt_tokens ?? 0;
+            promptDone = s.n_prompt_tokens_processed ?? 0;
+            promptCached = s.n_prompt_tokens_cache ?? 0;
+            decoded = n;
+            ctxUsed = (s.n_prompt_tokens ?? 0) + n;
         }
-        busy = any;
-        prevBusy = any;
-        prevTokens = any ? tokens : 0;
-        prevAt = now;
+        if (!busy) {
+            // the request ended: the server's gauges already hold its average
+            if (prevBusy) {
+                if (promptTps >= 1)
+                    lastPromptTps = promptTps;
+                if (decodeTps >= 1)
+                    lastDecodeTps = decodeTps;
+            }
+            promptTps = 0;
+            decodeTps = 0;
+            promptDone = 0;
+            decoded = 0;
+            phase = model === "" ? "off" : loading ? "loading" : "idle";
+        } else {
+            // prefill runs before the first decoded token
+            phase = decoded > 0 ? "decode" : "prefill";
+        }
+        prevBusy = busy;
+    }
+
+    // the server's own prometheus text: the gauges are the smoothed rates
+    function parseMetrics(text) {
+        let prompt = -1;
+        let decode = -1;
+        for (const line of text.split("\n")) {
+            if (line.startsWith("#") || !line.startsWith("llamacpp:"))
+                continue;
+            const i = line.indexOf(" ");
+            if (i < 0)
+                continue;
+            const name = line.slice(9, i);
+            const value = parseFloat(line.slice(i + 1));
+            if (isNaN(value))
+                continue;
+            if (name === "prompt_tokens_seconds")
+                prompt = value;
+            else if (name === "predicted_tokens_seconds")
+                decode = value;
+        }
+        if (prompt >= 0 && phase === "prefill")
+            promptTps = prompt;
+        if (decode >= 0 && phase === "decode")
+            decodeTps = decode;
+    }
+
+    // the largest vram of the machine: the dgpu, not the igpu
+    function parseVram(text) {
+        const parts = text.trim().split(/\s+/);
+        if (parts.length >= 2) {
+            vramTotal = parseFloat(parts[0]);
+            vramUsed = parseFloat(parts[1]);
+        }
+    }
+
+    function parseMeminfo(text) {
+        const kb = name => parseFloat(text.match(new RegExp(`^${name}:\\s+(\\d+)`, "m"))?.[1]);
+        const total = kb("MemTotal");
+        const avail = kb("MemAvailable");
+        if (!isNaN(total) && !isNaN(avail)) {
+            ramTotal = total * 1024;
+            ramUsed = (total - avail) * 1024;
+        }
     }
 
     // stop the model now: llama-swap keeps it in vram until its ttl runs out
@@ -161,12 +236,15 @@ Singleton {
         }
     }
 
-    // whether the model's slot works, and how fast, every second
+    // the slot and the server's metrics, every second while the model is up
     Timer {
         interval: 1000
         running: root.model !== "" && !root.loading && root.proxy !== ""
         repeat: true
-        onTriggered: slotProc.running = true
+        onTriggered: {
+            slotProc.running = true;
+            metricsProc.running = true;
+        }
     }
 
     Process {
@@ -178,12 +256,59 @@ Singleton {
         onExited: code => {
             if (code !== 0) {
                 if (++root.slotFails >= 3)
-                    root.busy = false;
+                    root.phase = root.model === "" ? "off" : "idle";
                 return;
             }
             root.slotFails = 0;
             root.parseSlots(slotOut.text);
         }
+    }
+
+    Process {
+        id: metricsProc
+        command: ["curl", "-sf", "--max-time", "2", `${root.proxy}/metrics`]
+        stdout: StdioCollector {
+            id: metricsOut
+        }
+        onExited: code => {
+            if (code === 0)
+                root.parseMetrics(metricsOut.text);
+        }
+    }
+
+    // the gpu's vram and the system memory, every two seconds while it runs
+    Timer {
+        interval: 2000
+        running: root.model !== ""
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: {
+            vramProc.running = true;
+            meminfo.reload();
+        }
+    }
+
+    Process {
+        id: vramProc
+        // the card with the most vram: the dgpu, not the igpu that shares ram
+        command: [
+            "sh",
+            "-c",
+            "for f in /sys/class/drm/card*/device/mem_info_vram_total; do d=$(dirname \"$f\"); echo \"$(cat \"$f\") $(cat \"$d/mem_info_vram_used\")\"; done | sort -n | tail -1"
+        ]
+        stdout: StdioCollector {
+            id: vramOut
+        }
+        onExited: code => {
+            if (code === 0)
+                root.parseVram(vramOut.text);
+        }
+    }
+
+    FileView {
+        id: meminfo
+        path: "/proc/meminfo"
+        onLoaded: root.parseMeminfo(text())
     }
 
     Process {
@@ -194,17 +319,6 @@ Singleton {
             // would only confirm it
             if (code === 0)
                 root.reset();
-        }
-    }
-
-    // the speed of a short answer stays visible for a while
-    Timer {
-        interval: 1000
-        running: root.lastAt > 0
-        repeat: true
-        onTriggered: {
-            if (Date.now() - root.lastAt > 15000)
-                root.lastAt = 0;
         }
     }
 }

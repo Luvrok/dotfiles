@@ -377,17 +377,23 @@ PanelWindow {
             up();
     }
 
+    // a menu that hangs under the bar item that opened it: anchorX is that
+    // item's left edge on the screen, -1 for the usual corner
+    property int anchorX: -1
+
     visible: false
     color: "transparent"
     // whole pixels, a fraction would cut off the bottom border
     implicitWidth: Math.ceil(menuWidth)
     implicitHeight: frame.height
 
-    anchors.top: location === "top" || location === "top-right"
-    anchors.right: location === "top-right" || location === "right"
-    // 10px under the 24px bar and from the right edge
-    margins.top: location === "top" || location === "top-right" ? 34 : 0
-    margins.right: location === "top-right" || location === "right" ? 10 : 0
+    anchors.top: location === "top" || location === "top-right" || anchorX >= 0
+    anchors.left: anchorX >= 0
+    anchors.right: anchorX >= 0 ? false : location === "top-right" || location === "right"
+    // 10px under the 24px bar and from the right edge, or under the item
+    margins.top: location === "top" || location === "top-right" || anchorX >= 0 ? 34 : 0
+    margins.left: anchorX >= 0 ? Math.max(0, Math.min(anchorX, (root.screen?.width ?? 0) - implicitWidth)) : 0
+    margins.right: anchorX >= 0 ? 0 : location === "top-right" || location === "right" ? 10 : 0
 
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay

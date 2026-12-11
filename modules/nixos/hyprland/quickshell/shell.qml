@@ -52,8 +52,11 @@ ShellRoot {
     // live for a moment (a screenshot's click, a soundboard) get them too
     readonly property var audioSends: AudioSends
 
+    // the x of the bar item that opened an anchored menu, -1 for the corner
+    property int menuAnchor: -1
+
     // on the focused monitor, or on the one a bar was clicked on
-    function open(name, screen) {
+    function open(name, screen, anchor) {
         // a menu of something the host has off doesn't open
         if (name === "jarvis" && !Features.jarvis)
             return;
@@ -63,6 +66,7 @@ ShellRoot {
             return;
         menuScreen = screen ?? Hypr.focusedScreen();
         menuParent = "";
+        menuAnchor = anchor ?? -1;
         menu = name;
     }
 
@@ -101,6 +105,7 @@ ShellRoot {
                 screen: perScreen.modelData
                 visible: shell.barShown
                 onOpenMenu: name => shell.open(name, perScreen.modelData)
+                onOpenMenuAt: (name, x) => shell.open(name, perScreen.modelData, x)
             }
         }
     }
@@ -402,6 +407,16 @@ ShellRoot {
             if (shell.themePending !== "")
                 Quickshell.execDetached(["theme-apply", shell.themePending]);
             shell.themePending = "";
+        }
+    }
+
+    // the local model, hanging under its glyph in the bar
+    LazyLoader {
+        active: shell.menu === "llama"
+        LlamaStatus {
+            screen: shell.menuScreen
+            anchorX: shell.menuAnchor
+            onDone: shell.close("llama")
         }
     }
 

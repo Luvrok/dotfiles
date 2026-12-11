@@ -13,12 +13,12 @@ includeAliasesInList: true
 macros:
   models: /var/lib/models
   # the default --fit keeps 1 GiB vram free, --fit off filled it and the desktop lagged
-  llama: llama-server --port ${PORT} --threads 8
+  llama: llama-server --port ${PORT} --threads 8 --metrics
   # pi is the only client, so one slot gets the whole context
   chat: ${llama} -np 1
   # the same on rocm (modules/nixos/llama-swap/default.nix): qwen's mtp is
   # faster there
-  chat-rocm: llama-server-rocm --port ${PORT} --threads 8 -np 1
+  chat-rocm: llama-server-rocm --port ${PORT} --threads 8 -np 1 --metrics
   sd: sd-server --listen-ip 127.0.0.1 --listen-port ${PORT} --diffusion-fa
   # only 16 of 64 layers keep kv, so 96k in q4_0 is ~1.7 GiB. ngram-mod speeds up re-typed code
   qwen-args: >
