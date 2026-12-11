@@ -43,6 +43,11 @@ in
   programs.neovim = {
     enable = true;
     defaultEditor = true;
+    # the whole config dir is home.file below, init.lua included. without
+    # this home-manager also writes its own ~/.config/nvim/init.lua and the
+    # files build fails on the overlap; sideloading passes its init to the
+    # wrapper instead
+    sideloadInitLua = true;
   };
 
   programs.vim.enable = true;
