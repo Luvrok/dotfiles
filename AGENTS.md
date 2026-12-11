@@ -633,6 +633,9 @@ but if it fails to bind, `systemctl restart nginx` after xray is active.
   also commits; don't edit `.obsidian` or vault git internals.
 - `qBittorrent`/`metube`/`betanin`/`beets` share media dirs and group `media`;
   paths and triggers are in the host files. `beets-trash` runs hourly.
+  `metube-refresh` pulls the metube image daily and restarts the container only
+  when the digest changed (the bundled yt-dlp goes stale and youtube changes
+  break format extraction); the queue survives in `STATE_DIR`.
 - `jedha-tunnel` is a desktop SSH tunnel/sshfs to jedha; the host is in
   git-crypt, the ports are local. It is separate from the mos-eisley xray
   tunnel.

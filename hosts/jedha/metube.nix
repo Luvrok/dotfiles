@@ -1,9 +1,33 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
   proxy = "http://127.0.0.1:10808";
   inbox = "/var/lib/media/inbox";
+  image = "ghcr.io/alexta69/metube:latest";
   uid = toString config.users.users.metube.uid;
+
+  # yt-dlp breaks when youtube changes the player and the image only updates
+  # on a unit restart; pull daily and restart only when the digest changed
+  metubeRefresh = pkgs.writeShellApplication {
+    name = "metube-refresh";
+    runtimeInputs = [
+      pkgs.podman
+      pkgs.systemd
+    ];
+    text = ''
+      old=$(podman image inspect --format '{{.Id}}' ${image} 2>/dev/null || true)
+      podman pull --quiet ${image} >/dev/null
+      new=$(podman image inspect --format '{{.Id}}' ${image})
+      if [ "$old" != "$new" ]; then
+        systemctl restart podman-metube.service
+      fi
+    '';
+  };
 
   ytdlOptions = pkgs.writeText "metube-ytdl-options.json" (
     builtins.toJSON (
@@ -37,7 +61,7 @@ in
   '';
 
   virtualisation.oci-containers.containers.metube = {
-    image = "ghcr.io/alexta69/metube:latest";
+    inherit image;
     pull = "newer";
     extraOptions = [ "--network=host" ];
     environmentFiles = [ config.sops.templates."metube-env".path ];
@@ -61,5 +85,25 @@ in
       "/var/lib/metube:/var/lib/metube"
       "${ytdlOptions}:/etc/metube/ytdl-options.json:ro"
     ];
+  };
+
+  systemd.services.metube-refresh = {
+    description = "Pull the metube image and restart metube when it changed";
+    wants = [ "network-online.target" ];
+    after = [ "network-online.target" ];
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = lib.getExe metubeRefresh;
+      TimeoutStartSec = "15min";
+    };
+  };
+
+  systemd.timers.metube-refresh = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnCalendar = "daily";
+      Persistent = true;
+      RandomizedDelaySec = "1h";
+    };
   };
 }
