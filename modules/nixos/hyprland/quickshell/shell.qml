@@ -112,12 +112,12 @@ ShellRoot {
 
     // a theme switch (the theme menu) blinks under a dark veil instead of
     // animating every item: the bar and the menus are on the new palette
-    // already when it clears
+    // already when it clears. the first read at start doesn't blink
     property bool fading: false
 
     Connections {
         target: Theme
-        function onPChanged() {
+        function onSwitched() {
             shell.fading = true;
         }
     }

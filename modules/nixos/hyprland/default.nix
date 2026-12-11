@@ -243,17 +243,25 @@ in
     # gtk on wayland takes theme, icons, font and cursor from dconf through the
     # settings portal and skips settings.ini, so the same as modules/nixos/gtk's
     # settings.ini goes here. the values come from modules/nixos/appearance.
-    # locked: a value in the user db (home-manager's old gtk module left
-    # gtk-theme=gruvbox-dark there, a theme that's gone) would win otherwise
+    # the first database is locked: the gtk theme and the cursor never change,
+    # and a value in the user db (home-manager's old gtk module left
+    # gtk-theme=gruvbox-dark there, a theme that's gone) would win otherwise.
+    # the second one is only a default: theme-apply and font-apply write the
+    # icons, the font and the color scheme with gsettings, so they must stay
+    # writable, and the user db keeps what they wrote
     programs.dconf.profiles.user.databases = [
       {
         lockAll = true;
         settings."org/gnome/desktop/interface" = {
           gtk-theme = "flat";
-          icon-theme = "Gruvbox-Plus-${if look.info.mode == "dark" then "Dark" else "Light"}";
-          font-name = "${look.font.family} 10";
           cursor-theme = "Vanilla-DMZ";
           cursor-size = lib.gvariant.mkInt32 32;
+        };
+      }
+      {
+        settings."org/gnome/desktop/interface" = {
+          icon-theme = "Gruvbox-Plus-${if look.info.mode == "dark" then "Dark" else "Light"}";
+          font-name = "${look.font.family} 10";
           # what the settings portal reports as org.freedesktop.appearance:
           # libadwaita apps, firefox and others follow it while they run
           color-scheme = if look.info.mode == "dark" then "prefer-dark" else "prefer-light";

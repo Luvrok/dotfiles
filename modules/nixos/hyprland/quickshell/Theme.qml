@@ -76,13 +76,24 @@ Singleton {
         aqua: "@aqua@"
     })
 
+    // theme-apply writes the file again even when the theme is the same: the
+    // same text is nothing new. the first read at start is not a switch
+    property string loadedText: ""
+    signal switched()
+
     function read(text) {
+        if (text === loadedText)
+            return;
+        const first = loadedText === "";
+        loadedText = text;
         try {
             const t = JSON.parse(text);
             if (t && t.palette) {
                 p = t.palette;
                 theme.themeName = t.name ?? theme.themeName;
                 theme.themeMode = t.mode ?? theme.themeMode;
+                if (!first)
+                    theme.switched();
             }
         } catch (e) {
         }

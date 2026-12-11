@@ -159,11 +159,11 @@ let
   # dark/light for the portal, kitty, the neovims, xwayland)
   themeApply = pkgs.writeShellApplication {
     name = "theme-apply";
+    # hyprctl and the session's bus come from the session's own path: a copy
+    # of hyprland from another pin would answer differently
     runtimeInputs = with pkgs; [
       coreutils
       glib
-      hyprland
-      kitty
       neovim
       procps
       xorg.xrdb
@@ -248,14 +248,14 @@ let
     }) fontList
   );
 
-  # the same switch for the font: kitty reloads, the bar reads the json, the
-  # gtk and qt apps follow on their next start (their font lives in dconf and
-  # the /etc configs, which a rebuild owns)
+  # the same switch for the font: kitty reloads, the bar reads the json, gtk
+  # apps follow at once (dconf). qt keeps the font of the theme's qt6ct.conf:
+  # that file is built per theme, so it follows on the next rebuild
   fontApply = pkgs.writeShellApplication {
     name = "font-apply";
     runtimeInputs = with pkgs; [
       coreutils
-      kitty
+      glib
       procps
       xorg.xrdb
     ];
@@ -287,6 +287,9 @@ let
 
       # xwayland apps (nsxiv)
       xrdb -merge "$bundle/xresources" >/dev/null 2>&1 || true
+
+      # gtk apps take the font from dconf and follow it while they run
+      gsettings set org.gnome.desktop.interface font-name "$font 10" 2>/dev/null || true
     '';
   };
 in

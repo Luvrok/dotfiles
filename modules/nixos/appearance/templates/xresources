@@ -1,5 +1,5 @@
-! the x resources, for the xwayland apps: nsxiv, whose bar and font come
-! from here. theme-apply runs xrdb -merge after a switch
+! the x resources, for the xwayland apps (nsxiv). the colors come from the
+! theme, the font from font-apply, which writes its own line
 Xcursor.theme: Vanilla-DMZ
 Xcursor.size: 32
 
@@ -8,4 +8,3 @@ Nsxiv.window.foreground: @fg@
 Nsxiv.bar.background: @bg1@
 Nsxiv.bar.foreground: @fg@
 Nsxiv.mark.foreground: @sel@
-Nsxiv.bar.font: @font@:size=@font-size@
