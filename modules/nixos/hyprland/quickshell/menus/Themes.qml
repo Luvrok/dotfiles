@@ -4,12 +4,12 @@ import Quickshell.Io
 import qs
 import qs.widgets
 
-// the themes (modules/nixos/appearance): a swatch each, the one in use gets
-// the orange border. enter runs theme-apply, which repoints the state link
-// and refreshes what is already running: the bar and the menus fade over,
-// kitty reloads, the running neovims switch colorscheme, the xwayland apps
-// pick it up, and gtk and qt apps follow on their next start. the choice
-// lasts until the next rebuild, which puts the configured theme back
+// the themes (modules/nixos/appearance): a small card each, drawn in the
+// theme's own colors. the preview is a window: a title bar, a selected row in
+// the accent and two lines of text, so the card shows what the theme looks
+// like instead of a block of color. enter runs theme-apply, which repoints the
+// state link and refreshes what is already running. the choice lasts until
+// the next rebuild, which puts the configured theme back
 Menu {
     id: menu
 
@@ -17,7 +17,8 @@ Menu {
     property var list: []
 
     readonly property string current: Theme.themeName
-    readonly property int side: menu.ch(13)
+    readonly property int cardW: menu.ch(17)
+    readonly property int cardH: menu.ch(9)
     readonly property int columns: Math.min(3, Math.max(1, list.length))
 
     // h/l move by a cell, j/k by a row (Menu.qml)
@@ -25,23 +26,21 @@ Menu {
     gridCount: list.length
     onGridMoved: step => selected = menu.gridClamp(selected + step)
 
-    // the shell switches after it has closed the menu: a new layer surface
-    // during the switch would clear hyprland's focus grab, and the fade
-    // belongs to the desktop, not to a menu on top of it
+    title: "theme"
+    icon: "\u{f03d7}"
+    status: current.replace(/-/g, " ")
+    statusAccent: true
+    lines: 0
+    // three cards a row: the eight themes fit with their names whole
+    menuWidth: Math.max(ch(46), 24 + columns * cardW + (columns - 1) * 10)
+    hints: [["h/j/k/l", "pick"], ["enter", "apply"], ...upHint, ["esc", "close"]]
+
     signal picked(string name)
 
     function apply(name) {
         if (name !== "")
             menu.picked(name);
     }
-
-    title: "theme"
-    icon: "\u{f03d7}"
-    status: current.replace(/-/g, " ")
-    statusAccent: true
-    lines: 0
-    menuWidth: Math.max(ch(46), 24 + columns * (side * 2 + 10) + (columns - 1) * 10)
-    hints: [["h/j/k/l", "pick"], ["enter", "apply"], ...upHint, ["esc", "close"]]
 
     keys: e => {
         if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) {
@@ -63,13 +62,13 @@ Menu {
     }
 
     body: Component {
-        // a Grid, not a Flow: the number of columns is known and the swatches
+        // a Grid, not a Flow: the number of columns is known and the cards
         // are exactly its width, so nothing depends on when the list arrives
         Grid {
             id: grid
 
             x: 12
-            y: 6
+            y: 8
             width: menu.implicitWidth - 24
             columns: menu.columns
             columnSpacing: 10
@@ -79,7 +78,7 @@ Menu {
                 model: menu.list
 
                 delegate: Rectangle {
-                    id: swatch
+                    id: card
 
                     required property var modelData
                     required property int index
@@ -88,63 +87,87 @@ Menu {
                     readonly property bool picked: menu.selected === index
                     readonly property bool active: modelData.name === menu.current
 
-                    width: menu.side * 2
-                    height: menu.side
+                    width: menu.cardW
+                    height: menu.cardH
                     color: p.bg
+                    // the pick is a thick bright frame, the active theme an
+                    // accent one; a grey accent still reads as a frame, a
+                    // white one as the cursor
                     border.width: picked ? 2 : 1
-                    // the accent can be a grey (cursor): the cursor uses the
-                    // text color, which stands out on every palette
                     border.color: picked ? Theme.fg : active ? Theme.selBg : Theme.line
 
-                    // a strip of the surfaces and the accent, the three
-                    // colors that say what a theme looks like
+                    // the window the theme would give you: a title bar, a
+                    // selected row and two lines of text
                     Rectangle {
-                        anchors.left: parent.left
-                        anchors.top: parent.top
-                        anchors.bottom: parent.bottom
-                        width: 6
-                        color: p.sel
-                    }
+                        id: shot
 
-                    Rectangle {
+                        anchors.left: parent.left
                         anchors.right: parent.right
                         anchors.top: parent.top
-                        width: parent.width * 0.3
-                        height: parent.height * 0.55
-                        color: p.bg2
-                    }
-
-                    Text {
-                        anchors.left: parent.left
-                        anchors.leftMargin: 12
-                        anchors.baseline: name.baseline
-                        text: swatch.active ? "\u{f00c}" : ""
-                        color: Theme.selBg
-                        font.family: Theme.font
-                        font.pixelSize: 10
-                    }
-
-                    Text {
-                        id: name
-
-                        anchors.left: parent.left
-                        anchors.leftMargin: 22
-                        anchors.bottom: parent.bottom
-                        anchors.bottomMargin: 7
-                        text: swatch.modelData.name.replace(/-/g, " ")
-                        color: p.fg
-                        font: menu.rowFont
-                    }
-
-                    Text {
-                        anchors.left: parent.left
-                        anchors.leftMargin: 22
-                        anchors.top: parent.top
+                        anchors.leftMargin: 6
+                        anchors.rightMargin: 6
                         anchors.topMargin: 6
-                        text: swatch.modelData.mode
-                        color: p.dim
-                        font.family: Theme.font
-                        font.pixelSize: 9
+                        height: menu.cardH - 28
+                        color: p.bg1
+                        border.width: 1
+                        border.color: p.border
+
+                        Rectangle {
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.top: parent.top
+                            height: 10
+                            color: p.bg2
+                        }
+
+                        // the selected row: the accent, with text on it
+                        Rectangle {
+                            x: 4
+                            y: 15
+                            width: shot.width - 8
+                            height: 7
+                            color: p.sel
+
+                            Rectangle {
+                                x: 3
+                                y: 2
+                                width: Math.round(parent.width * 0.45)
+                                height: 3
+                                color: p.selFg
+                            }
+                        }
+
+                        // two lines of body text
+                        Rectangle {
+                            x: 4
+                            y: 27
+                            width: Math.round((shot.width - 8) * 0.65)
+                            height: 3
+                            color: p.fg2
+                        }
+
+                        Rectangle {
+                            x: 4
+                            y: 33
+                            width: Math.round((shot.width - 8) * 0.45)
+                            height: 3
+                            color: p.dim
+                        }
+                    }
+
+                    // the name; the active one is the accent frame and the
+                    // accent word, no marker needed
+                    Text {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 7
+                        anchors.right: parent.right
+                        anchors.rightMargin: 6
+                        anchors.bottom: parent.bottom
+                        anchors.bottomMargin: 3
+                        text: card.modelData.name.replace(/-/g, " ")
+                        color: card.active ? p.sel : p.fg
+                        elide: Text.ElideRight
+                        font: menu.rowFont
                     }
 
                     MouseArea {
@@ -152,8 +175,8 @@ Menu {
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
-                            menu.selected = swatch.index;
-                            menu.apply(swatch.modelData.name);
+                            menu.selected = card.index;
+                            menu.apply(card.modelData.name);
                         }
                     }
                 }
