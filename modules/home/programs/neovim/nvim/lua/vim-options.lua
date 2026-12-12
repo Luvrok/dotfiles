@@ -11,6 +11,9 @@ o.cursorline = true
 o.signcolumn = "yes"
 o.showmode = false
 o.laststatus = 3 -- one statusline for all windows
+-- no empty command line under the statusline, it grows when there is a
+-- message or a : command
+o.cmdheight = 0
 o.scrolloff = 10
 o.wrap = true
 o.breakindent = true
