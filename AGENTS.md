@@ -127,7 +127,10 @@ is the list the font menu offers next to `font.family`; `font-apply` switches
 kitty, the menus, the x resources and the gtk font live, qt follows on the next
 start (its font is in the theme's qt6ct.conf). The bar keeps
 `dotfiles.appearance.barFont` (OpenMono) whatever the font menu picks, so its
-icons and 24 px text look the same in every font.
+icons and 24 px text look the same in every font. A menu pick is kept in the
+state links; the home-manager activation keeps it across boots and routine
+switches and replaces it only when the configured default changes (the
+`hypr-theme-configured`/`hypr-font-configured` files hold the last default).
 
 The desktop network is in `modules/nixos/desktop/network.nix`: systemd-networkd
 plus iwd, the wired `enp14s0` with DHCP and route metric 100, `wlan0` with 600,
@@ -602,15 +605,17 @@ but if it fails to bind, `systemctl restart nginx` after xray is active.
 - the theme menu is `mod+a` then `y` (`quickshell/menus/Themes.qml`), the font
   menu `mod+a` then `f` (`menus/Fonts.qml`). they run `theme-apply` and
   `font-apply`, which repoint `~/.local/state/hypr-theme` and
-  `~/.local/state/hypr-font` and rewrite the json under `~/.cache`; the bar and
-  menus (FileView), the hyprland borders, `color-scheme`/icon theme, the gtk
-  apps (dconf), kitty (SIGUSR1), the x resources and the running neovims
-  (server socket, `User DesktopTheme`) change at once. qt follows on its next
-  start, its palette and font live in the theme's qt6ct.conf. the pick lasts
-  until the next rebuild (activation and `hyprland.lua` restore the configured
-  theme and font); to keep it, set `dotfiles.appearance.theme` or
-  `font.family` in the host config. the browser is textfoxy's own theme,
-  `theme-apply` does not touch it.
+  `~/.local/state/hypr-font` and rewrite the json under `~/.cache`; the bar's
+  colors and the menus (FileView), the hyprland borders, `color-scheme`/icon
+  theme, the gtk apps (dconf), kitty (SIGUSR1), the x resources and the running
+  neovims (server socket, `User DesktopTheme`) change at once. qt follows on
+  its next start, its palette and font live in the theme's qt6ct.conf. the pick
+  survives boots and routine switches: the activation keeps the state link
+  when it differs from the default recorded in `hypr-theme-configured` and
+  `hypr-font-configured`, and applies a new default only when
+  `dotfiles.appearance.theme` or `font.family` changes. to force the configured
+  default, remove the state link or pick the default from the menu. the browser
+  is textfoxy's own theme, `theme-apply` does not touch it.
 - the dconf profile locks the gtk theme and the cursor only; the icon theme,
   the font and `color-scheme` are defaults in the user database, because
   `theme-apply` and `font-apply` write them with `gsettings` (a locked key
