@@ -65,17 +65,18 @@ ShellRoot {
         if (same)
             return;
         menuScreen = screen ?? Hypr.focusedScreen();
-        menuParent = "";
+        // q goes to the tools list from any menu the keybinds open directly
+        menuParent = name === "tools" ? "" : "tools";
         menuAnchor = anchor ?? -1;
         menu = name;
     }
 
     // another menu on the same monitor, later: the one asking is unloaded.
-    // parent: the menu its q goes back to
+    // parent: the menu its q goes back to, tools when none is named
     function swap(name, parent) {
         Qt.callLater(() => {
             menu = "";
-            menuParent = parent ?? "";
+            menuParent = (parent ?? "") !== "" ? parent : name === "tools" ? "" : "tools";
             menu = name;
         });
     }
@@ -296,61 +297,77 @@ ShellRoot {
         WallMenu {
             screen: shell.menuScreen
             onDone: shell.close("wall")
+            onToMain: shell.swap("tools")
         }
     }
     LazyLoader {
         active: shell.menu === "run"
         Run {
             screen: shell.menuScreen
+            parentMenu: shell.menuParent
             onDone: shell.close("run")
+            onGoTo: name => shell.swap(name)
         }
     }
     LazyLoader {
         active: shell.menu === "clip"
         Clip {
             screen: shell.menuScreen
+            parentMenu: shell.menuParent
             onDone: shell.close("clip")
+            onGoTo: name => shell.swap(name)
         }
     }
     LazyLoader {
         active: shell.menu === "librewolf"
         Librewolf {
             screen: shell.menuScreen
+            parentMenu: shell.menuParent
             onDone: shell.close("librewolf")
+            onGoTo: name => shell.swap(name)
         }
     }
     LazyLoader {
         active: shell.menu === "nix"
         Nix {
             screen: shell.menuScreen
+            parentMenu: shell.menuParent
             onDone: shell.close("nix")
+            onGoTo: name => shell.swap(name)
         }
     }
     LazyLoader {
         active: shell.menu === "power"
         Power {
             screen: shell.menuScreen
+            parentMenu: shell.menuParent
             onDone: shell.close("power")
+            onGoTo: name => shell.swap(name)
         }
     }
     LazyLoader {
         active: shell.menu === "bluetooth"
         Bluetooth {
             screen: shell.menuScreen
+            parentMenu: shell.menuParent
             onDone: shell.close("bluetooth")
+            onGoTo: name => shell.swap(name)
         }
     }
     LazyLoader {
         active: shell.menu === "pass"
         Pass {
             screen: shell.menuScreen
+            parentMenu: shell.menuParent
             onDone: shell.close("pass")
+            onGoTo: name => shell.swap(name)
         }
     }
     LazyLoader {
         active: shell.menu === "kill"
         Kill {
             screen: shell.menuScreen
+            parentMenu: shell.menuParent
             onDone: shell.close("kill")
             onGoTo: name => shell.swap(name)
         }
@@ -359,6 +376,7 @@ ShellRoot {
         active: shell.menu === "processes"
         Processes {
             screen: shell.menuScreen
+            parentMenu: shell.menuParent
             onDone: shell.close("processes")
             onGoTo: name => shell.swap(name)
         }
@@ -367,6 +385,7 @@ ShellRoot {
         active: shell.menu === "audio"
         Audio {
             screen: shell.menuScreen
+            parentMenu: shell.menuParent
             onDone: shell.close("audio")
             // p: the player
             onGoTo: name => shell.swap(name)
@@ -385,7 +404,9 @@ ShellRoot {
         active: shell.menu === "wifi"
         Wifi {
             screen: shell.menuScreen
+            parentMenu: shell.menuParent
             onDone: shell.close("wifi")
+            onGoTo: name => shell.swap(name)
         }
     }
     // the theme menu picked one: close the menu, then run theme-apply. a
@@ -415,8 +436,10 @@ ShellRoot {
         active: shell.menu === "llama"
         LlamaStatus {
             screen: shell.menuScreen
+            parentMenu: shell.menuParent
             anchorX: shell.menuAnchor
             onDone: shell.close("llama")
+            onGoTo: name => shell.swap(name)
         }
     }
 
@@ -424,8 +447,10 @@ ShellRoot {
         active: shell.menu === "theme"
         Themes {
             screen: shell.menuScreen
+            parentMenu: shell.menuParent
             onPicked: name => shell.applyTheme(name)
             onDone: shell.close("theme")
+            onGoTo: name => shell.swap(name)
         }
     }
 
@@ -453,14 +478,17 @@ ShellRoot {
         active: shell.menu === "font"
         Fonts {
             screen: shell.menuScreen
+            parentMenu: shell.menuParent
             onPicked: name => shell.applyFont(name)
             onDone: shell.close("font")
+            onGoTo: name => shell.swap(name)
         }
     }
     LazyLoader {
         active: shell.menu === "system"
         System {
             screen: shell.menuScreen
+            parentMenu: shell.menuParent
             onDone: shell.close("system")
             onGoTo: name => shell.swap(name)
         }
@@ -469,14 +497,18 @@ ShellRoot {
         active: shell.menu === "calendar"
         Calendar {
             screen: shell.menuScreen
+            parentMenu: shell.menuParent
             onDone: shell.close("calendar")
+            onGoTo: name => shell.swap(name)
         }
     }
     LazyLoader {
         active: shell.menu === "notifications"
         Notifications {
             screen: shell.menuScreen
+            parentMenu: shell.menuParent
             onDone: shell.close("notifications")
+            onGoTo: name => shell.swap(name)
         }
     }
     LazyLoader {
@@ -509,7 +541,9 @@ ShellRoot {
         active: shell.menu === "record"
         Record {
             screen: shell.menuScreen
+            parentMenu: shell.menuParent
             onDone: shell.close("record")
+            onGoTo: name => shell.swap(name)
         }
     }
     LazyLoader {
@@ -552,7 +586,9 @@ ShellRoot {
         active: shell.menu === "windows"
         Windows {
             screen: shell.menuScreen
+            parentMenu: shell.menuParent
             onDone: shell.close("windows")
+            onGoTo: name => shell.swap(name)
         }
     }
     // jarvis (Luvrok/jarvis), it says "jarvis is off" without its daemon
@@ -560,14 +596,18 @@ ShellRoot {
         active: shell.menu === "jarvis" && Features.jarvis
         Jarvis {
             screen: shell.menuScreen
+            parentMenu: shell.menuParent
             onDone: shell.close("jarvis")
+            onGoTo: name => shell.swap(name)
         }
     }
     LazyLoader {
         active: shell.menu === "keys"
         Keys {
             screen: shell.menuScreen
+            parentMenu: shell.menuParent
             onDone: shell.close("keys")
+            onGoTo: name => shell.swap(name)
         }
     }
     LazyLoader {

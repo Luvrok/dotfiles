@@ -107,7 +107,7 @@ Menu {
     note: stats ? `${stats.model} · ${stats.cores} cores · ${stats.threads} threads · linux ${stats.kernel}` : ""
     menuWidth: ch(104)
     lines: 0
-    hints: [["p", "processes"], ["esc", "close"]]
+    hints: [["p", "processes"], ...upHint, ["esc", "close"]]
 
     body: Component {
         Item {

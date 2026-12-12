@@ -59,6 +59,7 @@ Menu {
     readonly property real barW: menu.ch(13)
     hints: [
         ...(model.model !== "" ? [["u", model.unloading ? "unloading…" : "unload"]] : []),
+        ...upHint,
         ["esc", "close"]
     ]
 

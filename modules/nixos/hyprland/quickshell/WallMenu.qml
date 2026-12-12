@@ -15,6 +15,8 @@ PanelWindow {
     id: root
 
     signal done()
+    // q in the strip or the grid: back to the tools list
+    signal toMain()
 
     readonly property int count: Wall.files.length
     // 5 wide, the middle slot is the pick; 7 slots so a step has a cell to
@@ -338,8 +340,10 @@ PanelWindow {
                     root.askDelete();
                 else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter)
                     root.takeGrid();
-                else if (e.key === Qt.Key_Escape || Kb.key(e, "q"))
+                else if (e.key === Qt.Key_Escape)
                     root.done();
+                else if (Kb.key(e, "q"))
+                    root.toMain();
                 else
                     return;
                 e.accepted = true;
@@ -361,8 +365,10 @@ PanelWindow {
                 root.askDelete();
             else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter)
                 root.take();
-            else if (e.key === Qt.Key_Escape || Kb.key(e, "q"))
+            else if (e.key === Qt.Key_Escape)
                 root.done();
+            else if (Kb.key(e, "q"))
+                root.toMain();
             else
                 return;
             e.accepted = true;
@@ -542,6 +548,7 @@ PanelWindow {
                     ["s", Wall.photos ? "video" : "photo"],
                     ["d", "delete"],
                     ["tab", "grid"],
+                    ["q", "tools"],
                     ["esc", "close"]
                 ]
             }
@@ -700,6 +707,7 @@ PanelWindow {
                     ["s", Wall.photos ? "video" : "photo"],
                     ["d", "delete"],
                     ["tab", "strip"],
+                    ["q", "tools"],
                     ["esc", "close"]
                 ]
             }

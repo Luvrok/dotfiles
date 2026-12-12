@@ -340,7 +340,7 @@ Menu {
     note: sendingPage ? (sendInput ? "also goes here; apps record from the default input (orange)" : "also plays here; the default output stays, the wire sticks") : ""
     lines: 0
     menuWidth: ch(88)
-    hints: sendingPage ? [["j/k", "move"], ["enter", "wire / unwire"], ["h", "back"], ["esc", "close"]] : [["j/k", "move"], ["h/l", "volume"], ["0-9", "level"], ["m", "mute"], ["enter", kindOf(picked ?? {}) === "app" || kindOf(picked ?? {}) === "rec" ? "mute" : "default"], ...(kindOf(picked ?? {}) === "app" || kindOf(picked ?? {}) === "in" ? [["s", "send"]] : []), ["p", "player"], ["esc", "close"]]
+    hints: sendingPage ? [["j/k", "move"], ["enter", "wire / unwire"], ["h", "back"], ...upHint, ["esc", "close"]] : [["j/k", "move"], ["h/l", "volume"], ["0-9", "level"], ["m", "mute"], ["enter", kindOf(picked ?? {}) === "app" || kindOf(picked ?? {}) === "rec" ? "mute" : "default"], ...(kindOf(picked ?? {}) === "app" || kindOf(picked ?? {}) === "in" ? [["s", "send"]] : []), ["p", "player"], ...upHint, ["esc", "close"]]
     // the targets it goes to, a remembered one too
     active: sendingPage ? targets.map((t, i) => AudioSends.isOn(sending ? nodesOf(sending) : [], t.node, sendApp) ? i : -1).filter(i => i >= 0) : []
     body: sendingPage ? null : mixer

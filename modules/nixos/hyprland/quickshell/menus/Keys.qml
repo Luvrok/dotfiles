@@ -171,7 +171,7 @@ Menu {
     lines: 0
     bodyUnder: true
     menuWidth: columns * colW + columns - 1 + 2
-    hints: input ? [["enter", "list"], ["tab", "list"], ["esc", "close"]] : [["h/l", "page"], ["/", "search"], ...(text !== "" ? [["q", "clear"]] : []), ["esc", "close"]]
+    hints: input ? [["enter", "list"], ["tab", "list"], ["esc", "close"]] : [["h/l", "page"], ["/", "search"], ...(text !== "" ? [["q", "clear"]] : upHint), ["esc", "close"]]
 
     keys: e => {
         const k = e.key;
@@ -187,9 +187,8 @@ Menu {
             go(n);
         else if (key(e, "q") && text !== "")
             closeSearch(false);
-        else if (key(e, "q"))
-            cancel();
         else
+            // the empty q is menu's: it goes back to the parent menu
             return false;
         return true;
     }

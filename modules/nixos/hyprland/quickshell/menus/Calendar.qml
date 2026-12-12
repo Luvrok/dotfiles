@@ -71,7 +71,7 @@ Menu {
     status: `${["mon", "tue", "wed", "thu", "fri", "sat", "sun"][(cursor.getDay() + 6) % 7]} ${cursor.getDate()} ${monthNames[cursor.getMonth()].slice(0, 3)} · week ${week(cursor)}`
     lines: 0
     menuWidth: year ? ch(74) : ch(40)
-    hints: year ? [["h/j/k/l", "month"], ["n/p", "year"], ["enter", "open"], ["t", "today"], ["esc", "close"]] : [["h/j/k/l", "day"], ["n/p", "month"], ["y", "year"], ["t", "today"], ["esc", "close"]]
+    hints: year ? [["h/j/k/l", "month"], ["n/p", "year"], ["enter", "open"], ["t", "today"], ...upHint, ["esc", "close"]] : [["h/j/k/l", "day"], ["n/p", "month"], ["y", "year"], ["t", "today"], ...upHint, ["esc", "close"]]
 
     keys: e => {
         const k = e.key;
