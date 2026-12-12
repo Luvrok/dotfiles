@@ -69,8 +69,9 @@ in
   fontSize = 11;
 
   # the theme of the session (modules/nixos/appearance), the one the editor
-  # uses; the tools menu (mod+a, y) can try others until the next rebuild
-  dotfiles.appearance.theme = "cursor";
+  # uses; the tools menu (mod+a, y) can try others, and a pick survives boots
+  # and switches until the configured default changes
+  dotfiles.appearance.theme = "gruvbox-dark";
 
   # the strips at 120 Hz track the memory clock changes during scanout.
   # 0x20000 disables subvp and the firmware assisted mclk switch (FAMS),

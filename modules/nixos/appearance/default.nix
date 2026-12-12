@@ -225,7 +225,14 @@ let
   };
   # the fonts the menu offers. each is one directory with what the live
   # switch needs: the kitty line, the xresources line, a json for quickshell
-  fontList = lib.unique ([ cfg.font.family ] ++ cfg.fonts);
+  # the bar's fixed face stays in the menu even when it is not the family
+  fontList = lib.unique (
+    [
+      cfg.font.family
+      cfg.barFont
+    ]
+    ++ cfg.fonts
+  );
   mkFont =
     name:
     pkgs.runCommandLocal "hypr-font" { } ''
@@ -297,7 +304,7 @@ in
   options.dotfiles.appearance = {
     font.family = lib.mkOption {
       type = lib.types.str;
-      default = "OpenMono Nerd";
+      default = "JetBrainsMono Nerd Font";
       description = "the one font family of the desktop: terminal, editor, menus and apps; the bar keeps barFont";
     };
 
@@ -324,7 +331,7 @@ in
     fontList = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       readOnly = true;
-      description = "font.family and the rest, unique";
+      description = "font.family, barFont and the rest, unique";
     };
 
     fontsRoot = lib.mkOption {
