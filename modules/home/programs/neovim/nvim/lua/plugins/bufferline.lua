@@ -7,6 +7,9 @@
 -- sets up, and again on every theme switch (User DesktopTheme)
 local build = function()
 	local look = require("theme")
+	-- gruvbox keeps the box greys the tabs were tuned on; the other schemes
+	-- take the desktop palette
+	local gruvbox = look.nvim() == "gruvbox"
 	local colors = {
 		accent = look.color("sel", "#d65d0e"),
 		on_accent = look.color("selFg", "#ebdbb2"),
@@ -14,8 +17,8 @@ local build = function()
 		dim = look.color("dim", "#928374"),
 		-- the boxes: light enough to show on the editor's background, or a
 		-- tab that isn't the current one has no box at all
-		box = look.color("bg2", "#2b2b2b"),
-		box_selected = look.color("bg3", "#3c3836"),
+		box = gruvbox and "#2b2b2b" or look.color("bg2", "#2b2b2b"),
+		box_selected = gruvbox and "#3c3836" or look.color("bg3", "#3c3836"),
 	}
 	-- bg NONE is the gap and the empty rest of the bar, a box has its own
 	local hl = function(fg, extra)

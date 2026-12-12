@@ -8,18 +8,21 @@ return {
 		local look = require("theme")
 
 		local function setup()
+			-- gruvbox keeps the greys the statusline was tuned on; the other
+			-- schemes take the desktop palette
+			local gruvbox = look.nvim() == "gruvbox"
 			local colors = {
 				accent = look.color("sel", "#d65d0e"),
 				accent_soft = look.color("sel", "#af3f05"),
 				accent_dim = look.color("bg3", "#8f3f1f"),
 
-				on_accent = look.color("selFg", "#ebdbb2"),
+				on_accent = gruvbox and "#ebdbb2" or look.color("selFg", "#ebdbb2"),
 				fg = look.color("fg", "#ebdbb2"),
 				dim = look.color("dim", "#928374"),
 
-				bg_l1 = look.color("bg1", "#121212"),
-				bg_l2 = look.color("bg", "#202020"),
-				bg_l3 = look.color("bg2", "#282828"),
+				bg_l1 = gruvbox and "#121212" or look.color("bg1", "#121212"),
+				bg_l2 = gruvbox and "#202020" or look.color("bg", "#202020"),
+				bg_l3 = gruvbox and "#282828" or look.color("bg2", "#282828"),
 
 				red = look.color("red", "#cc241d"),
 				green = look.color("green", "#98971a"),
