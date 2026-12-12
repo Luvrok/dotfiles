@@ -79,7 +79,6 @@ local function desktop()
 	hl("PmenuThumb", { bg = bg3 })
 	hl("StatusLine", { fg = fg, bg = bg2 })
 	hl("StatusLineNC", { fg = dim, bg = bg1 })
-	hl("WinSeparator", { fg = border })
 	hl("TabLine", { fg = dim, bg = bg1 })
 	hl("TabLineSel", { fg = fg, bg = bg2, bold = true })
 	hl("Directory", { fg = blue })
@@ -126,6 +125,13 @@ local function desktop()
 	hl("DiffText", { fg = orange, bold = true })
 end
 
+-- the splits are separated by a one-cell blank, not a bar: the colorscheme
+-- gives WinSeparator a background and fillchars.vert is a space, which reads
+-- as a grey strip between neo-tree and the buffer. set after every scheme
+local function separator()
+	vim.api.nvim_set_hl(0, "WinSeparator", { fg = "NONE", bg = "NONE" })
+end
+
 -- the mode indicator (modicator.nvim) in the palette too. set after the
 -- colorscheme, which clears every group
 local function modes()
@@ -148,6 +154,7 @@ function M.apply()
 	else
 		pcall(vim.cmd.colorscheme, theme.nvim)
 	end
+	separator()
 	modes()
 	vim.api.nvim_exec_autocmds("User", { pattern = "DesktopTheme" })
 end
