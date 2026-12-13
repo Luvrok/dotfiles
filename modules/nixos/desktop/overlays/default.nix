@@ -33,6 +33,12 @@ in
             --replace '~~/script-opts/memo-history.log' '~/.local/state/mpv/memo-history.log'
         '';
       };
+
+      # config.def.h from upstream v34; only the image-mode keys differ:
+      # h/l/j/k and the arrows change image, Shift+arrow pans
+      nsxiv = super.nsxiv.override {
+        conf = builtins.readFile ./nsxiv/config.def.h;
+      };
     })
     # inputs.lazygit.overlays.default
     # temporarily off: lazygit master needs go >= 1.26.7 and the flake builds
