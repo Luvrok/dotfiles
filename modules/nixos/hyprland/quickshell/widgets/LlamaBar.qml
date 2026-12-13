@@ -2,10 +2,9 @@ import QtQuick
 import Quickshell
 import qs
 
-// the local model in the bar: the glyph, and while it decodes its live
-// speed. dim while it sits in vram or no model is up, pulsing while it
-// loads, prefills or decodes; the menu under it has the detail. a click
-// opens that menu
+// the local engines in the bar: the glyph, and while one decodes its live
+// speed. dim while nothing is loaded, pulsing while an engine loads, prefills
+// or decodes; the menu under it has the detail. a click opens that menu
 Item {
     id: root
 
@@ -13,9 +12,14 @@ Item {
     // the left edge of the glyph on the screen, for the menu
     signal openAt(int x)
 
-    readonly property bool working: Llama.phase === "prefill" || Llama.phase === "decode"
-    readonly property bool pulsing: working || Llama.phase === "loading"
-    readonly property bool live: Llama.phase === "decode"
+    // either engine turns the glyph on: llama-swap or rustingstrata
+    readonly property bool llamaLive: Llama.phase === "decode"
+    readonly property bool strataLive: Strata.phase === "decode"
+    readonly property bool live: llamaLive || strataLive
+    // with both decoding at once (they should not) llama gets the number
+    readonly property double liveTps: llamaLive ? Llama.decodeTps : Strata.decodeTps
+    readonly property bool working: Llama.phase === "prefill" || Llama.phase === "decode" || Strata.phase === "prefill" || Strata.phase === "decode"
+    readonly property bool pulsing: working || Llama.phase === "loading" || Strata.phase === "loading"
 
     // always in the bar: the menu has the state even with no model up
     visible: true
@@ -26,13 +30,13 @@ Item {
     Row {
         id: row
         anchors.centerIn: parent
-        spacing: 3
+        spacing: root.live ? 3 : 0
 
         Text {
             id: glyph
 
             text: "\u{f09cb}"
-            color: Llama.phase === "decode" ? Theme.selBg : working ? Theme.fg : Theme.dim
+            color: root.live ? Theme.selBg : root.working ? Theme.fg : Theme.dim
             font.family: Theme.barFont
             font.pixelSize: Theme.barIconSize
             height: root.barHeight
@@ -63,14 +67,15 @@ Item {
         }
 
         // the live decode rate, the same 3 s window the menu shows; the
-        // request's final average (tg) is in the menu after it ends. a fixed
-        // width keeps the glyph from shifting while the number changes
+        // request's final average (tg) is in the menu after it ends. the
+        // width collapses with it: an invisible Text still takes its width
+        // and the row's spacing, which left a blank gap right of the glyph
         Text {
             id: speed
 
             visible: root.live
-            width: 60
-            text: `${Math.round(Llama.decodeTps)} t/s`
+            width: root.live ? 60 : 0
+            text: `${Math.round(root.liveTps)} t/s`
             color: Theme.selBg
             font.family: Theme.barFont
             font.pixelSize: Theme.barFontSize

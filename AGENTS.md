@@ -629,10 +629,12 @@ but if it fails to bind, `systemctl restart nginx` after xray is active.
   `theme-apply` and `font-apply` write them with `gsettings` (a locked key
   makes that write fail silently).
 - the llama bar glyph opens a menu under itself (`menus/LlamaStatus.qml`) with
-  the speeds, prefill, context and memory and an unload button. the numbers
-  come from the model's `/slots` and from the `llama-swap` journal, which
-  llama-server prints its `prompt processing` and `print_timing` lines into;
-  the user needs to read that unit in the journal.
+  the speeds, prefill, context and memory and an unload button. the glyph and
+  the menu cover both local engines: llama-swap, whose numbers come from the
+  model's `/slots` and the `llama-swap` journal (`prompt processing`,
+  `print_timing`), and the rustingstrata user service, whose numbers come from
+  its `/api/stats` (`quickshell/Strata.qml`). `s` or the tabs switch pages;
+  the bar shows the live rate of whichever one decodes.
 - `opencode`'s config is a store symlink; edit the module. `pi` overwrites
   `settings.json`/`mcp.json` on switch. Both use xray `10808`; loopback is
   direct.

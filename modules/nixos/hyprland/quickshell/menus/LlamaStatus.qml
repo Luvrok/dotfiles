@@ -9,7 +9,17 @@ import qs.widgets
 Menu {
     id: menu
 
-    readonly property var model: Llama
+    readonly property var llama: Llama
+    readonly property var strata: Strata
+    // llama-swap or rustingstrata, the two local engines
+    property string page: "llama"
+    readonly property bool hasStrata: strata.running
+    // the engine this page shows; strata falls back to llama once its tab goes
+    readonly property var eng: page === "strata" && strata.running ? strata : llama
+
+    // the menu may be open when the strata service stops
+    onHasStrataChanged: if (!hasStrata && page === "strata")
+        page = "llama"
 
     function tokens(n) {
         if (n >= 1000000)
@@ -33,7 +43,7 @@ Menu {
     }
 
     function state() {
-        switch (model.phase) {
+        switch (eng.phase) {
         case "loading":
             return "loading the weights";
         case "prefill":
@@ -42,17 +52,19 @@ Menu {
             return "generating";
         case "idle":
             return "loaded, idle";
+        case "unloaded":
+            return "unloaded, wakes on a message";
         default:
             return "off";
         }
     }
 
-    readonly property bool working: model.phase === "prefill" || model.phase === "decode" || model.phase === "loading"
+    readonly property bool working: eng.phase === "prefill" || eng.phase === "decode" || eng.phase === "loading"
 
-    title: "llama"
+    title: page === "strata" ? "strata" : "llama"
     icon: "\u{f09cb}"
-    status: model.model !== "" ? model.model : "off"
-    statusAccent: model.phase !== "off"
+    status: eng.model !== "" ? eng.model : page === "strata" && strata.running ? "no model" : "off"
+    statusAccent: eng.phase !== "off"
     lines: 0
     menuWidth: menu.ch(48)
     // the meters follow the font, like the system menu: a narrow face
@@ -60,20 +72,66 @@ Menu {
     readonly property real labelW: menu.ch(8) + 2
     readonly property real barW: menu.ch(13)
     hints: [
-        ...(model.model !== "" ? [["u", model.unloading ? "unloading…" : "unload"]] : []),
+        ...(eng.model !== "" ? [["u", eng.unloading ? "unloading…" : "unload"]] : []),
+        ...(hasStrata ? [["s", page === "strata" ? "llama" : "strata"]] : []),
         ...upHint,
         ["esc", "close"]
     ]
 
     keys: e => {
         if (key(e, "u")) {
-            model.unload();
+            eng.unload();
+            return true;
+        }
+        if (hasStrata && key(e, "s")) {
+            page = page === "strata" ? "llama" : "strata";
             return true;
         }
         return false;
     }
 
-    Component.onCompleted: show([])
+    Component.onCompleted: {
+        page = llama.model !== "" || !strata.running ? "llama" : "strata";
+        show([]);
+    }
+
+    // llama / strata, the menu's two pages. the active label is fg and has
+    // an orange underline
+    component Tab: Item {
+        id: tab
+
+        property string text: ""
+        property bool active: false
+        signal clicked
+
+        implicitWidth: label.implicitWidth
+        implicitHeight: label.implicitHeight + 8
+
+        Text {
+            id: label
+
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 5
+            text: tab.text
+            color: tab.active ? Theme.fg : Theme.dim
+            font.family: Theme.font
+            font.pixelSize: 10
+        }
+
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            height: 1
+            color: tab.active ? Theme.selBg : "transparent"
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: tab.clicked()
+        }
+    }
 
     // one of the two big cards at the top: the live number while the phase
     // runs, no data and the last request otherwise. the prefill card fills
@@ -187,6 +245,25 @@ Menu {
             bottomPadding: 10
             spacing: 9
 
+            // two engines, two pages; one label while strata is down
+            Row {
+                x: 12
+                spacing: 16
+                visible: menu.hasStrata
+
+                Tab {
+                    text: "llama"
+                    active: menu.page === "llama"
+                    onClicked: menu.page = "llama"
+                }
+
+                Tab {
+                    text: "strata"
+                    active: menu.page === "strata"
+                    onClicked: menu.page = "strata"
+                }
+            }
+
             // the short state line, small and out of the meters' way
             Row {
                 x: 12
@@ -217,26 +294,26 @@ Menu {
                 StatTile {
                     width: (parent.width - parent.spacing) / 2
                     label: "decode"
-                    live: menu.model.phase === "decode"
-                    value: menu.model.decodeTps.toFixed(1)
-                    sub: menu.model.phase === "decode" ? "live 3s" : menu.last(menu.model.lastDecodeTps, 1)
+                    live: menu.eng.phase === "decode"
+                    value: menu.eng.decodeTps.toFixed(1)
+                    sub: menu.eng.phase === "decode" ? "live 3s" : menu.last(menu.eng.lastDecodeTps, 1)
                 }
 
                 StatTile {
                     width: (parent.width - parent.spacing) / 2
                     label: "prefill"
-                    live: menu.model.phase === "prefill"
-                    value: `${Math.round(menu.model.prefillTps)}`
-                    sub: menu.model.phase === "prefill" ? `${Math.round(menu.model.prefillPct * 100)}%` : menu.last(menu.model.lastPromptTps, 0)
-                    progress: menu.model.phase === "prefill" ? menu.model.prefillPct : -1
+                    live: menu.eng.phase === "prefill"
+                    value: `${Math.round(menu.eng.prefillTps)}`
+                    sub: menu.eng.phase === "prefill" ? `${Math.round(menu.eng.prefillPct * 100)}%` : menu.last(menu.eng.lastPromptTps, 0)
+                    progress: menu.eng.phase === "prefill" ? menu.eng.prefillPct : -1
                 }
             }
 
             Meter {
                 width: lines.width
                 label: "context"
-                text: `${menu.tokens(menu.model.ctxUsed)} / ${menu.tokens(menu.model.ctxSize)}`
-                value: menu.model.ctxSize > 0 ? menu.model.ctxUsed / menu.model.ctxSize : -1
+                text: `${menu.tokens(menu.eng.ctxUsed)} / ${menu.tokens(menu.eng.ctxSize)}`
+                value: menu.eng.ctxSize > 0 ? menu.eng.ctxUsed / menu.eng.ctxSize : -1
                 reserve: true
                 labelWidth: menu.labelW
                 barWidth: menu.barW
@@ -246,8 +323,8 @@ Menu {
             Meter {
                 width: lines.width
                 label: "vram"
-                text: `${menu.bytes(menu.model.vramUsed)} / ${menu.bytes(menu.model.vramTotal)}`
-                value: menu.model.vramTotal > 0 ? menu.model.vramUsed / menu.model.vramTotal : -1
+                text: `${menu.bytes(menu.eng.vramUsed)} / ${menu.bytes(menu.eng.vramTotal)}`
+                value: menu.eng.vramTotal > 0 ? menu.eng.vramUsed / menu.eng.vramTotal : -1
                 reserve: true
                 labelWidth: menu.labelW
                 barWidth: menu.barW
@@ -258,10 +335,10 @@ Menu {
             // is the busy percent, and it slides over the one-second samples
             Meter {
                 width: lines.width
-                visible: menu.model.model !== ""
+                visible: menu.eng.model !== ""
                 label: "gpu"
-                text: `${menu.model.gpuBusy}%`
-                value: menu.model.gpuBusy / 100
+                text: `${menu.eng.gpuBusy}%`
+                value: menu.eng.gpuBusy / 100
                 thickness: 9
                 animation: 900
                 labelWidth: menu.labelW
@@ -272,8 +349,8 @@ Menu {
             Meter {
                 width: lines.width
                 label: "ram"
-                text: `${menu.bytes(menu.model.ramUsed)} / ${menu.bytes(menu.model.ramTotal)}`
-                value: menu.model.ramTotal > 0 ? menu.model.ramUsed / menu.model.ramTotal : -1
+                text: `${menu.bytes(menu.eng.ramUsed)} / ${menu.bytes(menu.eng.ramTotal)}`
+                value: menu.eng.ramTotal > 0 ? menu.eng.ramUsed / menu.eng.ramTotal : -1
                 reserve: true
                 labelWidth: menu.labelW
                 barWidth: menu.barW
@@ -284,7 +361,7 @@ Menu {
             Item {
                 width: lines.width
                 height: 36
-                visible: menu.model.model !== ""
+                visible: menu.eng.model !== ""
 
                 Rectangle {
                     anchors.fill: parent
@@ -292,14 +369,14 @@ Menu {
                     anchors.rightMargin: 12
                     anchors.topMargin: 6
                     anchors.bottomMargin: 4
-                    color: unloadMouse.containsMouse && !menu.model.unloading ? Theme.hover : "transparent"
+                    color: unloadMouse.containsMouse && !menu.eng.unloading ? Theme.hover : "transparent"
                     border.width: 1
-                    border.color: unloadMouse.containsMouse && !menu.model.unloading ? Theme.border : Theme.line
+                    border.color: unloadMouse.containsMouse && !menu.eng.unloading ? Theme.border : Theme.line
 
                     Text {
                         anchors.centerIn: parent
-                        text: menu.model.unloading ? "unloading…" : "unload model · u"
-                        color: menu.model.unloading ? Theme.dim : Theme.fg
+                        text: menu.eng.unloading ? "unloading…" : "unload model · u"
+                        color: menu.eng.unloading ? Theme.dim : Theme.fg
                         font: menu.rowFont
                     }
 
@@ -307,9 +384,9 @@ Menu {
                         id: unloadMouse
                         anchors.fill: parent
                         hoverEnabled: true
-                        enabled: !menu.model.unloading
+                        enabled: !menu.eng.unloading
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: menu.model.unload()
+                        onClicked: menu.eng.unload()
                     }
                 }
             }
