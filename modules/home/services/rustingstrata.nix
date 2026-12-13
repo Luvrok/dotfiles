@@ -1,8 +1,8 @@
 # RustingStrata is a server with its own chat page, so it runs as a user
 # service and the run menu only opens the page. nothing is loaded at start:
 # rustingstrata-router.toml names the models that opencode and the page pick
-# from, with the settings each load gets. the 2.5 GiB vram margin there keeps
-# the desktop, the browser and mpv out of its way
+# from, with the settings each load gets. the 1.5 GiB vram margin there is
+# headroom the desktop can grow into, not a reservation
 { pkgs, ... }:
 
 {
@@ -22,6 +22,12 @@
       Environment = [ "STRATA_NO_UPDATE_CHECK=1" ];
       Restart = "on-failure";
       RestartSec = 2;
+      # the expert threads and the disk reads must not outrank the desktop:
+      # the gpu has no such knob, but a compositor waiting on a cpu thread or
+      # a page fault is what shows up as a stutter
+      Nice = 10;
+      IOSchedulingClass = "best-effort";
+      IOSchedulingPriority = 7;
     };
 
     Install.WantedBy = [ "default.target" ];

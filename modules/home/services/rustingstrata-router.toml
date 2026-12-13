@@ -5,8 +5,8 @@
 # found next to it. sections without mtp have no draft head, so mtp stays off
 ctx = 131072
 kv = "q8"
-chunk = 2048
-vram_margin = 2560
+chunk = 1024
+vram_margin = 1536
 
 # --- qwen4: moe, most experts stream from disk ---
 
