@@ -84,6 +84,24 @@ x-qwen-filters: &qwen-filters
         chat_template_kwargs:
           enable_thinking: false
 
+# qwen4's template takes reasoning_effort (xhigh, high, low, off); the aliases
+# are for clients without an effort switch. qwen3.8 keeps enable_thinking only
+x-qwen4-filters: &qwen4-filters
+  filters:
+    setParamsByID:
+      "${MODEL_ID}:no-think":
+        temperature?: 0.7
+        top_p?: 0.8
+        presence_penalty?: 1.5
+        chat_template_kwargs:
+          enable_thinking: false
+      "${MODEL_ID}:low":
+        chat_template_kwargs:
+          reasoning_effort: "low"
+      "${MODEL_ID}:xhigh":
+        chat_template_kwargs:
+          reasoning_effort: "xhigh"
+
 # jarvis never thinks, whatever a request asks for: it only talks, and
 # thinking would come before the first spoken word. --reasoning off in each
 # jarvis cmd does it on the server, this for the requests
@@ -216,11 +234,11 @@ models:
   # rocm on this card (102 vs 66 t/s on qwen4-fast), and mtp drafts add about
   # 20% on top (123 t/s). the mmproj stays on the gpu: it costs 0.86 GiB, and
   # the 4-bit variants are already at the ceiling (96k peaks at 15.7 of 16
-  # GiB), so 131k plus the projector moves ~1 GiB of experts to ram through
-  # --fit. vision is faster, decode a little slower. the engram shard is the
-  # second file and stays file-backed on the ssd; -m takes the first shard,
-  # llama.cpp opens the second itself. --moe-cache-mib keeps hot experts on
-  # the gpu for the variants that spill
+  # GiB). --fit moves only expert tensors to the cpu (fit.cpp builds
+  # -ot blk.N.ffn_*_exps=CPU), so attention and DeltaNet stay on the gpu. the
+  # engram shard is the second file: -ot pins the per-layer table to the cpu,
+  # and lazy-mode (auto for tensors over 4 GiB) reads its rows from the file.
+  # --moe-cache-mib keeps hot experts on the gpu for the variants that spill
   "qwen4":
     description: "Qwen4-35B-A3B UD-Q3_K_XL, Vulkan, 128K. Vision, 3B active."
     cmd: |
@@ -230,14 +248,17 @@ models:
       --image-min-tokens 1024
       --ctx-size 131072
       -fa on --cache-type-k q4_0 --cache-type-v q4_0
+      -ot per_layer_token_embd=CPU
       --moe-cache-mib 2048
       --spec-type draft-mtp,ngram-mod --spec-draft-n-max 2
       --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0 --presence-penalty 0
-    <<: *qwen-filters
+    <<: *qwen4-filters
 
   # the 4-bit picks: iq4_xs for coding, q4_k_xl for quality. both reuse the
   # engram shard of qwen4 through a hardlink after the move, so only the
-  # first shard is downloaded
+  # first shard is downloaded. with the experts in ram every extra draft is
+  # another expert read, and depth 2 accepted only 0.37-0.58 here, so the
+  # q4_k_xl pair and the uncensored pair draft one token
   "qwen4-coding":
     description: "Qwen4-35B-A3B UD-IQ4_XS, Vulkan, 128K. Coding, 4-bit."
     cmd: |
@@ -247,10 +268,11 @@ models:
       --image-min-tokens 1024
       --ctx-size 131072
       -fa on --cache-type-k q4_0 --cache-type-v q4_0
+      -ot per_layer_token_embd=CPU
       --moe-cache-mib 2048
       --spec-type draft-mtp,ngram-mod --spec-draft-n-max 2
       --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0 --presence-penalty 0
-    <<: *qwen-filters
+    <<: *qwen4-filters
 
   "qwen4-q4":
     description: "Qwen4-35B-A3B UD-Q4_K_XL, Vulkan, 128K. Best 4-bit quality."
@@ -261,10 +283,11 @@ models:
       --image-min-tokens 1024
       --ctx-size 131072
       -fa on --cache-type-k q4_0 --cache-type-v q4_0
+      -ot per_layer_token_embd=CPU
       --moe-cache-mib 2048
-      --spec-type draft-mtp,ngram-mod --spec-draft-n-max 2
+      --spec-type draft-mtp,ngram-mod --spec-draft-n-max 1
       --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0 --presence-penalty 0
-    <<: *qwen-filters
+    <<: *qwen4-filters
 
   # 256k is ~2.4 GiB of kv with the mtp head, 1.2 GiB more than 131k. at
   # 262k depth the 512k build did 345 t/s prefill and 16 t/s decode; this
@@ -278,10 +301,11 @@ models:
       --image-min-tokens 1024
       --ctx-size 262144
       -fa on --cache-type-k q4_0 --cache-type-v q4_0
+      -ot per_layer_token_embd=CPU
       --moe-cache-mib 2048
-      --spec-type draft-mtp,ngram-mod --spec-draft-n-max 2
+      --spec-type draft-mtp,ngram-mod --spec-draft-n-max 1
       --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0 --presence-penalty 0
-    <<: *qwen-filters
+    <<: *qwen4-filters
 
   # the uncensored qwen4 at the same quality tier as qwen4-q4: atomic chat's
   # abliteration has no q4_k_xl, q4_k_m is its top 4-bit. the mtp head and
@@ -301,10 +325,11 @@ models:
       --image-min-tokens 1024
       --ctx-size 131072
       -fa on --cache-type-k q4_0 --cache-type-v q4_0
+      -ot per_layer_token_embd=CPU
       --moe-cache-mib 2048
-      --spec-type draft-mtp,ngram-mod --spec-draft-n-max 2
+      --spec-type draft-mtp,ngram-mod --spec-draft-n-max 1
       --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0 --presence-penalty 0
-    <<: *qwen-filters
+    <<: *qwen4-filters
 
   # the same 256k allocation as qwen4-q4-256k. the second shard is 2.6 GB
   # larger and stays file-backed, so page cache pressure is a little higher
@@ -317,10 +342,11 @@ models:
       --image-min-tokens 1024
       --ctx-size 262144
       -fa on --cache-type-k q4_0 --cache-type-v q4_0
+      -ot per_layer_token_embd=CPU
       --moe-cache-mib 2048
-      --spec-type draft-mtp,ngram-mod --spec-draft-n-max 2
+      --spec-type draft-mtp,ngram-mod --spec-draft-n-max 1
       --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0 --presence-penalty 0
-    <<: *qwen-filters
+    <<: *qwen4-filters
 
   # the fast pick: iq3_xxs is 17.2 GB, so about 1.3 GB of experts spill;
   # the moe cache keeps the hot ones on the card. the mmproj stays on the gpu
@@ -334,10 +360,11 @@ models:
       --image-min-tokens 1024
       --ctx-size 131072
       -fa on --cache-type-k q4_0 --cache-type-v q4_0
+      -ot per_layer_token_embd=CPU
       --moe-cache-mib 2048
       --spec-type draft-mtp,ngram-mod --spec-draft-n-max 2
       --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0 --presence-penalty 0
-    <<: *qwen-filters
+    <<: *qwen4-filters
 
   # a 128k f16 kv cache made --fit push part of each gemma to the cpu: 56 t/s
   # for the 26b and the 12b alike (llama-bench, empty context: 129 for the
