@@ -2,10 +2,10 @@
 Type=Application
 Name=RustingStrata
 GenericName=LLM inference server
-Comment=Run GGUF models bigger than the VRAM, with a chat page
-Exec=rustingstrata serve --gpu --open
+Comment=Open the chat page (the engine runs as a user service)
+Exec=xdg-open http://127.0.0.1:8080/
 Icon=rustingstrata
 Terminal=false
-Categories=Development;Science;
+Categories=Development;
 Keywords=llm;gguf;ai;moe;local;
 StartupNotify=false

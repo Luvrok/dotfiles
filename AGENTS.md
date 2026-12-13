@@ -235,9 +235,11 @@ writes `lua/host.lua` from `local.repoDir`, so no lua file hardcodes a path.
   - `kitty`, `zsh` (p10k, fzf-tab, `hfget`, aliases), `yazi`, `git`, `gpg`,
     `mpv` (pinned mpv-config overlay, smartcut/smartskip/autosubsync), `element`,
     `thunderbird` ESR, `pi`, `opencode`.
-- `modules/home/services/`: `pass-secret-service`; `vault-git` commits the
-  Obsidian vault every 10 minutes (only if the vault is a git repo; excludes
-  `.obsidian/workspace*`, livesync data and `.trash`).
+- `modules/home/services/`: `pass-secret-service`; `rustingstrata` (the
+  MoE engine's user service, chat page on `127.0.0.1:8080`, the run menu entry
+  only opens the page); `vault-git` commits the Obsidian vault every 10 minutes
+  (only if the vault is a git repo; excludes `.obsidian/workspace*`, livesync
+  data and `.trash`).
 - `modules/home/default.nix`: `~/.local/bin` and `~/.local/media` links,
   `.Xresources`, cursor, termfilechooser config.
 
@@ -402,6 +404,7 @@ LAN-only; the firewalls are in §9.
 | desktop | local DoH | 127.0.0.1:3053 | browsers |
 | desktop/jedha | xray mixed | 127.0.0.1:10808 | client proxy |
 | desktop | llama-swap | 127.0.0.1:11434 | local models |
+| desktop | rustingstrata | 127.0.0.1:8080 | MoE engine + chat page, user service |
 | desktop | SearXNG | 127.0.0.1:11433 | web search |
 | desktop | FlareSolverr | 127.0.0.1:8191 | browser solver for mcp-searxng |
 | barnard | docs/notes MCP | 127.0.0.1:6280/6281 | read-only |
