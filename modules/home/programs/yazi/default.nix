@@ -272,7 +272,8 @@ in
         ];
         image = [
           {
-            run = "nsxiv %s";
+            # the clicked file first, then its folder, so the arrows walk the folder
+            run = "nsxiv %s1 %d1";
             orphan = true;
             desc = "nsxiv";
           }
