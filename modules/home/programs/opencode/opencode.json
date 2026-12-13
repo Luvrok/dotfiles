@@ -13,43 +13,106 @@
     "~/HOME/wizzard/Holocron/memory/wiki/overview.md"
   ],
   "_comment": "llama-swap: the local models, the same as pi/models.json (ids, contexts from modules/nixos/llama-swap/config.yaml)",
-  "provider": {
+  "providers": {
     "llama-swap": {
-      "npm": "@ai-sdk/openai-compatible",
       "name": "llama-swap (local)",
-      "options": {
+      "package": "aisdk:@ai-sdk/openai-compatible",
+      "settings": {
         "baseURL": "http://127.0.0.1:11434/v1",
         "apiKey": "none"
       },
       "models": {
         "inkling": {
           "name": "Inkling 2 Mini",
-          "tool_call": true,
-          "limit": { "context": 131072, "output": 32768 }
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 131072,
+            "output": 32768
+          }
         },
         "inkling-uncensored": {
           "name": "Inkling 2 Mini uncensored",
-          "tool_call": true,
-          "limit": { "context": 131072, "output": 32768 }
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 131072,
+            "output": 32768
+          }
         },
         "qwen-coding": {
           "name": "Qwen3.8 27B coding",
-          "tool_call": true,
-          "limit": { "context": 65536, "output": 32768 }
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 65536,
+            "output": 32768
+          }
         },
         "inkling-coding": {
           "name": "Inkling 2 Mini coding",
-          "tool_call": true,
-          "limit": { "context": 131072, "output": 32768 }
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 131072,
+            "output": 32768
+          }
         },
         "inkling-uncensored-coding": {
           "name": "Inkling 2 Mini uncensored coding",
-          "tool_call": true,
-          "limit": { "context": 98304, "output": 32768 }
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 98304,
+            "output": 32768
+          }
         },
         "qwen": {
           "name": "Qwen3.8 27B",
-          "tool_call": true,
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          },
           "limit": {
             "context": 98304,
             "output": 65536
@@ -57,7 +120,15 @@
         },
         "qwen-uncensored": {
           "name": "Qwen3.8 27B uncensored",
-          "tool_call": true,
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          },
           "limit": {
             "context": 98304,
             "output": 65536
@@ -65,12 +136,8 @@
         },
         "qwen-uncensored-vision": {
           "name": "Qwen3.8 27B uncensored vision",
-          "tool_call": true,
-          "limit": {
-            "context": 65536,
-            "output": 24576
-          },
-          "modalities": {
+          "capabilities": {
+            "tools": true,
             "input": [
               "text",
               "image"
@@ -78,74 +145,380 @@
             "output": [
               "text"
             ]
+          },
+          "limit": {
+            "context": 65536,
+            "output": 24576
           }
         },
         "qwen4": {
           "name": "Qwen4 35B-A3B",
-          "tool_call": true,
-          "limit": { "context": 131072, "output": 65536 },
-          "modalities": {
-            "input": ["text", "image"],
-            "output": ["text"]
-          }
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "supported": true,
+              "effort": [
+                "low",
+                "high",
+                "xhigh"
+              ]
+            }
+          },
+          "limit": {
+            "context": 131072,
+            "output": 65536
+          },
+          "variants": [
+            {
+              "id": "off",
+              "body": {
+                "reasoning_effort": "off"
+              }
+            },
+            {
+              "id": "low",
+              "body": {
+                "reasoning_effort": "low"
+              }
+            },
+            {
+              "id": "high",
+              "body": {
+                "reasoning_effort": "high"
+              }
+            },
+            {
+              "id": "xhigh",
+              "body": {
+                "reasoning_effort": "xhigh"
+              }
+            }
+          ]
         },
         "qwen4-coding": {
           "name": "Qwen4 35B-A3B coding",
-          "tool_call": true,
-          "limit": { "context": 131072, "output": 65536 },
-          "modalities": {
-            "input": ["text", "image"],
-            "output": ["text"]
-          }
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "supported": true,
+              "effort": [
+                "low",
+                "high",
+                "xhigh"
+              ]
+            }
+          },
+          "limit": {
+            "context": 131072,
+            "output": 65536
+          },
+          "variants": [
+            {
+              "id": "off",
+              "body": {
+                "reasoning_effort": "off"
+              }
+            },
+            {
+              "id": "low",
+              "body": {
+                "reasoning_effort": "low"
+              }
+            },
+            {
+              "id": "high",
+              "body": {
+                "reasoning_effort": "high"
+              }
+            },
+            {
+              "id": "xhigh",
+              "body": {
+                "reasoning_effort": "xhigh"
+              }
+            }
+          ]
         },
         "qwen4-q4": {
           "name": "Qwen4 35B-A3B quality",
-          "tool_call": true,
-          "limit": { "context": 131072, "output": 65536 },
-          "modalities": {
-            "input": ["text", "image"],
-            "output": ["text"]
-          }
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "supported": true,
+              "effort": [
+                "low",
+                "high",
+                "xhigh"
+              ]
+            }
+          },
+          "limit": {
+            "context": 131072,
+            "output": 65536
+          },
+          "variants": [
+            {
+              "id": "off",
+              "body": {
+                "reasoning_effort": "off"
+              }
+            },
+            {
+              "id": "low",
+              "body": {
+                "reasoning_effort": "low"
+              }
+            },
+            {
+              "id": "high",
+              "body": {
+                "reasoning_effort": "high"
+              }
+            },
+            {
+              "id": "xhigh",
+              "body": {
+                "reasoning_effort": "xhigh"
+              }
+            }
+          ]
         },
         "qwen4-q4-256k": {
           "name": "Qwen4 35B-A3B quality 256K",
-          "tool_call": true,
-          "limit": { "context": 262144, "output": 65536 },
-          "modalities": {
-            "input": ["text", "image"],
-            "output": ["text"]
-          }
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "supported": true,
+              "effort": [
+                "low",
+                "high",
+                "xhigh"
+              ]
+            }
+          },
+          "limit": {
+            "context": 262144,
+            "output": 65536
+          },
+          "variants": [
+            {
+              "id": "off",
+              "body": {
+                "reasoning_effort": "off"
+              }
+            },
+            {
+              "id": "low",
+              "body": {
+                "reasoning_effort": "low"
+              }
+            },
+            {
+              "id": "high",
+              "body": {
+                "reasoning_effort": "high"
+              }
+            },
+            {
+              "id": "xhigh",
+              "body": {
+                "reasoning_effort": "xhigh"
+              }
+            }
+          ]
         },
         "qwen4-uncensored": {
           "name": "Qwen4 35B-A3B uncensored quality",
-          "tool_call": true,
-          "limit": { "context": 131072, "output": 65536 },
-          "modalities": {
-            "input": ["text", "image"],
-            "output": ["text"]
-          }
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "supported": true,
+              "effort": [
+                "low",
+                "high",
+                "xhigh"
+              ]
+            }
+          },
+          "limit": {
+            "context": 131072,
+            "output": 65536
+          },
+          "variants": [
+            {
+              "id": "off",
+              "body": {
+                "reasoning_effort": "off"
+              }
+            },
+            {
+              "id": "low",
+              "body": {
+                "reasoning_effort": "low"
+              }
+            },
+            {
+              "id": "high",
+              "body": {
+                "reasoning_effort": "high"
+              }
+            },
+            {
+              "id": "xhigh",
+              "body": {
+                "reasoning_effort": "xhigh"
+              }
+            }
+          ]
         },
         "qwen4-uncensored-256k": {
           "name": "Qwen4 35B-A3B uncensored quality 256K",
-          "tool_call": true,
-          "limit": { "context": 262144, "output": 65536 },
-          "modalities": {
-            "input": ["text", "image"],
-            "output": ["text"]
-          }
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "supported": true,
+              "effort": [
+                "low",
+                "high",
+                "xhigh"
+              ]
+            }
+          },
+          "limit": {
+            "context": 262144,
+            "output": 65536
+          },
+          "variants": [
+            {
+              "id": "off",
+              "body": {
+                "reasoning_effort": "off"
+              }
+            },
+            {
+              "id": "low",
+              "body": {
+                "reasoning_effort": "low"
+              }
+            },
+            {
+              "id": "high",
+              "body": {
+                "reasoning_effort": "high"
+              }
+            },
+            {
+              "id": "xhigh",
+              "body": {
+                "reasoning_effort": "xhigh"
+              }
+            }
+          ]
         },
         "qwen4-fast": {
           "name": "Qwen4 35B-A3B fast",
-          "tool_call": true,
-          "limit": { "context": 131072, "output": 65536 },
-          "modalities": {
-            "input": ["text", "image"],
-            "output": ["text"]
-          }
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "supported": true,
+              "effort": [
+                "low",
+                "high",
+                "xhigh"
+              ]
+            }
+          },
+          "limit": {
+            "context": 131072,
+            "output": 65536
+          },
+          "variants": [
+            {
+              "id": "off",
+              "body": {
+                "reasoning_effort": "off"
+              }
+            },
+            {
+              "id": "low",
+              "body": {
+                "reasoning_effort": "low"
+              }
+            },
+            {
+              "id": "high",
+              "body": {
+                "reasoning_effort": "high"
+              }
+            },
+            {
+              "id": "xhigh",
+              "body": {
+                "reasoning_effort": "xhigh"
+              }
+            }
+          ]
         },
         "gemma-26b": {
           "name": "Gemma 4 26B-A4B",
-          "tool_call": true,
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          },
           "limit": {
             "context": 131072,
             "output": 65536
@@ -153,7 +526,15 @@
         },
         "gemma-12b": {
           "name": "Gemma 4 12B",
-          "tool_call": true,
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          },
           "limit": {
             "context": 131072,
             "output": 65536
@@ -161,7 +542,15 @@
         },
         "gpt-oss": {
           "name": "gpt-oss 20B",
-          "tool_call": true,
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          },
           "limit": {
             "context": 131072,
             "output": 65536

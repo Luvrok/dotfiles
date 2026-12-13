@@ -48,7 +48,7 @@ let
   keys = lib.filterAttrs (n: _: lib.hasPrefix "opencode/" n) (osConfig.sops.secrets or { });
   # context7 is an mcp server, not a provider: its key goes in a header below
   providers = lib.mapAttrs' (
-    n: s: lib.nameValuePair (lib.removePrefix "opencode/" n) { options.apiKey = "{file:${s.path}}"; }
+    n: s: lib.nameValuePair (lib.removePrefix "opencode/" n) { settings.apiKey = "{file:${s.path}}"; }
   ) (lib.filterAttrs (n: _: n != "opencode/context7") keys);
   # context7 without a key works too, on the free limit
   mcpHeaders = lib.optionalAttrs (keys ? "opencode/context7") {
@@ -56,12 +56,12 @@ let
   };
 
   # jq, not toJSON: nix sorts the keys, the permission rules are last-match-wins.
-  # the keys go next to the providers opencode.json has (llama-swap), a
+  # the keys go next to the provider opencode.json has (llama-swap), a
   # provider in both gets both
   settings = pkgs.runCommand "opencode.json" { nativeBuildInputs = [ pkgs.jq ]; } ''
     jq --argjson p ${lib.escapeShellArg (builtins.toJSON providers)} \
       --argjson m ${lib.escapeShellArg (builtins.toJSON mcpHeaders)} \
-      '.provider = ((.provider // {}) * $p) | .mcp = ((.mcp // {}) * $m) | del(._comment)' \
+      '.providers = ((.providers // {}) * $p) | .mcp = ((.mcp // {}) * $m) | del(._comment)' \
       ${./opencode.json} > $out
   '';
 in
