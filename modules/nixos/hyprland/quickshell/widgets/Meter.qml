@@ -16,6 +16,10 @@ Item {
     // the same on every line, so the bars line up
     property real labelWidth: 40
     property real barWidth: 160
+    // the bar's height: the hairline by default, thicker for a gauge
+    property int thickness: 3
+    // how long the fill takes to reach a new value, ms
+    property int animation: 400
     // a row without a bar keeps the value where the bars end, so a column of
     // meters lines up
     property bool reserve: false
@@ -36,8 +40,10 @@ Item {
         x: 12 + meter.labelWidth
         anchors.verticalCenter: parent.verticalCenter
         width: meter.barWidth
-        height: 3
-        color: Theme.line
+        height: meter.thickness
+        color: meter.thickness > 3 ? "transparent" : Theme.line
+        border.width: meter.thickness > 3 ? 1 : 0
+        border.color: Theme.line
 
         Rectangle {
             width: Math.round(track.width * Math.max(0, Math.min(1, meter.value)))
@@ -45,7 +51,7 @@ Item {
             color: Theme.selBg
             Behavior on width {
                 NumberAnimation {
-                    duration: 400
+                    duration: meter.animation
                     easing.type: Easing.OutCubic
                 }
             }

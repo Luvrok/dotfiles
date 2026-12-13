@@ -2,9 +2,10 @@ import QtQuick
 import Quickshell
 import qs
 
-// the local model in the bar: one glyph, no numbers. dim while it sits in
-// vram, pulsing while it loads, prefill or decodes; the menu under it has the
-// speeds, the prefill progress and the memory. a click opens that menu
+// the local model in the bar: the glyph, and while it decodes its live
+// speed. dim while it sits in vram or no model is up, pulsing while it
+// loads, prefills or decodes; the menu under it has the detail. a click
+// opens that menu
 Item {
     id: root
 
@@ -14,49 +15,74 @@ Item {
 
     readonly property bool working: Llama.phase === "prefill" || Llama.phase === "decode"
     readonly property bool pulsing: working || Llama.phase === "loading"
+    readonly property bool live: Llama.phase === "decode"
 
-    visible: Llama.phase !== "off"
-    implicitWidth: visible ? glyph.implicitWidth + 8 : 0
+    // always in the bar: the menu has the state even with no model up
+    visible: true
+    implicitWidth: row.implicitWidth + 8
     width: implicitWidth
     height: barHeight
 
-    Text {
-        id: glyph
-
+    Row {
+        id: row
         anchors.centerIn: parent
-        text: "\u{f09cb}"
-        color: Llama.phase === "decode" ? Theme.selBg : working ? Theme.fg : Theme.dim
-        font.family: Theme.barFont
-        font.pixelSize: Theme.barIconSize
-        verticalAlignment: Text.AlignVCenter
+        spacing: 3
 
-        Behavior on color {
-            ColorAnimation {
-                duration: 150
+        Text {
+            id: glyph
+
+            text: "\u{f09cb}"
+            color: Llama.phase === "decode" ? Theme.selBg : working ? Theme.fg : Theme.dim
+            font.family: Theme.barFont
+            font.pixelSize: Theme.barIconSize
+            height: root.barHeight
+            verticalAlignment: Text.AlignVCenter
+
+            Behavior on color {
+                ColorAnimation {
+                    duration: 150
+                }
+            }
+
+            SequentialAnimation on opacity {
+                running: root.pulsing
+                loops: Animation.Infinite
+                onRunningChanged: if (!running)
+                    glyph.opacity = 1
+                NumberAnimation {
+                    to: 0.35
+                    duration: 500
+                    easing.type: Easing.InOutSine
+                }
+                NumberAnimation {
+                    to: 1
+                    duration: 500
+                    easing.type: Easing.InOutSine
+                }
             }
         }
 
-        SequentialAnimation on opacity {
-            running: root.pulsing
-            loops: Animation.Infinite
-            onRunningChanged: if (!running)
-                glyph.opacity = 1
-            NumberAnimation {
-                to: 0.35
-                duration: 500
-                easing.type: Easing.InOutSine
-            }
-            NumberAnimation {
-                to: 1
-                duration: 500
-                easing.type: Easing.InOutSine
-            }
-        }
+        // the live decode rate, the same 3 s window the menu shows; the
+        // request's final average (tg) is in the menu after it ends. a fixed
+        // width keeps the glyph from shifting while the number changes
+        Text {
+            id: speed
 
-        MouseArea {
-            anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
-            onClicked: root.openAt(Math.round(root.mapToItem(null, 0, 0).x))
+            visible: root.live
+            width: 60
+            text: `${Math.round(Llama.decodeTps)} t/s`
+            color: Theme.selBg
+            font.family: Theme.barFont
+            font.pixelSize: Theme.barFontSize
+            height: root.barHeight
+            verticalAlignment: Text.AlignVCenter
+            horizontalAlignment: Text.AlignLeft
         }
+    }
+
+    MouseArea {
+        anchors.fill: parent
+        cursorShape: Qt.PointingHandCursor
+        onClicked: root.openAt(Math.round(root.mapToItem(null, 0, 0).x))
     }
 }

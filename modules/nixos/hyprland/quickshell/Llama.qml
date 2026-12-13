@@ -34,6 +34,10 @@ Singleton {
     // the decode of the current request: tokens so far and its live speed
     property int decoded: 0
     property double decodeTps: 0
+    // the server's own 3 s rate from the last print_timing line, and when
+    // it arrived: fresher than the /slots delta, so it wins while it is
+    property double logDecodeTps: 0
+    property double logDecodeAt: 0
     // the last finished request, from the log
     property double lastPromptTps: 0
     property double lastDecodeTps: 0
@@ -47,6 +51,8 @@ Singleton {
     property double vramTotal: 0
     property double ramUsed: 0
     property double ramTotal: 0
+    // the dgpu's busy percent, 0..100
+    property int gpuBusy: 0
 
     // the unload request is in flight
     property bool unloading: false
@@ -81,8 +87,11 @@ Singleton {
         prefillTps = 0;
         decoded = 0;
         decodeTps = 0;
+        logDecodeTps = 0;
+        logDecodeAt = 0;
         ctxSize = 0;
         ctxUsed = 0;
+        gpuBusy = 0;
         samples = [];
         // an unloaded model has no last request to show
         lastDecodeTps = 0;
@@ -112,6 +121,8 @@ Singleton {
             decodeTps = 0;
             lastDecodeTps = 0;
             lastPromptTps = 0;
+            ctxUsed = 0;
+            ctxSize = 0;
         }
         loading = active.state !== "ready";
         if (loading)
@@ -134,10 +145,17 @@ Singleton {
             const n = (Array.isArray(nt) ? nt[0]?.n_decoded : nt?.n_decoded) ?? 0;
             if (s.is_processing) {
                 busy = true;
+                // a new request: the previous request's tg_3s is not ours
+                if (n === 0 && phase !== "prefill") {
+                    logDecodeTps = 0;
+                    logDecodeAt = 0;
+                }
                 decoded = n;
-                ctxUsed = s.n_prompt_tokens ?? 0;
-            } else if ((s.n_prompt_tokens ?? 0) > 0) {
+                ctxUsed = (s.n_prompt_tokens ?? 0) + n;
+            } else if ((s.n_prompt_tokens ?? 0) > 0 && ctxUsed === 0) {
                 // the slot keeps the last request's context: the menu shows it
+                // until a new request starts; the generated tokens are kept
+                // from the last busy poll
                 ctxUsed = s.n_prompt_tokens;
             }
         }
@@ -145,6 +163,8 @@ Singleton {
             // the request is over, its speeds came from the log's lines
             decoded = 0;
             decodeTps = 0;
+            logDecodeTps = 0;
+            logDecodeAt = 0;
             samples = [];
             prefillPct = 0;
             prefillTps = 0;
@@ -156,12 +176,15 @@ Singleton {
         samples.push({ t: Date.now(), n: decoded });
         while (samples.length > 0 && Date.now() - samples[0].t > 5000)
             samples.shift();
-        decodeTps = rate(3);
+        // the server's tg_3s is the same 3 s window and covers a poll that
+        // came between two samples; fall back to the slot delta when it is old
+        decodeTps = logDecodeAt > 0 && Date.now() - logDecodeAt < 6000 ? logDecodeTps : rate(3);
     }
 
     // the server's lines in the journal: the prefill progress and rate of the
-    // running request, and the speeds it finished with. the tg (the average
-    // of the whole decode) is the number that counts, not tg_3s
+    // running request, and the speeds it finished with. tg is the average of
+    // the whole decode and becomes the menu's "last"; tg_3s is the server's
+    // own 3 s window and wins over the /slots delta while it is fresh
     function parseLog(line) {
         let m = line.match(/prompt processing, n_tokens =\s+\d+, progress = ([\d.]+), t =\s+[\d.]+ s \/ ([\d.]+) tokens per second/);
         if (m) {
@@ -180,6 +203,13 @@ Singleton {
             lastDecodeTps = parseFloat(m[1]);
             return;
         }
+        m = line.match(/print_timing:.*\btg_3s =\s+([\d.]+) t\/s/);
+        if (m) {
+            logDecodeTps = parseFloat(m[1]);
+            logDecodeAt = Date.now();
+            if (phase === "decode")
+                decodeTps = logDecodeTps;
+        }
         m = line.match(/print_timing:.*\btg =\s+([\d.]+) t\/s/);
         if (m)
             lastDecodeTps = parseFloat(m[1]);
@@ -191,6 +221,7 @@ Singleton {
         if (parts.length >= 2) {
             vramTotal = parseFloat(parts[0]);
             vramUsed = parseFloat(parts[1]);
+            gpuBusy = parts.length > 2 ? Math.max(0, Math.min(100, Math.round(parseFloat(parts[2])) || 0)) : 0;
         }
     }
 
@@ -262,10 +293,11 @@ Singleton {
         }
     }
 
-    // the gpu's vram and the system memory, every two seconds while it runs
+    // the gpu load, vram and the system memory: every second while a model
+    // is up, every two when none is, so the always-open menu has the memory
     Timer {
-        interval: 2000
-        running: root.model !== ""
+        interval: root.model !== "" ? 1000 : 2000
+        running: true
         repeat: true
         triggeredOnStart: true
         onTriggered: {
@@ -280,7 +312,7 @@ Singleton {
         command: [
             "sh",
             "-c",
-            "for f in /sys/class/drm/card*/device/mem_info_vram_total; do d=$(dirname \"$f\"); echo \"$(cat \"$f\") $(cat \"$d/mem_info_vram_used\")\"; done | sort -n | tail -1"
+            "for f in /sys/class/drm/card*/device/mem_info_vram_total; do d=$(dirname \"$f\"); echo \"$(cat \"$f\") $(cat \"$d/mem_info_vram_used\") $(cat \"$d/gpu_busy_percent\" 2>/dev/null || echo 0)\"; done | sort -n | tail -1"
         ]
         stdout: StdioCollector {
             id: vramOut

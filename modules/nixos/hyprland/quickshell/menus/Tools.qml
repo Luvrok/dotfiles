@@ -66,6 +66,12 @@ Menu {
             menu: "units"
         },
         {
+            key: "i",
+            name: "llama",
+            icon: "\u{f09cb}",
+            menu: "llama"
+        },
+        {
             key: "v",
             name: "switches",
             icon: "\u{f0521}",

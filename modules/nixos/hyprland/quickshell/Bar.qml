@@ -258,14 +258,14 @@ PanelWindow {
             rightPadding: 6
             leftPadding: 6
 
-            // the loaded local model: one glyph while it works, the menu
-            // under it has the numbers (widgets/LlamaBar.qml)
+            // the local model, always in the bar: the glyph, its live
+            // decode speed, the menu under it (widgets/LlamaBar.qml)
             LlamaBar {
                 id: llama
                 barHeight: bar.height
                 onOpenAt: x => bar.openMenuAt("llama", x)
             }
-            // also the left edge of the mcp buttons while no model is up
+            // also the left edge of the mcp buttons
             Sep {}
 
             // the manual notes/docs index updates (widgets/McpBar.qml)
