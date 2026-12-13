@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=RustingStrata
+GenericName=LLM inference server
+Comment=Run GGUF models bigger than the VRAM, with a chat page
+Exec=rustingstrata serve --gpu --open
+Icon=rustingstrata
+Terminal=false
+Categories=Development;Science;
+Keywords=llm;gguf;ai;moe;local;
+StartupNotify=false

@@ -62,6 +62,12 @@ rustPlatform.buildRustPackage {
       --suffix LD_LIBRARY_PATH : ${
         lib.makeLibraryPath [ vulkan-loader ]
       }:${addDriverRunpath.driverLink}/lib
+
+    # the run menu lists desktop entries, not PATH commands: the app starts
+    # its server and opens the chat page, a second start finds the port taken,
+    # opens the page and exits
+    install -Dm644 ${./rustingstrata.desktop} $out/share/applications/rustingstrata.desktop
+    install -Dm644 ${./rustingstrata.svg} $out/share/icons/hicolor/scalable/apps/rustingstrata.svg
   '';
 
   # upstream ci only builds: the test suite wants a model and a working gpu
