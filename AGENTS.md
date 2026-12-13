@@ -70,17 +70,22 @@ media/services and reaches the internet through xray to mos-eisley.
 - `nixpkgs-llama-cpp`, `llama-src`, `nixpkgs-sd` — the local AI stack. llama.cpp
   is built from `llama-src` with the llama snapshot's dependencies; ROCm targets
   only `gfx1101`; Vulkan is the other build. `llama-swap` follows the same snapshot.
+- `rustingstrata-src` — RustingStrata, the pure-Rust engine for MoE models that
+  do not fit in VRAM. Upstream has no flake, so the source is a `flake = false`
+  input and `modules/nixos/desktop/rustingstrata.nix` builds it from the
+  source's own `Cargo.lock` (no cargo hash to bump). Bump with
+  `nix flake update rustingstrata-src`.
 - `home-manager`, `disko`, `sops-nix`, `zapret-discord-youtube`, `textfoxy`,
   `voidsddm`, `lazygit`, `kodi`, `dispatch` (off), `chair-rental-bot`.
 
 The `pkgs` overlay adds the StoryTold craft AppImages (`photocraft` …
-`filmcraft`), `xray`, `llama-cpp-vulkan`, `llama-cpp-rocm`, `llama-swap`, and
-`stable-diffusion-cpp` (Vulkan). `pkgs-hypr` is a separate import with the
-quickshell peak-mono patch. `make_hm <user>` wires home-manager with the same
-`pkgs` and passes `inputs`, `system`, `videoDrivers`, `fontSize`.
+`filmcraft`), `xray`, `llama-cpp-vulkan`, `llama-cpp-rocm`, `llama-swap`,
+`rustingstrata`, and `stable-diffusion-cpp` (Vulkan). `pkgs-hypr` is a separate
+import with the quickshell peak-mono patch. `make_hm <user>` wires home-manager
+with the same `pkgs` and passes `inputs`, `system`, `videoDrivers`, `fontSize`.
 
 Outputs: `nixosConfigurations.{barnard,dash,kessel,mos-eisley,jedha}`,
-`packages.{llama-cpp-rocm,llama-cpp-vulkan}`, and
+`packages.{llama-cpp-rocm,llama-cpp-vulkan,rustingstrata}`, and
 `apps.update-craft-apps` (`nix run .#update-craft-apps` updates the AppImage
 versions/hashes in `modules/nixos/desktop/craft-apps.nix`).
 
@@ -651,6 +656,11 @@ but if it fails to bind, `systemctl restart nginx` after xray is active.
   tunnel.
 - `nixpkgs-hypr` is pinned; don't move the compositor/shell with a global
   update. The craft AppImages are updated by `nix run .#update-craft-apps`.
+- `rustingstrata` is a store build: its own `rustingstrata update` refuses to
+  replace the binary, the start notice says to use the package manager. Update
+  it with `nix flake update rustingstrata-src` and a rebuild. Downloaded models
+  and the kernel cache live in `~/.local/share/rusting_strata` and
+  `~/.cache/rusting_strata` (or under `--models-dir` / `XDG_*`).
 - Sops + git-crypt is double encryption for `secrets/**`; the working tree is
   plaintext, the git blob is encrypted. `git-crypt status` is the check.
 - The desktop keeps one link live: `network-link-boot` picks by the cable at

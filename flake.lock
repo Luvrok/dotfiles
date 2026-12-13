@@ -444,11 +444,28 @@
         "nixpkgs-hypr": "nixpkgs-hypr",
         "nixpkgs-llama-cpp": "nixpkgs-llama-cpp",
         "nixpkgs-sd": "nixpkgs-sd",
+        "rustingstrata-src": "rustingstrata-src",
         "sops-nix": "sops-nix",
         "textfoxy": "textfoxy",
         "voidsddm": "voidsddm",
         "xray": "xray",
         "zapret-discord-youtube": "zapret-discord-youtube"
+      }
+    },
+    "rustingstrata-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797177798,
+        "narHash": "sha256-R2IfQfA/c4QR/uuWISV3zRBZ1OeIQCh60rKrm+bQsFs=",
+        "owner": "RustingStudio",
+        "repo": "RustingStrata",
+        "rev": "1430b0515f5403d40064b119c18d6034b43e5dc7",
+        "type": "github"
+      },
+      "original": {
+        "owner": "RustingStudio",
+        "repo": "RustingStrata",
+        "type": "github"
       }
     },
     "rutracker-cf-proxy": {

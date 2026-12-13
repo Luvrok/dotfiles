@@ -51,6 +51,15 @@
     # too: `nix flake update nixpkgs-sd`. no shared nixpkgs-ai
     nixpkgs-sd.url = "github:nixos/nixpkgs/nixos-unstable";
 
+    # RustingStrata, the pure-rust engine for moe models that do not fit in
+    # vram (RustingStudio/RustingStrata). no flake upstream, so the source is
+    # an input and modules/nixos/desktop/rustingstrata.nix builds it; bump
+    # with `nix flake update rustingstrata-src`
+    rustingstrata-src = {
+      url = "github:RustingStudio/RustingStrata";
+      flake = false;
+    };
+
     sops-nix.url = "github:Mic92/sops-nix";
     sops-nix.inputs.nixpkgs.follows = "nixpkgs";
 
@@ -79,6 +88,7 @@
       nixpkgs-llama-cpp,
       llama-src,
       nixpkgs-sd,
+      rustingstrata-src,
       home-manager,
       disko,
       sops-nix,
@@ -154,6 +164,12 @@
               inherit llama-cpp-vulkan llama-cpp-rocm;
               inherit (llamaPkgs) llama-swap;
               stable-diffusion-cpp = sdPkgs.stable-diffusion-cpp.override { vulkanSupport = true; };
+
+              # the moe engine, built from its input's own Cargo.lock: no
+              # version or hash to touch on a bump
+              rustingstrata = final.callPackage ./modules/nixos/desktop/rustingstrata.nix {
+                src = rustingstrata-src;
+              };
             }
           )
         ];
@@ -233,10 +249,11 @@
         }/bin/update-craft-apps";
       };
 
-      # the engine alone can be built and tested before a switch:
-      # `nix build .#llama-cpp-rocm` or `.#llama-cpp-vulkan`
+      # the engines alone can be built and tested before a switch:
+      # `nix build .#llama-cpp-rocm`, `.#llama-cpp-vulkan` or `.#rustingstrata`
       packages.${system} = {
         inherit llama-cpp-vulkan llama-cpp-rocm;
+        inherit (pkgs) rustingstrata;
       };
 
       nixosConfigurations.barnard = nixpkgs.lib.nixosSystem {
