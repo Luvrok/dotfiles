@@ -1,7 +1,7 @@
 # RustingStrata is a server with its own chat page, so it runs as a user
 # service and the run menu only opens the page. nothing is loaded at start:
 # rustingstrata-router.toml names the models that opencode and the page pick
-# from, with the settings each load gets. the 3 GiB vram margin there keeps
+# from, with the settings each load gets. the 2.5 GiB vram margin there keeps
 # the desktop, the browser and mpv out of its way
 { pkgs, ... }:
 

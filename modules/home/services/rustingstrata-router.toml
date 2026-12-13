@@ -6,7 +6,7 @@
 ctx = 131072
 kv = "q8"
 chunk = 2048
-vram_margin = 3072
+vram_margin = 2560
 
 # --- qwen4: moe, most experts stream from disk ---
 
