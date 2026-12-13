@@ -5,7 +5,8 @@
   "enabled_providers": [
     "opencode",
     "opencode-go",
-    "llama-swap"
+    "llama-swap",
+    "rustingstrata"
   ],
   "autoupdate": false,
   "instructions": [
@@ -554,6 +555,32 @@
           "limit": {
             "context": 131072,
             "output": 65536
+          }
+        }
+      }
+    },
+    "rustingstrata": {
+      "name": "rustingstrata (local)",
+      "package": "aisdk:@ai-sdk/openai-compatible",
+      "settings": {
+        "baseURL": "http://127.0.0.1:11435/v1",
+        "apiKey": "none"
+      },
+      "models": {
+        "strata": {
+          "name": "RustingStrata",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 65536,
+            "output": 16384
           }
         }
       }
