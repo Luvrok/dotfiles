@@ -122,7 +122,9 @@ x-sd: &sd
   checkEndpoint: none
   ttl: 120
 
-# each llm's --ctx-size is repeated as contextWindow in modules/home/programs/pi/models.json
+# each llm's --ctx-size is repeated as contextWindow in
+# modules/home/programs/pi/models.json and as limit.context in
+# modules/home/programs/opencode/opencode.json
 models:
   # 128k plus the mtp head filled the card: after 96k of context only 13 MiB
   # were free. 96k allocates ~0.55 GiB less kv and keeps the same speed
@@ -264,6 +266,23 @@ models:
       --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0 --presence-penalty 0
     <<: *qwen-filters
 
+  # 256k is ~2.4 GiB of kv with the mtp head, 1.2 GiB more than 131k. at
+  # 262k depth the 512k build did 345 t/s prefill and 16 t/s decode; this
+  # allocation leaves ~1 GiB more vram for experts than 512k would
+  "qwen4-q4-256k":
+    description: "Qwen4-35B-A3B UD-Q4_K_XL, Vulkan, 256K. Long-context test."
+    cmd: |
+      ${chat}
+      -m ${models}/qwen4-35b-a3b/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
+      --mmproj ${models}/qwen4-35b-a3b/mmproj-BF16.gguf
+      --image-min-tokens 1024
+      --ctx-size 262144
+      -fa on --cache-type-k q4_0 --cache-type-v q4_0
+      --moe-cache-mib 2048
+      --spec-type draft-mtp,ngram-mod --spec-draft-n-max 2
+      --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0 --presence-penalty 0
+    <<: *qwen-filters
+
   # the uncensored qwen4 at the same quality tier as qwen4-q4: atomic chat's
   # abliteration has no q4_k_xl, q4_k_m is its top 4-bit. the mtp head and
   # the two-shard layout are the base's; the projector is the base release
@@ -281,6 +300,22 @@ models:
       --mmproj ${models}/qwen4-35b-a3b/mmproj-BF16.gguf
       --image-min-tokens 1024
       --ctx-size 131072
+      -fa on --cache-type-k q4_0 --cache-type-v q4_0
+      --moe-cache-mib 2048
+      --spec-type draft-mtp,ngram-mod --spec-draft-n-max 2
+      --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0 --presence-penalty 0
+    <<: *qwen-filters
+
+  # the same 256k allocation as qwen4-q4-256k. the second shard is 2.6 GB
+  # larger and stays file-backed, so page cache pressure is a little higher
+  "qwen4-uncensored-256k":
+    description: "Qwen4-35B-A3B Uncensored AD-Q4_K_M, Vulkan, 256K. Long-context test."
+    cmd: |
+      ${chat}
+      -m ${models}/qwen4-35b-a3b/uncensored-AD-Q4_K_M/Qwen4-35B-A3B-Uncensored-AD-Q4_K_M-00001-of-00002.gguf
+      --mmproj ${models}/qwen4-35b-a3b/mmproj-BF16.gguf
+      --image-min-tokens 1024
+      --ctx-size 262144
       -fa on --cache-type-k q4_0 --cache-type-v q4_0
       --moe-cache-mib 2048
       --spec-type draft-mtp,ngram-mod --spec-draft-n-max 2
