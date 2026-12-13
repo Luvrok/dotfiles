@@ -1,26 +1,71 @@
-# the models opencode and the chat page pick by name. nothing loads at start
-# and nothing unloads on idle; a request that names a section loads it with
-# the flags here, so the page's own fields are not needed for this workflow.
-# flags above the first section apply to every model, a section overrides
-# them. paths are the first shard: the second one holds the n-gram table and
-# is found next to it
+# the models opencode and the chat page pick by name. nothing loads at start;
+# a request that names a section loads it with the flags here. flags above
+# the first section apply to every model, a section overrides them. a split
+# model names its first shard: the second one holds the n-gram table and is
+# found next to it. sections without mtp have no draft head, so mtp stays off
 ctx = 131072
 kv = "q8"
 chunk = 2048
 vram_margin = 3072
-mtp = 1
+
+# --- qwen4: moe, most experts stream from disk ---
 
 [qwen4-q4]
 model = "/var/lib/models/qwen4-35b-a3b/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf"
+mtp = 1
 
 [qwen4-iq4]
 model = "/var/lib/models/qwen4-35b-a3b/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"
+mtp = 1
 
 [qwen4-q3]
 model = "/var/lib/models/qwen4-35b-a3b/UD-Q3_K_XL/Qwen4-35B-A3B-UD-Q3_K_XL-00001-of-00002.gguf"
+mtp = 1
 
 [qwen4-iq3]
 model = "/var/lib/models/qwen4-35b-a3b/UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf"
+mtp = 1
 
 [qwen4-uncensored]
 model = "/var/lib/models/qwen4-35b-a3b/uncensored-AD-Q4_K_M/Qwen4-35B-A3B-Uncensored-AD-Q4_K_M-00001-of-00002.gguf"
+mtp = 1
+
+# --- qwen3.8 dense: fits the vram at these contexts, q4 kv keeps it there ---
+
+[qwen38-27b]
+model = "/var/lib/models/Qwen3.8-27B-UD-IQ3_XXS.gguf"
+ctx = 65536
+kv = "q4"
+
+[qwen38-27b-uc]
+model = "/var/lib/models/qwen3.8-27b-UC/Qwen3.8-27B-GSQ-RCO-IQ3_XXS-Uncensored-v1.1.gguf"
+ctx = 65536
+kv = "q4"
+
+# --- qwen3.5 dense: small enough for the whole context on the card ---
+
+[qwen35-9b]
+model = "/var/lib/models/Qwen3.5-9B-UD-Q4_K_XL.gguf"
+
+[qwen35-4b]
+model = "/var/lib/models/Qwen3.5-4B-UD-Q4_K_XL.gguf"
+
+# --- gemma 4: greedy, attention on the cpu, kv and chunk flags do nothing ---
+
+[gemma4-26b]
+model = "/var/lib/models/gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf"
+ctx = 32768
+
+[gemma4-12b]
+model = "/var/lib/models/gemma-4-12B-it-qat-UD-Q4_K_XL.gguf"
+ctx = 32768
+
+# --- inkling 2 mini: its own path, ctx limits prompt plus reply ---
+
+[inkling2-mini]
+model = "/var/lib/models/inkling-2-mini/Inkling-2-Mini-UD-IQ3_XXS.gguf"
+ctx = 32768
+
+[inkling2-mini-uc]
+model = "/var/lib/models/inkling-2-mini/Inkling-2-Mini-Uncensored-AD-IQ3_S.gguf"
+ctx = 32768
