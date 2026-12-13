@@ -11,7 +11,7 @@
     };
 
     Service = {
-      ExecStart = "${pkgs.rustingstrata}/bin/rustingstrata serve --gpu --addr 127.0.0.1:8080 --auto-unload 600";
+      ExecStart = "${pkgs.rustingstrata}/bin/rustingstrata serve --gpu --addr 127.0.0.1:11435 --auto-unload 600";
       # its own updater refuses a store path; the flake input is the update
       # path, so the release notice would only be noise in the journal
       Environment = [ "STRATA_NO_UPDATE_CHECK=1" ];

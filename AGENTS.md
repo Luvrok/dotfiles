@@ -404,7 +404,7 @@ LAN-only; the firewalls are in §9.
 | desktop | local DoH | 127.0.0.1:3053 | browsers |
 | desktop/jedha | xray mixed | 127.0.0.1:10808 | client proxy |
 | desktop | llama-swap | 127.0.0.1:11434 | local models |
-| desktop | rustingstrata | 127.0.0.1:8080 | MoE engine + chat page, user service |
+| desktop | rustingstrata | 127.0.0.1:11435 | MoE engine + chat page, user service |
 | desktop | SearXNG | 127.0.0.1:11433 | web search |
 | desktop | FlareSolverr | 127.0.0.1:8191 | browser solver for mcp-searxng |
 | barnard | docs/notes MCP | 127.0.0.1:6280/6281 | read-only |
