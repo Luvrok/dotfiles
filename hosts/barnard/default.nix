@@ -73,6 +73,10 @@ in
   # and switches until the configured default changes
   dotfiles.appearance.theme = "gruvbox-dark";
 
+  # the MoE engine's user service (modules/home/services), its router points
+  # at the model collection under /var/lib/models
+  dotfiles.rustingstrata.enable = true;
+
   # the strips at 120 Hz track the memory clock changes during scanout.
   # 0x20000 disables subvp and the firmware assisted mclk switch (FAMS),
   # the clocks themselves stay dynamic

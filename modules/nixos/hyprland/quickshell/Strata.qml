@@ -74,9 +74,15 @@ Singleton {
         samples = [];
     }
 
+    // the server keeps one history across models: the last request shown
+    // under a model has to be that model's
     function lastRecent(d) {
         const r = d.recent ?? [];
-        return r.length > 0 ? r[r.length - 1] : null;
+        const m = d.model ?? "";
+        for (let i = r.length - 1; i >= 0; i--)
+            if ((r[i].model ?? "") === m)
+                return r[i];
+        return null;
     }
 
     function parseStats(text) {
@@ -88,7 +94,9 @@ Singleton {
         }
         running = true;
         fails = 0;
-        model = d.model ?? "";
+        // the stats keep the last model's name after an unload; clear it, or
+        // the menu's unload button keys on a name with nothing to unload
+        model = d.unloaded ? "" : (d.model ?? "");
         const state = d.state ?? "idle";
         phase = d.loading ? "loading" : d.unloaded ? "unloaded" : state === "reading" ? "prefill" : state === "generating" ? "decode" : "idle";
         ctxSize = d.ctx ?? 0;
@@ -110,6 +118,8 @@ Singleton {
             samples = [];
             if (phase === "prefill")
                 ctxUsed = prompt;
+            else if (phase === "unloaded" || phase === "off")
+                ctxUsed = 0;
             else if (last)
                 ctxUsed = (last.prompt_tokens ?? 0) + (last.completion_tokens ?? 0);
             else

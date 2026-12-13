@@ -12,7 +12,7 @@
 > right: fix this file. Never invent facts to fill a gap; point to the file or
 > say it is unknown.
 >
-> Last full review: 2026-12-11. Deployed hosts may be older than the repo;
+> Last full review: 2026-12-14. Deployed hosts may be older than the repo;
 > check the live unit (`systemctl`, `journalctl`, `ss`, `curl`) before saying a
 > change is live. The repo is public: no secret values, addresses, client
 > names, tokens or private domains belong in this file.
@@ -236,8 +236,9 @@ writes `lua/host.lua` from `local.repoDir`, so no lua file hardcodes a path.
     `mpv` (pinned mpv-config overlay, smartcut/smartskip/autosubsync), `element`,
     `thunderbird` ESR, `pi`, `opencode`.
 - `modules/home/services/`: `pass-secret-service`; `rustingstrata` (the
-  MoE engine's user service, chat page on `127.0.0.1:8080`, the run menu entry
-  only opens the page); `vault-git` commits the Obsidian vault every 10 minutes
+  MoE engine's user service on barnard only, chat page on `127.0.0.1:11435`,
+  the run menu entry only opens the page); `vault-git` commits the Obsidian
+  vault every 10 minutes
   (only if the vault is a git repo; excludes `.obsidian/workspace*`, livesync
   data and `.trash`).
 - `modules/home/default.nix`: `~/.local/bin` and `~/.local/media` links,
@@ -404,7 +405,7 @@ LAN-only; the firewalls are in §9.
 | desktop | local DoH | 127.0.0.1:3053 | browsers |
 | desktop/jedha | xray mixed | 127.0.0.1:10808 | client proxy |
 | desktop | llama-swap | 127.0.0.1:11434 | local models |
-| desktop | rustingstrata | 127.0.0.1:11435 | MoE engine + chat page, user service |
+| barnard | rustingstrata | 127.0.0.1:11435 | MoE engine + chat page, user service |
 | desktop | SearXNG | 127.0.0.1:11433 | web search |
 | desktop | FlareSolverr | 127.0.0.1:8191 | browser solver for mcp-searxng |
 | barnard | docs/notes MCP | 127.0.0.1:6280/6281 | read-only |
@@ -663,9 +664,10 @@ but if it fails to bind, `systemctl restart nginx` after xray is active.
   update. The craft AppImages are updated by `nix run .#update-craft-apps`.
 - `rustingstrata` is a store build: its own `rustingstrata update` refuses to
   replace the binary, the start notice says to use the package manager. Update
-  it with `nix flake update rustingstrata-src` and a rebuild. Downloaded models
-  and the kernel cache live in `~/.local/share/rusting_strata` and
-  `~/.cache/rusting_strata` (or under `--models-dir` / `XDG_*`).
+  it with `nix flake update rustingstrata-src` and a rebuild. Models come from
+  `--models-dir` (`/var/lib/models` here); the chat page's chats and the
+  kernel cache live in `~/.local/share/rusting_strata` and
+  `~/.cache/rusting_strata` (or under `XDG_*`).
 - Sops + git-crypt is double encryption for `secrets/**`; the working tree is
   plaintext, the git blob is encrypted. `git-crypt status` is the check.
 - The desktop keeps one link live: `network-link-boot` picks by the cable at

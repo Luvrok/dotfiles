@@ -51,7 +51,7 @@ Menu {
         case "decode":
             return "generating";
         case "idle":
-            return "loaded, idle";
+            return eng.model === "" ? "no model" : "loaded, idle";
         case "unloaded":
             return "unloaded, wakes on a message";
         default:

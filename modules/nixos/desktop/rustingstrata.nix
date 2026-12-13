@@ -63,9 +63,9 @@ rustPlatform.buildRustPackage {
         lib.makeLibraryPath [ vulkan-loader ]
       }:${addDriverRunpath.driverLink}/lib
 
-    # the run menu lists desktop entries, not PATH commands: the app starts
-    # its server and opens the chat page, a second start finds the port taken,
-    # opens the page and exits
+    # the run menu lists desktop entries, not PATH commands: the entry only
+    # opens the chat page, the engine itself is the user service
+    # (modules/home/services/rustingstrata.nix)
     install -Dm644 ${./rustingstrata.desktop} $out/share/applications/rustingstrata.desktop
     install -Dm644 ${./rustingstrata.svg} $out/share/icons/hicolor/scalable/apps/rustingstrata.svg
   '';
