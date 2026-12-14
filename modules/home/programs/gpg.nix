@@ -9,6 +9,12 @@ let
     if [ -x "$hypr" ] && "$hypr" --check; then
       exec "$hypr" "$@"
     fi
+    # services (pass-secret-service, timers) start before the compositor and
+    # have no terminal; their GPG_TTY may be a vt the user cannot open, so ask
+    # on the display before falling back to curses
+    if [ -n "''${DISPLAY:-}" ]; then
+      exec ${pkgs.pinentry-gnome3}/bin/pinentry-gnome3 "$@"
+    fi
     exec ${pkgs.pinentry-curses}/bin/pinentry-curses "$@"
   '';
 in
