@@ -28,7 +28,10 @@ lib.mkIf (osConfig.dotfiles.rustingstrata.enable or false) {
     };
 
     Service = {
-      ExecStart = "${pkgs.rustingstrata}/bin/rustingstrata serve --gpu --addr 127.0.0.1:11435 --models-dir /var/lib/models --router %h/.local/share/rusting_strata/router.toml";
+      # no --models-dir: the folder is offered to the chat page on top of the
+      # router, so pointing it at /var/lib/models listed every gguf there,
+      # llama-swap's included. the router is the whole list now
+      ExecStart = "${pkgs.rustingstrata}/bin/rustingstrata serve --gpu --addr 127.0.0.1:11435 --router %h/.local/share/rusting_strata/router.toml";
       # its own updater refuses a store path; the flake input is the update
       # path, so the release notice would only be noise in the journal
       Environment = [ "STRATA_NO_UPDATE_CHECK=1" ];

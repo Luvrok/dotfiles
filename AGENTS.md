@@ -664,10 +664,14 @@ but if it fails to bind, `systemctl restart nginx` after xray is active.
   update. The craft AppImages are updated by `nix run .#update-craft-apps`.
 - `rustingstrata` is a store build: its own `rustingstrata update` refuses to
   replace the binary, the start notice says to use the package manager. Update
-  it with `nix flake update rustingstrata-src` and a rebuild. Models come from
-  `--models-dir` (`/var/lib/models` here); the chat page's chats and the
-  kernel cache live in `~/.local/share/rusting_strata` and
-  `~/.cache/rusting_strata` (or under `XDG_*`).
+  it with `nix flake update rustingstrata-src` and a rebuild. Its router is
+  the whole model list: the unit passes no `--models-dir`, since the folder
+  is offered to the chat page on top of the router and `/var/lib/models`
+  would add every llama-swap model too. A model exists here when the router
+  has a section for it, with the same list in the opencode provider. The
+  chat page's chats and the kernel cache live in
+  `~/.local/share/rusting_strata` and `~/.cache/rusting_strata` (or under
+  `XDG_*`).
 - Sops + git-crypt is double encryption for `secrets/**`; the working tree is
   plaintext, the git blob is encrypted. `git-crypt status` is the check.
 - The desktop keeps one link live: `network-link-boot` picks by the cable at
