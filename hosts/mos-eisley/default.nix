@@ -11,6 +11,7 @@
     ./hardware-configuration.nix
     ./network.nix
     ./nginx.nix
+    ./kt-adapter.nix
   ];
 
   dotfiles.small-disk.enable = true;

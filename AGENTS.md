@@ -402,6 +402,7 @@ LAN-only; the firewalls are in §9.
 | kessel/mos | xray `xhttp-in` | 127.0.0.1:10443 | REALITY/xhttp |
 | kessel/mos | xray stats API | 127.0.0.1:10085 | local only |
 | kessel/mos | dnscrypt | 127.0.0.1:5053 | DoH |
+| mos-eisley | kt-adapter | 127.0.0.1:5391 | kiss-translator Custom spec -> LibreTranslate; `location /kt` on lt.vxrnt.ru |
 | desktop | local DoH | 127.0.0.1:3053 | browsers |
 | desktop/jedha | xray mixed | 127.0.0.1:10808 | client proxy |
 | desktop | llama-swap | 127.0.0.1:11434 | local models |
@@ -683,6 +684,15 @@ but if it fails to bind, `systemctl restart nginx` after xray is active.
   depend on it.
 - The repo is public: commit messages must not name a host, domain, IP, port,
   VPN exit or routing rule. Code comments must not add new secrets.
+- kiss-translator >= 2.2.9 no longer runs custom Request/Response hook
+  scripts (MV3), so its Custom service type cannot speak the LibreTranslate
+  protocol anymore: it POSTs `{text|texts, from, to}` with the key in the
+  Authorization header, and LibreTranslate only reads `q`/`source`/`target`/
+  `api_key` from the body, limiting keyless requests per IP. The `kt-adapter`
+  unit on mos-eisley (`hosts/mos-eisley/kt-adapter.nix`) bridges the two
+  behind `location /kt` on lt.vxrnt.ru and passes the bearer key through as
+  `api_key`; point the extension's Custom URL at that location, not at
+  `/translate`.
 
 ## 15. Maintaining this file
 
