@@ -68,13 +68,14 @@ Item {
 
         // the live decode rate, the same 3 s window the menu shows; the
         // request's final average (tg) is in the menu after it ends. the
-        // width collapses with it: an invisible Text still takes its width
-        // and the row's spacing, which left a blank gap right of the glyph
+        // width is the text's own: a fixed 60 left a blank strip after a
+        // two-digit rate, and the row is centered, so the empty box looked
+        // like a gap between the speed and the separator
         Text {
             id: speed
 
             visible: root.live
-            width: root.live ? 60 : 0
+            width: root.live ? Math.ceil(speed.implicitWidth) : 0
             text: `${Math.round(root.liveTps)} t/s`
             color: Theme.selBg
             font.family: Theme.barFont
