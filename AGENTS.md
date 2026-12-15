@@ -722,7 +722,15 @@ but if it fails to bind, `systemctl restart nginx` after xray is active.
   `RowLayout` spanning the 340 px grid with `Layout.fillWidth` spacers (first
   letter flush left, last flush right) and a `MouseArea` inside each action
   `Text`; a nested `Row` or a `MouseArea` side by side inside a positioner
-  made the whole hint line disappear under sddm-greeter.
+  made the whole hint line disappear under sddm-greeter. The theme can be
+  checked without logout with `sddm-greeter-qt6 --test-mode --theme
+  /run/current-system/sw/share/sddm/themes/quickshell` (or the
+  `/run/sddm-look/...` copy after `sddm-look-sync`). For a screenshot run a
+  nested Hyprland on its own socket (`HYPRLAND_NO_SYSTEMD=1 Hyprland --config
+  <rendered lua>`, then `WAYLAND_DISPLAY=wayland-2 grim ...`); headless
+  weston's `weston-screenshooter` hangs. `Hyprland --verify-config -c` only
+  works on the rendered lua: template placeholders `@bg-rgb@` are rejected
+  as invalid colors.
 - hyprlock 0.9.7: `shape border_size` and input `outline_thickness` add
   outside `size`; `#` starts a hyprlang comment (a `#hex` Pango span breaks
   the config, labels use `color = rgb(...)` separately), and input
