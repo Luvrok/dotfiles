@@ -1,0 +1,28 @@
+#!/bin/sh
+# vnstat's automatic interface selection picks the interface with the most
+# traffic in the database, which stays wlan0 after switching to ethernet.
+# default to the live link (the default route's interface) unless an
+# interface is given or the command is not a query
+set -u
+
+real=/run/current-system/sw/bin/vnstat
+
+for a in "$@"; do
+  case $a in
+    -i | -i?* | --iface | --iface=* | --add | --remove | --rename | --setalias | --merge | --dbiflist | --iflist | --showconfig | --version | -v | -\? | --help | --longhelp)
+      exec "$real" "$@"
+      ;;
+  esac
+done
+
+iface=$(ip -4 route show default 2>/dev/null | awk '{print $5; exit}')
+if [ -n "$iface" ]; then
+  ifs=$("$real" --dbiflist 2>/dev/null)
+  case " ${ifs#*: } " in
+    *" $iface "*)
+      exec "$real" -i "$iface" "$@"
+      ;;
+  esac
+fi
+
+exec "$real" "$@"

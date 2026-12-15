@@ -273,7 +273,9 @@ writes `lua/host.lua` from `local.repoDir`, so no lua file hardcodes a path.
 
 - `modules/home/local/sh/`: `snix` plus wrappers `sapply`, `sboot`, `supdate`,
   `sclean`; `vm` (QEMU launcher); `qwen-batch` (Qwen image batch);
-  `volume`, `brightness`, `webcam`, `shell-proxy`. `modules/home/local/media/`
+  `volume`, `brightness`, `webcam`, `shell-proxy`, `vnstat` (defaults to the
+  default route's interface; vnstat's own pick is the busiest in the db,
+  which stays wlan0 after moving to ethernet). `modules/home/local/media/`
   holds the sound effects and the neofetch image.
 - `modules/home/programs/`:
   - `librewolf` + `firefox` via textfoxy: profiles `life`/`work`, policies,

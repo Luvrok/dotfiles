@@ -284,13 +284,15 @@ Menu {
         return true;
     }
 
-    // vnstatd writes its db every few minutes, a look every 30 s is plenty
+    // vnstatd writes its db every few minutes, a look every 30 s is plenty.
+    // the first read waits for sysmon: without the interface name the busiest
+    // one in the db wins, which after a switch to ethernet is still wlan0
     Timer {
         interval: 30000
         running: true
         repeat: true
-        triggeredOnStart: true
-        onTriggered: vnstat.running = true
+        onTriggered: if (menu.stats)
+            vnstat.running = true
     }
 
     Process {
@@ -302,12 +304,18 @@ Menu {
     }
 
     Process {
+        id: sysmon
         running: true
         command: ["bash", Quickshell.shellPath("scripts/sysmon")]
         stdout: SplitParser {
             onRead: line => {
                 try {
-                    menu.stats = JSON.parse(line);
+                    const s = JSON.parse(line);
+                    const changed = s.iface !== menu.stats?.iface;
+                    menu.stats = s;
+                    // links switch at runtime (the wifi menu), read vnstat again
+                    if (changed)
+                        vnstat.running = true;
                 } catch (e) {}
             }
         }
