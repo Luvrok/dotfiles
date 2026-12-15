@@ -32,8 +32,8 @@ hl.config({
         shadow = { enabled = false },
         -- only the bar is frosted: a small blur for its light veil
         blur = { enabled = true, size = 4, passes = 2 },
-        -- only kitty is see-through: its own background_opacity is 0.98
-        -- (modules/home/programs/kitty). every other window stays opaque,
+        -- only kitty is see-through, through the opacity rule in the
+        -- windows section below. every other window stays opaque,
         -- focused or not
         -- scratchpads and the quickshell menus dim what's under them
         dim_special = 0.25,
@@ -223,8 +223,13 @@ hl.window_rule({
     border_size = 0,
 })
 
--- kitty's 0.98 opacity is its own see-through, not a frosted surface
-hl.window_rule({ match = { class = "^(kitty|spterm|spdotfiles|rangerterm|spnix|movies)$" }, no_blur = true })
+-- kitty is opaque when focused and only slightly see-through otherwise:
+-- 98% keeps the dark wallpaper from banding through the window
+hl.window_rule({
+    match = { class = "^(kitty|spterm|spdotfiles|rangerterm|spnix|movies)$" },
+    opacity = "1.0 override 0.98 override",
+    no_blur = true,
+})
 
 -- apps ask to be maximized (kitty after a nixpkgs update): a maximized window
 -- covers the tag like monocle with gaps, the master goes under it, and a
