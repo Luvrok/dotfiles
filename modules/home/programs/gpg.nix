@@ -26,4 +26,12 @@ in
     defaultCacheTtl = 60;
     pinentry.package = pinentry;
   };
+
+  # gpg-agent starts before hyprland, so it does not inherit the session
+  # display: pinentry could not find quickshell (needs WAYLAND_DISPLAY) and
+  # the graphical fallback had no DISPLAY to open on
+  systemd.user.services.gpg-agent.Service.Environment = [
+    "WAYLAND_DISPLAY=wayland-1"
+    "DISPLAY=:0"
+  ];
 }
