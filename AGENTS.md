@@ -729,6 +729,14 @@ but if it fails to bind, `systemctl restart nginx` after xray is active.
   only the input field centered in the card. Its `animations` block sets a
   short linear `fadeOut` (2 = 200ms); hyprlock's default 800ms fadeOut made
   the desktop look dimmed for about a second after unlock.
+- hypridle locks at 600 s and disables DPMS in a separate 610 s listener, so a
+  failed `loginctl lock-session` does not keep the screens on and the lock
+  screen is up before the panels turn off. Apps' own idle inhibitors (Kodi,
+  browsers and mpv while playing) hold the timer; do not add broad
+  `idle_inhibit = "fullscreen"` or fakefs `idle_inhibit = "focus"` window
+  rules, they kept paused fullscreen videos and a focused Kodi window awake
+  forever. Only real-fullscreen games (`steam_app_*`, `gamescope`) get the
+  rule.
 - Plymouth 26.134.222 script theme: `Image.Rotate` takes radians; the NixOS
   module copies the theme and `script.so` into initrd and `plymouthd.conf`
   gets `Theme=hud`; `modulesClosure` must contain `usbhid` and `hid_generic`.

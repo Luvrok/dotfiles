@@ -238,8 +238,10 @@ hl.window_rule({
     border_size = 0,
 })
 
--- no screen blanking under a fullscreen window
-hl.window_rule({ match = { class = ".*" }, idle_inhibit = "fullscreen" })
+-- fullscreen games get their idle inhibitor here; browsers, kodi and mpv
+-- send their own via the idle-inhibit protocol while playing, and a paused
+-- fullscreen video or a focused fakefs window must not keep the screens on
+hl.window_rule({ match = { class = "^(steam_app_.*|gamescope)$" }, idle_inhibit = "fullscreen" })
 
 -- fake fullscreen ($mod+y, and what apps ask for): the app thinks it's
 -- fullscreen, hyprland keeps it a floating window the size of the monitor
@@ -250,7 +252,7 @@ hl.window_rule({ match = { class = ".*" }, idle_inhibit = "fullscreen" })
 -- update_rules event sees that and floats or tiles them. games get real
 -- fullscreen, $mod+shift+y gives it to anything
 hl.window_rule({ match = { class = ".*" }, sync_fullscreen = false })
-hl.window_rule({ match = { tag = "fakefs" }, border_size = 0, idle_inhibit = "focus" })
+hl.window_rule({ match = { tag = "fakefs" }, border_size = 0 })
 
 local real_fullscreen = { "^steam_app_", "^gamescope$" }
 
