@@ -32,8 +32,8 @@ Menu {
         return d > 0 ? `${d}d ${h}h` : h > 0 ? `${h}h ${m}m` : `${m}m`;
     }
 
-    // vnstat's days, months and years, a json line each, for the
-    // interface of the default route or the busiest one
+    // vnstat's days, months and years, a json line each, for the summed
+    // physical interfaces (the wrapper) or whichever one the output has
     function readTraffic(text) {
         // one json each, a line of -- after it: vnstat may print it on more
         // than one line

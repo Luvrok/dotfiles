@@ -1,8 +1,9 @@
 #!/bin/sh
-# vnstat's automatic interface selection picks the interface with the most
-# traffic in the database, which stays wlan0 after switching to ethernet.
-# default to the live link (the default route's interface) unless an
-# interface is given or the command is not a query
+# vnstat's automatic interface selection picks one interface, so after
+# switching to ethernet the earlier wifi traffic disappears from the default
+# view. sum the physical links in the database instead (wg/tun/bridges would
+# count the same bytes twice) unless an interface is given or the command is
+# not a query
 set -u
 
 real=/run/current-system/sw/bin/vnstat
@@ -15,14 +16,34 @@ for a in "$@"; do
   esac
 done
 
-iface=$(ip -4 route show default 2>/dev/null | awk '{print $5; exit}')
-if [ -n "$iface" ]; then
-  ifs=$("$real" --dbiflist 2>/dev/null)
-  case " ${ifs#*: } " in
-    *" $iface "*)
-      exec "$real" -i "$iface" "$@"
+dbif=$("$real" --dbiflist 2>/dev/null)
+dbif=${dbif#*: }
+
+for a in "$@"; do
+  case " $dbif " in
+    *" $a "*)
+      exec "$real" "$@"
       ;;
   esac
+  case $a in
+    *+*)
+      exec "$real" "$@"
+      ;;
+  esac
+done
+
+merge=
+for i in $dbif; do
+  case $i in
+    lo | veth* | docker* | br-* | virbr* | podman* | tun* | tap* | wg* | tailscale* | zt* | ppp* | sit* | dummy*)
+      continue
+      ;;
+  esac
+  merge=${merge:+$merge+}$i
+done
+
+if [ -n "$merge" ]; then
+  exec "$real" -i "$merge" "$@"
 fi
 
 exec "$real" "$@"
