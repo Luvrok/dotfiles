@@ -175,8 +175,10 @@ three quick udev checks for a real keyboard (0.2 s apart) and starts anyway if n
 (the boot `usbhid`/`hid_generic` modules are loaded from initrd in
 `desktop/boot.nix`), then runs `sddm-look-sync`, which copies the
 theme and generates `Theme.qml` from the user's state links into
-`/run/sddm-look/themes/quickshell` (`ThemeDir` points there). A systemd path
-unit reruns the sync when `~/.cache/hypr-theme/theme.json` or
+`/run/sddm-look/themes/quickshell` (`ThemeDir` points there). Every system
+switch runs the same sync through `system.activationScripts.sddmLookSync`, so
+a new theme package reaches the next greeter without a reboot; a systemd path
+unit reruns it when `~/.cache/hypr-theme/theme.json` or
 `~/.cache/hypr-font/font.json` changes, so a runtime pick reaches the next
 greeter on logout. The lock screen in
 `modules/nixos/appearance/templates/hyprlock.conf` uses the same card fill,

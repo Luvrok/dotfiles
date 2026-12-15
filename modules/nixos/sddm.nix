@@ -102,6 +102,15 @@ in
     ${sddmLookSync}/bin/sddm-look-sync
   '';
 
+  # every switch refreshes /run/sddm-look: a new theme package does not touch
+  # the user's cache json, so the path unit alone would leave the greeter on
+  # the previous copy after a switch
+  system.activationScripts.sddmLookSync = {
+    text = ''
+      ${sddmLookSync}/bin/sddm-look-sync
+    '';
+  };
+
   # refresh /run/sddm-look when the theme or font menu picks another look,
   # so the next greeter (logout) already shows it
   systemd.services.sddm-look-sync = {
