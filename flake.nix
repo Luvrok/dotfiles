@@ -72,6 +72,12 @@
     # follows: kodi builds from source with a patch, its pin keeps that rare
     kodi.url = "git+https://github.com/Luvrok/kodi?shallow=1";
 
+    # opencode and serena are the local agent zone. opencode gets its own
+    # nixpkgs snapshot so it does not wait for the system nixpkgs; bump the
+    # zone with `nix flake update opencode serena`, or either alone with
+    # `nix flake update opencode` / `nix flake update serena`
+    opencode.url = "github:nixos/nixpkgs/nixos-unstable";
+
     # serena, the lsp-backed mcp server for opencode (oraios/serena). the
     # package is built with uv2nix from upstream's flake; bump with
     # `nix flake update serena`
@@ -100,6 +106,7 @@
       sops-nix,
       zapret-discord-youtube,
       xray,
+      opencode,
       serena,
       ...
     }@inputs:
@@ -108,6 +115,12 @@
 
       # xray is the one package that needs a newer nixpkgs than the system's
       xrayPkgs = import xray {
+        inherit system;
+        config.allowUnfree = true;
+      };
+
+      # opencode and opencode-desktop from their own snapshot, see the input
+      opencodePkgs = import opencode {
         inherit system;
         config.allowUnfree = true;
       };
@@ -168,6 +181,7 @@
                 filmcraft
                 ;
               inherit (xrayPkgs) xray;
+              inherit (opencodePkgs) opencode opencode-desktop;
               inherit (serena.packages.${system}) serena;
               inherit llama-cpp-vulkan llama-cpp-rocm;
               inherit (llamaPkgs) llama-swap;

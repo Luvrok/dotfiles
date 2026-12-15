@@ -75,15 +75,20 @@ media/services and reaches the internet through xray to mos-eisley.
   input and `modules/nixos/desktop/rustingstrata.nix` builds it from the
   source's own `Cargo.lock` (no cargo hash to bump). Bump with
   `nix flake update rustingstrata-src`.
+- `opencode` — a separate nixpkgs snapshot for `opencode` and
+  `opencode-desktop`, overlaid as `pkgs.opencode*`. Bump the agent zone with
+  `nix flake update opencode serena`, or opencode alone with
+  `nix flake update opencode`.
 - `serena` — the LSP-backed MCP server (`oraios/serena`), built from upstream's
   uv2nix flake against this nixpkgs; overlaid as `pkgs.serena`. Bump with
-  `nix flake update serena`.
+  `nix flake update serena` (or together with opencode, see above).
 - `home-manager`, `disko`, `sops-nix`, `zapret-discord-youtube`, `textfoxy`,
   `voidsddm`, `lazygit`, `kodi`, `dispatch` (off), `chair-rental-bot`.
 
 The `pkgs` overlay adds the StoryTold craft AppImages (`photocraft` …
-`filmcraft`), `xray`, `serena`, `llama-cpp-vulkan`, `llama-cpp-rocm`,
-`llama-swap`, `rustingstrata`, and `stable-diffusion-cpp` (Vulkan). `pkgs-hypr` is a separate
+`filmcraft`), `xray`, `opencode`, `opencode-desktop`, `serena`,
+`llama-cpp-vulkan`, `llama-cpp-rocm`, `llama-swap`, `rustingstrata`, and
+`stable-diffusion-cpp` (Vulkan). `pkgs-hypr` is a separate
 import with the quickshell peak-mono patch. `make_hm <user>` wires home-manager
 with the same `pkgs` and passes `inputs`, `system`, `videoDrivers`, `fontSize`.
 

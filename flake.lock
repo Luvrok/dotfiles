@@ -449,6 +449,22 @@
         "type": "github"
       }
     },
+    "opencode": {
+      "locked": {
+        "lastModified": 1796087880,
+        "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
+        "owner": "nixos",
+        "repo": "nixpkgs",
+        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nixos",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "pyproject-build-systems": {
       "inputs": {
         "nixpkgs": [
@@ -512,6 +528,7 @@
         "nixpkgs-hypr": "nixpkgs-hypr",
         "nixpkgs-llama-cpp": "nixpkgs-llama-cpp",
         "nixpkgs-sd": "nixpkgs-sd",
+        "opencode": "opencode",
         "rustingstrata-src": "rustingstrata-src",
         "serena": "serena",
         "sops-nix": "sops-nix",
