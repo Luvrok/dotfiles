@@ -21,6 +21,57 @@ let
     "ALL_PROXY"
     "all_proxy"
   ];
+  # serena only enables the main language when it auto-creates a project.
+  # this wrapper pre-creates the project with every installed language server
+  # the first time opencode opens a git repo, so new repos get the full set.
+  serenaLanguages = [
+    "python_basedpyright"
+    "go"
+    "typescript"
+    "cpp"
+    "nix"
+    "bash"
+    "lua"
+    "qml"
+    "rust"
+    "markdown"
+    "toml"
+    "yaml"
+    "json"
+    "html"
+    "scss"
+    "latex"
+  ];
+  serenaWrapper = pkgs.writeShellApplication {
+    name = "serena";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.git
+    ];
+    text = ''
+      real=${pkgs.serena}/bin/serena
+      if [ "''${1:-}" = "start-mcp-server" ]; then
+        root="$(git rev-parse --show-toplevel 2>/dev/null || true)"
+        if [ -n "$root" ]; then
+          project_yml="$HOME/.local/state/serena/projects/$(basename "$root")/.serena/project.yml"
+          if [ ! -f "$project_yml" ]; then
+            "$real" project create \
+              ${lib.concatMapStringsSep " \\\n              " (l: "--ls ${l}") serenaLanguages} \
+              "$root" >/dev/null 2>&1 || true
+          fi
+        fi
+      fi
+      exec "$real" "$@"
+    '';
+  };
+
+  # serena downloads texlab itself (no ls_path support for latex); point the
+  # path it checks at a wrapper around the system texlab. the directory holds
+  # solidlsp's pinned TEXLAB_VERSION, bump it when a serena update moves it.
+  texlabShim = pkgs.writeShellScript "texlab" ''
+    exec /run/current-system/sw/bin/texlab "$@"
+  '';
+
   wrap =
     binary: package:
     pkgs.symlinkJoin {
@@ -37,7 +88,7 @@ let
           --prefix PATH : ${
             lib.makeBinPath [
               pkgs.mcp-searxng
-              pkgs.serena
+              serenaWrapper
               pkgs.gopls
               pkgs.lua-language-server
               pkgs.shellcheck
@@ -77,7 +128,8 @@ let
   settings = pkgs.runCommand "opencode.json" { nativeBuildInputs = [ pkgs.jq ]; } ''
     jq --argjson p ${lib.escapeShellArg (builtins.toJSON providers)} \
       --argjson m ${lib.escapeShellArg (builtins.toJSON mcpHeaders)} \
-      '.providers = ((.providers // {}) * $p) | .mcp = ((.mcp // {}) * $m) | del(._comment)' \
+      --arg s ${serenaWrapper}/bin/serena \
+      '.providers = ((.providers // {}) * $p) | .mcp = ((.mcp // {}) * $m) | .mcp.servers.serena.command[0] = $s | del(._comment)' \
       ${./opencode.json} > $out
   '';
 in
@@ -93,6 +145,9 @@ in
       run install -d -m 0700 "$HOME/.serena"
       run install -m 0600 ${serenaConfig} "$HOME/.serena/serena_config.yml"
     fi
+    texlab_dir="$HOME/.serena/language_servers/static/TexlabLanguageServer/texlab-5.25.1"
+    run install -d -m 0700 "$texlab_dir"
+    run install -m 0755 ${texlabShim} "$texlab_dir/texlab"
   '';
 
   # store files: opencode keeps its state in ~/.local/state/opencode, the

@@ -32,6 +32,21 @@ ls_specific_settings:
     ls_path: /run/current-system/sw/bin/qmlls
   rust:
     ls_path: /run/current-system/sw/bin/rust-analyzer
+  markdown:
+    ls_path: /run/current-system/sw/bin/marksman
+  toml:
+    ls_path: /run/current-system/sw/bin/taplo
+  yaml:
+    ls_path: /run/current-system/sw/bin/yaml-language-server
+  json:
+    ls_path: /run/current-system/sw/bin/vscode-json-language-server
+  html:
+    ls_path: /run/current-system/sw/bin/vscode-html-language-server
+  scss:
+    # vscode-css covers css, scss and sass in serena's scss slot
+    ls_path: /run/current-system/sw/bin/vscode-css-language-server
+  # latex: serena ignores ls_path and downloads texlab itself; activation
+  # puts a tiny wrapper at serena's expected path that runs the system texlab
 
 # project metadata stays in the user state, not as .serena/ dirs in every repo
 project_serena_folder_location: "@projects@/$projectFolderName/.serena"

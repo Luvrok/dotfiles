@@ -258,7 +258,12 @@ in opencode for symbol-level code navigation via the language servers in
 `modules/nixos/desktop/packages.nix` (the opencode wrapper puts them on PATH).
 Serena's own mutable config is seeded once at `~/.serena/serena_config.yml`
 from `modules/home/programs/opencode/serena_config.template.yml` and keeps its
-project metadata under `~/.local/state/serena/projects`. `mcp-searxng`
+project metadata under `~/.local/state/serena/projects`. Its wrapper
+pre-creates new git projects with all installed servers (basedpyright, go,
+typescript, cpp, nix, bash, lua, qml, rust, markdown, toml, yaml, json, html,
+scss, latex); latex goes through a shim because serena's texlab integration
+ignores `ls_path`, while emmet, sqls, tinymist and eslint have no serena
+language slot. `mcp-searxng`
 reads blocked pages through the local FlareSolverr; the search engines
 themselves still go through the proxy. `anki` is the AnkiMCP addon's local HTTP
 server; Anki must be open. The opencode config
