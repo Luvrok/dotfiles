@@ -177,7 +177,7 @@ in
     "opencode/commands".source = ./commands;
     # a notification when a permission rule says "ask"
     "opencode/plugins/notify.js".source = ./notify.js;
-    # remind the model that Serena is the comfortable first choice for code
+    # keep Serena first for code in the prompt and near the native tools
     "opencode/plugins/serena-hint.js".source = ./serena-hint.js;
   };
 }
