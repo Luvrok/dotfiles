@@ -1,0 +1,38 @@
+# Seed for ~/.serena/serena_config.yml. The live file is a writable copy:
+# serena appends registered projects and its auth secret to it. Installed
+# only when the live file is missing.
+language_backend: LSP
+agent_interface: tools
+line_ending: lf
+web_dashboard: false
+web_dashboard_open_on_launch: false
+gui_log_window: false
+
+# basedpyright instead of the default pyright, which serena would fetch via
+# uvx; the nix package is already installed. both keys map to python.
+ls_priorities:
+  python: 0
+  python_basedpyright: 3
+
+# launch commands point at the system profile, so no managed download
+# (uvx, npm, github releases) is needed, the servers work offline and the
+# paths survive nixpkgs updates and gc (the store paths behind them move).
+ls_specific_settings:
+  python_basedpyright:
+    ls_path: /run/current-system/sw/bin/basedpyright-langserver
+  typescript:
+    ls_path: /run/current-system/sw/bin/typescript-language-server
+  nix:
+    ls_path: /run/current-system/sw/bin/nixd
+  cpp:
+    ls_path: /run/current-system/sw/bin/clangd
+  bash:
+    ls_path: /run/current-system/sw/bin/bash-language-server
+  qml:
+    ls_path: /run/current-system/sw/bin/qmlls
+  rust:
+    ls_path: /run/current-system/sw/bin/rust-analyzer
+
+# project metadata stays in the user state, not as .serena/ dirs in every repo
+project_serena_folder_location: "@projects@/$projectFolderName/.serena"
+projects: []

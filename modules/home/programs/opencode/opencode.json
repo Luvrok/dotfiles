@@ -590,6 +590,22 @@
   "lsp": true,
   "formatter": true,
   "mcp": {
+    "servers": {
+      "serena": {
+        "type": "local",
+        "command": [
+          "serena",
+          "start-mcp-server",
+          "--context",
+          "opencode",
+          "--project-from-cwd",
+          "--agent-interface",
+          "tools",
+          "--headless"
+        ],
+        "codemode": false
+      }
+    },
     "docs": {
       "type": "remote",
       "url": "http://127.0.0.1:6280/mcp",

@@ -75,12 +75,15 @@ media/services and reaches the internet through xray to mos-eisley.
   input and `modules/nixos/desktop/rustingstrata.nix` builds it from the
   source's own `Cargo.lock` (no cargo hash to bump). Bump with
   `nix flake update rustingstrata-src`.
+- `serena` — the LSP-backed MCP server (`oraios/serena`), built from upstream's
+  uv2nix flake against this nixpkgs; overlaid as `pkgs.serena`. Bump with
+  `nix flake update serena`.
 - `home-manager`, `disko`, `sops-nix`, `zapret-discord-youtube`, `textfoxy`,
   `voidsddm`, `lazygit`, `kodi`, `dispatch` (off), `chair-rental-bot`.
 
 The `pkgs` overlay adds the StoryTold craft AppImages (`photocraft` …
-`filmcraft`), `xray`, `llama-cpp-vulkan`, `llama-cpp-rocm`, `llama-swap`,
-`rustingstrata`, and `stable-diffusion-cpp` (Vulkan). `pkgs-hypr` is a separate
+`filmcraft`), `xray`, `serena`, `llama-cpp-vulkan`, `llama-cpp-rocm`,
+`llama-swap`, `rustingstrata`, and `stable-diffusion-cpp` (Vulkan). `pkgs-hypr` is a separate
 import with the quickshell peak-mono patch. `make_hm <user>` wires home-manager
 with the same `pkgs` and passes `inputs`, `system`, `videoDrivers`, `fontSize`.
 
@@ -245,7 +248,12 @@ writes `lua/host.lua` from `local.repoDir`, so no lua file hardcodes a path.
   `.Xresources`, cursor, termfilechooser config.
 
 `opencode` and `pi` are local agents. Both go through xray `10808`; their MCP
-servers are docs/notes/context7/SearXNG/Anki and the craft apps. `mcp-searxng`
+servers are docs/notes/context7/SearXNG/Anki and the craft apps, plus `serena`
+in opencode for symbol-level code navigation via the language servers in
+`modules/nixos/desktop/packages.nix` (the opencode wrapper puts them on PATH).
+Serena's own mutable config is seeded once at `~/.serena/serena_config.yml`
+from `modules/home/programs/opencode/serena_config.template.yml` and keeps its
+project metadata under `~/.local/state/serena/projects`. `mcp-searxng`
 reads blocked pages through the local FlareSolverr; the search engines
 themselves still go through the proxy. `anki` is the AnkiMCP addon's local HTTP
 server; Anki must be open. The opencode config

@@ -64,6 +64,8 @@
       lua-language-server
       marksman
       nixd
+      rust-analyzer
+      serena # code navigation mcp for opencode, uses the servers above
       sqls
       taplo
       typescript-language-server

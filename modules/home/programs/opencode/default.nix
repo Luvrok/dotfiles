@@ -1,4 +1,5 @@
 {
+  config,
   pkgs,
   lib,
   osConfig,
@@ -33,7 +34,15 @@ let
           --set NO_PROXY ${noProxy} \
           --set NODE_USE_ENV_PROXY 1 \
           --set OPENCODE_DISABLE_LSP_DOWNLOAD true \
-          --prefix PATH : ${lib.makeBinPath [ pkgs.mcp-searxng ]}
+          --prefix PATH : ${
+            lib.makeBinPath [
+              pkgs.mcp-searxng
+              pkgs.serena
+              pkgs.gopls
+              pkgs.lua-language-server
+              pkgs.shellcheck
+            ]
+          }
       '';
     };
   opencode = wrap "opencode" pkgs.opencode;
@@ -55,6 +64,13 @@ let
     context7.headers.CONTEXT7_API_KEY = "{file:${keys."opencode/context7".path}}";
   };
 
+  # serena reads its own config and writes its project list and auth secret
+  # back, so the live file is a writable copy seeded once on first activation
+  serenaConfig = pkgs.writeText "serena_config.yml" (
+    lib.replaceStrings [ "@projects@" ] [ "${config.home.homeDirectory}/.local/state/serena/projects" ]
+      (builtins.readFile ./serena_config.template.yml)
+  );
+
   # jq, not toJSON: nix sorts the keys, the permission rules are last-match-wins.
   # the keys go next to the provider opencode.json has (llama-swap), a
   # provider in both gets both
@@ -71,6 +87,13 @@ in
     opencode
   ]
   ++ lib.optional (osConfig.dotfiles.hyprland.enable or false) opencode-desktop;
+
+  home.activation.serenaConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    if [ ! -e "$HOME/.serena/serena_config.yml" ]; then
+      run install -d -m 0700 "$HOME/.serena"
+      run install -m 0600 ${serenaConfig} "$HOME/.serena/serena_config.yml"
+    fi
+  '';
 
   # store files: opencode keeps its state in ~/.local/state/opencode, the
   # config stays read-only, so the agent can't rewrite its own policy

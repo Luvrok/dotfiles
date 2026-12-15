@@ -72,6 +72,12 @@
     # follows: kodi builds from source with a patch, its pin keeps that rare
     kodi.url = "git+https://github.com/Luvrok/kodi?shallow=1";
 
+    # serena, the lsp-backed mcp server for opencode (oraios/serena). the
+    # package is built with uv2nix from upstream's flake; bump with
+    # `nix flake update serena`
+    serena.url = "github:oraios/serena";
+    serena.inputs.nixpkgs.follows = "nixpkgs";
+
     # the voice assistant, services.jarvis (Luvrok/jarvis). its menu and
     # bar icon are in modules/nixos/hyprland/quickshell. off for now: the
     # input, its module import and the host settings are commented out
@@ -94,6 +100,7 @@
       sops-nix,
       zapret-discord-youtube,
       xray,
+      serena,
       ...
     }@inputs:
     let
@@ -161,6 +168,7 @@
                 filmcraft
                 ;
               inherit (xrayPkgs) xray;
+              inherit (serena.packages.${system}) serena;
               inherit llama-cpp-vulkan llama-cpp-rocm;
               inherit (llamaPkgs) llama-swap;
               stable-diffusion-cpp = sdPkgs.stable-diffusion-cpp.override { vulkanSupport = true; };
@@ -253,7 +261,7 @@
       # `nix build .#llama-cpp-rocm`, `.#llama-cpp-vulkan` or `.#rustingstrata`
       packages.${system} = {
         inherit llama-cpp-vulkan llama-cpp-rocm;
-        inherit (pkgs) rustingstrata;
+        inherit (pkgs) rustingstrata serena;
       };
 
       nixosConfigurations.barnard = nixpkgs.lib.nixosSystem {
