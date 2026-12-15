@@ -14,6 +14,7 @@
     ./security.nix
     ./options.nix
     ./boot.nix
+    ./plymouth.nix
     ./env.nix
     ./packages.nix
     ./network.nix

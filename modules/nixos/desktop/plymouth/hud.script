@@ -1,0 +1,49 @@
+# monochrome HUD loader: a segmented outer ring and a dashed inner ring
+# turning in opposite directions, with a breathing reticle in the middle
+Window.SetBackgroundTopColor(0.0, 0.0, 0.0);
+Window.SetBackgroundBottomColor(0.0, 0.0, 0.0);
+Plymouth.SetRefreshRate(30);
+
+outer_image = Image("outer.png");
+inner_image = Image("inner.png");
+core_image = Image("core.png");
+
+outer_sprite = Sprite(outer_image);
+inner_sprite = Sprite(inner_image);
+core_sprite = Sprite(core_image);
+
+angle = 0.0;
+pulse = 0.0;
+
+fun refresh_callback()
+{
+    w = Window.GetWidth();
+    h = Window.GetHeight();
+    cx = Window.GetX() + w / 2;
+    cy = Window.GetY() + h / 2;
+
+    outer_rotated = outer_image.Rotate(angle);
+    inner_rotated = inner_image.Rotate(0 - angle * 0.62);
+    outer_sprite.SetImage(outer_rotated);
+    inner_sprite.SetImage(inner_rotated);
+
+    ow = outer_image.GetWidth();
+    oh = outer_image.GetHeight();
+    iw = inner_image.GetWidth();
+    ih = inner_image.GetHeight();
+    cw = core_image.GetWidth();
+    ch = core_image.GetHeight();
+
+    outer_sprite.SetPosition(cx - ow / 2, cy - oh / 2, 2);
+    inner_sprite.SetPosition(cx - iw / 2, cy - ih / 2, 1);
+    core_sprite.SetPosition(cx - cw / 2, cy - ch / 2, 3);
+
+    outer_sprite.SetOpacity(0.92);
+    inner_sprite.SetOpacity(0.60);
+    core_sprite.SetOpacity(0.35 + 0.65 * ((Math.Cos(pulse) + 1.0) / 2.0));
+
+    angle += 0.045;
+    pulse += 0.10;
+}
+
+Plymouth.SetRefreshFunction(refresh_callback);
