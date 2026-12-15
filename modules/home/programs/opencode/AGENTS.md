@@ -12,6 +12,7 @@
 
 ## Tools
 
+- Serena: the `serena` MCP server is always available with LSP servers for this repo (qml, nix, bash, python, go, etc.). It is the preferred way to explore and change code: `serena_initial_instructions` at the start of a coding task, `serena_get_symbols_overview`, `serena_find_symbol`, `serena_find_referencing_symbols`, `serena_get_diagnostics_for_file`, and symbolic edits (`serena_replace_symbol_body`, `serena_insert_after_symbol`, `serena_rename_symbol`). Use it proactively instead of raw `rg`/`read` for symbols, usages, diagnostics and structure-aware edits; fall back to text tools only for configs, templates or when the LSP has no useful information. Do not wait for the user to ask for Serena.
 - Web search: the `searxng_web_search` MCP tool (page text via `web_url_read`), by the rules below. Never `searxng_search` or the built-in websearch.
 - Library docs: the `docs` skill first (the local index, then the `context7_*` tools), web search after.
 - The user's Obsidian notes: the `notes` skill to find and answer from them, the `obsidian` skill to write or change them.
