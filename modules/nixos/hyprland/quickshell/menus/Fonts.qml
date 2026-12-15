@@ -7,8 +7,8 @@ import qs.widgets
 // the fonts (modules/nixos/appearance.fonts): every name is drawn in its own
 // face, so the list is the preview. enter runs font-apply, which repoints the
 // state link: kitty reloads at once, the menus redraw, gtk apps follow through
-// dconf, xwayland apps take it from the x resources; the bar keeps its fixed
-// reference face and qt follows on the next rebuild
+// dconf, qt reads the regenerated qt6ct.conf on the next start; the bar keeps
+// its fixed reference face
 Menu {
     id: menu
 
@@ -66,7 +66,23 @@ Menu {
         id: file
 
         path: Quickshell.shellPath("fonts.json")
-        onLoaded: menu.list = JSON.parse(text())
+        onLoaded: {
+            menu.list = JSON.parse(text());
+            // the cursor opens on the font in use, so enter on a fresh menu
+            // does not silently pick the first one
+            const at = menu.list.indexOf(menu.current);
+            if (at >= 0)
+                menu.selected = at;
+        }
+    }
+
+    Connections {
+        target: Theme
+        function onFontNameChanged() {
+            const at = menu.list.indexOf(menu.current);
+            if (at >= 0)
+                menu.selected = at;
+        }
     }
 
     body: Component {
@@ -104,7 +120,7 @@ Menu {
                         width: menu.side
                         height: menu.ch(7)
                         color: "transparent"
-                        border.width: picked ? 2 : 1
+                        border.width: 1
                         border.color: picked ? Theme.fg : active ? Theme.selBg : Theme.line
 
                         Text {

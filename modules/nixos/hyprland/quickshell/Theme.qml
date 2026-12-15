@@ -21,8 +21,16 @@ Singleton {
 
         path: `${theme.cacheHome}/hypr-theme/theme.json`
         watchChanges: true
-        onFileChanged: reload()
+        // the scripts write the file in place; wait a beat so a reload never
+        // catches it in the middle of the write
+        onFileChanged: themeReload.restart()
         onLoaded: theme.read(text())
+    }
+
+    Timer {
+        id: themeReload
+        interval: 40
+        onTriggered: current.reload()
     }
 
     // font-apply writes this one, the font menu switches it
@@ -33,8 +41,14 @@ Singleton {
 
         path: `${theme.cacheHome}/hypr-font/font.json`
         watchChanges: true
-        onFileChanged: reload()
+        onFileChanged: fontReload.restart()
         onLoaded: theme.readFont(text())
+    }
+
+    Timer {
+        id: fontReload
+        interval: 40
+        onTriggered: fontFile.reload()
     }
 
     function readFont(text) {

@@ -105,10 +105,10 @@ Menu {
                         width: menu.cardW
                         height: menu.cardH
                         color: p.bg
-                        // the pick is a thick bright frame, the active theme an
+                        // the pick is a bright 1px frame, the active theme an
                         // accent one; a grey accent still reads as a frame, a
                         // white one as the cursor
-                        border.width: picked ? 2 : 1
+                        border.width: 1
                         border.color: picked ? Theme.fg : active ? Theme.selBg : Theme.line
 
                         // the window the theme would give you: a title bar, a

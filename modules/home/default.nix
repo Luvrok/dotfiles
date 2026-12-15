@@ -40,11 +40,9 @@
     theme_was="$(cat "$HOME/.local/state/hypr-theme-configured" 2>/dev/null || true)"
     if [ -z "$theme_now" ] || [ "$theme_now" = "$theme_was" ] || [ "$theme_was" != "${appearance.info.name}" ]; then
       run ln -sfn "${appearance.bundle}" "$HOME/.local/state/hypr-theme"
-      run rm -f "$HOME/.cache/hypr-theme/theme.json"
       run cat "${appearance.bundle}/theme.json" > "$HOME/.cache/hypr-theme/theme.json"
     else
       # a pick: the link is the truth, the cache is only its copy
-      run rm -f "$HOME/.cache/hypr-theme/theme.json"
       run cat "$HOME/.local/state/hypr-theme/theme.json" > "$HOME/.cache/hypr-theme/theme.json"
     fi
     printf '%s\n' "${appearance.info.name}" | run tee "$HOME/.local/state/hypr-theme-configured" >/dev/null
@@ -54,13 +52,14 @@
     if [ -z "$font_now" ] || [ "$font_now" = "$font_was" ] || [ "$font_was" != "${appearance.font.family}" ]; then
       # quoted: a family name has spaces in it
       run ln -sfn "${appearance.fontBundle}" "$HOME/.local/state/hypr-font"
-      run rm -f "$HOME/.cache/hypr-font/font.json"
       run cat "${appearance.fontBundle}/font.json" > "$HOME/.cache/hypr-font/font.json"
     else
-      run rm -f "$HOME/.cache/hypr-font/font.json"
       run cat "$HOME/.local/state/hypr-font/font.json" > "$HOME/.cache/hypr-font/font.json"
     fi
     printf '%s\n' "${appearance.font.family}" | run tee "$HOME/.local/state/hypr-font-configured" >/dev/null
+
+    # the lock screen and qt6ct configs follow the state links
+    run "${appearance.lookApply}/bin/look-apply"
   '';
 
   home.pointerCursor = {

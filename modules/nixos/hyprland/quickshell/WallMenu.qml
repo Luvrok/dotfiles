@@ -632,7 +632,7 @@ PanelWindow {
                         Rectangle {
                             anchors.fill: parent
                             color: "transparent"
-                            border.width: gridView.currentIndex === tile.index ? 2 : 0
+                            border.width: gridView.currentIndex === tile.index ? 1 : 0
                             border.color: Theme.border
                         }
 
@@ -645,7 +645,7 @@ PanelWindow {
                             width: newLabel.implicitWidth + 6
                             height: newLabel.implicitHeight + 4
                             color: Theme.selBg
-                            radius: 3
+                            radius: 0
 
                             Text {
                                 id: newLabel
