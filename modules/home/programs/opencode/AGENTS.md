@@ -4,6 +4,10 @@
 - Be brief and direct: no intro, no praise, no summary of what you are about to do. Say plainly when you don't know something or when a step failed.
 - Don't make up flags, options, APIs or facts. Check them in the docs, the code or with a search first.
 
+## Code work
+
+- Serena is the best first tool for exploring and changing code: it has LSP-backed views of the repo (qml, nix, lua, python, go, bash, etc.). At the start of a coding task call `serena_initial_instructions`, then `serena_get_symbols_overview` or `serena_find_symbol` for the files and symbols involved. It gives exact symbols and bodies, `serena_find_referencing_symbols` for usages, `serena_get_diagnostics_for_file` for errors, and symbolic edits (`serena_replace_symbol_body`, `serena_insert_after_symbol`, `serena_rename_symbol`, `serena_replace_in_files`) that keep structure intact. Source includes `.nix`, `.qml`, `.lua`, `.py`, `.go`, `.ts`, `.js`, `.sh` and the like. `grep`/`rg`/`glob`/`read` are still available and welcome when they fit better or when Serena has no useful answer. Do not wait for the user to ask for Serena.
+
 ## The machine
 
 - It runs NixOS. There is no apt or pacman, `pip install` and `npm -g` don't work. Run a missing program with `nix shell nixpkgs#<package> -c <command>`.
@@ -12,7 +16,6 @@
 
 ## Tools
 
-- Serena: the `serena` MCP server is always available with LSP servers for this repo (qml, nix, bash, python, go, etc.). It is the preferred way to explore and change code: `serena_initial_instructions` at the start of a coding task, `serena_get_symbols_overview`, `serena_find_symbol`, `serena_find_referencing_symbols`, `serena_get_diagnostics_for_file`, and symbolic edits (`serena_replace_symbol_body`, `serena_insert_after_symbol`, `serena_rename_symbol`). Use it proactively instead of raw `rg`/`read` for symbols, usages, diagnostics and structure-aware edits; fall back to text tools only for configs, templates or when the LSP has no useful information. Do not wait for the user to ask for Serena.
 - Web search: the `searxng_web_search` MCP tool (page text via `web_url_read`), by the rules below. Never `searxng_search` or the built-in websearch.
 - Library docs: the `docs` skill first (the local index, then the `context7_*` tools), web search after.
 - The user's Obsidian notes: the `notes` skill to find and answer from them, the `obsidian` skill to write or change them.

@@ -6,10 +6,12 @@
 > `~/.config/opencode/AGENTS.md`; this file adds the repo-specific map and
 > invariants. Read the relevant host/module file as well, not the map alone.
 >
-> **Code tools:** use the `serena` MCP server (LSP) first for exploring and
-> editing code — overview, symbols, references, diagnostics, symbolic edits.
-> Use raw `rg`/`read` only for configs, templates, or when the LSP has no
-> useful answer. The full rule is in `modules/home/programs/opencode/AGENTS.md`.
+> **Code tools:** the `serena` MCP server (LSP) is the best first tool for
+> exploring and editing code — overview, symbols, references, diagnostics,
+> symbolic edits; it understands the repo, so start code work with it.
+> `rg`/`read` stay available and are fine whenever they fit better or Serena
+> has no useful answer. The full rule is in
+> `modules/home/programs/opencode/AGENTS.md`.
 >
 > **Keep this file current.** When a change alters a host, service, port,
 > module layout, secret file, deploy path or xray config, update this
