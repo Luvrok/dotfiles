@@ -58,15 +58,16 @@ Scope {
                 anchors.fill: parent
                 source: root.still
                 fillMode: Image.PreserveAspectCrop
-                asynchronous: true
+                asynchronous: false
                 cache: false
             }
 
             Image {
                 anchors.fill: parent
                 source: root.src
+                sourceSize: Qt.size(width, height)
                 fillMode: Image.PreserveAspectCrop
-                asynchronous: true
+                asynchronous: false
                 cache: false
                 // the still stays under it until the full picture is decoded
                 opacity: status === Image.Ready ? 1 : 0
