@@ -18,6 +18,13 @@
 
     tmp.cleanOnBoot = lib.mkDefault true;
 
+    # usbhid used to load only after switch-root, so the usb keyboard reached
+    # udev and weston after the greeter was already on screen
+    initrd.kernelModules = [
+      "usbhid"
+      "hid_generic"
+    ];
+
     # no boot text on the console: the greeter is on tty1, its lines show
     # when weston goes away at login. errors are in journalctl
     consoleLogLevel = 3;

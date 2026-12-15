@@ -1,0 +1,11 @@
+[SddmGreeterTheme]
+Name=QuickShell
+Description=Square, flat greeter in the quickshell palette.
+Author=Luvrok
+Type=sddm-theme
+Version=1.0
+MainScript=Main.qml
+QtVersion=6
+Theme-Id=quickshell
+Theme-API=2.0
+ConfigFile=configs/default.conf
