@@ -104,7 +104,8 @@ in
       sed -i '/^ *mod+ctrl+j  *jarvis$/d' $out/keys.conf
     '';
     # the idle timer, started from hyprland.lua; it runs the lock screen with
-    # the lock config of the current theme (modules/nixos/appearance)
+    # the config look-apply writes from the current theme and font
+    # (modules/nixos/appearance)
     environment.etc."xdg/hypr/hypridle.conf".text =
       builtins.replaceStrings [ "@home@" ] [ config.users.users.${username}.home ]
         (builtins.readFile ./hypridle.conf);

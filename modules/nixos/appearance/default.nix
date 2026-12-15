@@ -1,7 +1,9 @@
 # the look of the desktop: the font family and the theme, one place for the
 # whole session. the files that used to hardcode a family or a hex read it
 # from here: gtk, qt6ct, kitty, zathura, hyprlock, the x resources, the bar
-# and the menus (quickshell), the hyprland borders.
+# and the menus (quickshell), the hyprland borders, the sddm greeter.
+# look-apply writes the runtime configs that need both picks (hyprlock and
+# qt6ct) from the state links.
 #
 # the themes themselves are plain data in themes.nix. at build time the
 # configured one becomes ~/.local/state/hypr-theme, and every app reads its
@@ -60,7 +62,6 @@ let
       install -m644 ${fill ./templates/zathurarc} $out/zathura/zathurarc
       install -m644 ${fill ./templates/yazi-flavor.toml} $out/yazi/flavor.toml
       install -m644 ${fill ./templates/yazi-yatline.lua} $out/yazi/yatline.lua
-      install -m644 ${fill ./templates/hyprlock.conf} $out/hyprlock.conf
       install -m644 ${fill ./templates/xresources} $out/xresources
 
       # kitty ships the ansi colors for the themes it has, the window colors
@@ -154,6 +155,73 @@ let
     }) themes
   );
 
+  # write the runtime configs that need both picks: the lock screen and
+  # qt6ct. theme and font are separate state links, so neither can live in a
+  # theme bundle alone
+  defaultThemeJson = "${themesRoot}/${cfg.theme}/theme.json";
+  defaultFontJson = "${fontsRoot}/${cfg.font.family}/font.json";
+  lookApply = pkgs.writeShellApplication {
+    name = "look-apply";
+    runtimeInputs = with pkgs; [
+      coreutils
+      gnused
+      jq
+    ];
+    text = ''
+      state="''${XDG_STATE_HOME:-$HOME/.local/state}"
+      cache="''${XDG_CACHE_HOME:-$HOME/.cache}"
+
+      theme_json="$state/hypr-theme/theme.json"
+      font_json="$state/hypr-font/font.json"
+      [ -r "$theme_json" ] || theme_json=${lib.escapeShellArg defaultThemeJson}
+      [ -r "$font_json" ] || font_json=${lib.escapeShellArg defaultFontJson}
+
+      font="$(jq -r '.font // empty' "$font_json")"
+      if [ -z "$font" ]; then
+        font=${lib.escapeShellArg cfg.font.family}
+      fi
+
+      mkdir -p "$cache/hypr-theme"
+      args=()
+      while IFS=$'\t' read -r key value; do
+        args+=(-e "s|@''${key}@|''${value}|g")
+      done < <(jq -r '.palette | to_entries[] | [.key, (.value | ltrimstr("#"))] | @tsv' "$theme_json")
+      args+=(-e "s|@font@|''${font}|g")
+      args+=(-e "s|@wallpaper@|${./wallpaper.jpg}|g")
+
+      sed "''${args[@]}" ${./templates/hyprlock.conf} > "$cache/hypr-theme/hyprlock.conf.tmp"
+      mv "$cache/hypr-theme/hyprlock.conf.tmp" "$cache/hypr-theme/hyprlock.conf"
+
+      theme_name="$(jq -r '.name // empty' "$theme_json")"
+      mode="$(jq -r '.mode // "dark"' "$theme_json")"
+      bundle="${themesRoot}/$theme_name"
+      if [ "$mode" = light ]; then
+        icons=Gruvbox-Plus-Light
+      else
+        icons=Gruvbox-Plus-Dark
+      fi
+      cat > "$cache/hypr-theme/qt6ct.conf.tmp" <<EOF
+      [Appearance]
+      style=Fusion
+      custom_palette=true
+      color_scheme_path=$bundle/qt6ct/colors/theme.conf
+      icon_theme=$icons
+      standard_dialogs=xdgdesktopportal
+      [Fonts]
+      fixed="$font,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
+      general="$font,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
+      [Interface]
+      stylesheets=$bundle/qt6ct/qss/style.qss
+      toolbutton_style=1
+      menus_have_icons=false
+      EOF
+      mv "$cache/hypr-theme/qt6ct.conf.tmp" "$cache/hypr-theme/qt6ct.conf"
+      mkdir -p "$HOME/.config/qt6ct" "$HOME/.config/qt5ct"
+      ln -sfn "$cache/hypr-theme/qt6ct.conf" "$HOME/.config/qt6ct/qt6ct.conf"
+      ln -sfn "$cache/hypr-theme/qt6ct.conf" "$HOME/.config/qt5ct/qt5ct.conf"
+    '';
+  };
+
   # switch the desktop to a theme without a rebuild: the state link, the copy
   # quickshell watches, and what is already running (borders, icon theme,
   # dark/light for the portal, kitty, the neovims, xwayland)
@@ -164,6 +232,8 @@ let
     runtimeInputs = with pkgs; [
       coreutils
       glib
+      jq
+      lookApply
       neovim
       procps
       xorg.xrdb
@@ -206,9 +276,11 @@ let
       gsettings set org.gnome.desktop.interface color-scheme "$scheme" 2>/dev/null || true
       gsettings set org.gnome.desktop.interface icon-theme "$icons" 2>/dev/null || true
 
-      # the window borders hyprland draws now. the config is lua here, so
-      # hyprctl keyword answers "unknown request"; eval goes through hl.config
-      hyprctl eval "hl.config({ general = { col = { active_border = \"rgb($(cat "$bundle/active"))\", inactive_border = \"rgb($(cat "$bundle/inactive"))\" } } })" >/dev/null 2>&1 || true
+      # the window borders and the empty-desktop color hyprland draws now.
+      # the config is lua here, so hyprctl keyword answers "unknown request";
+      # eval goes through hl.config
+      bg="$(jq -r '.palette.bg' "$bundle/theme.json" | tr -d '#')"
+      hyprctl eval "hl.config({ general = { col = { active_border = \"rgb($(cat "$bundle/active"))\", inactive_border = \"rgb($(cat "$bundle/inactive"))\" } }, misc = { background_color = \"rgb(''${bg})\" } })" >/dev/null 2>&1 || true
 
       # kitty reloads its config on sigusr1, the include points at the link
       pkill -USR1 -x kitty 2>/dev/null || true
@@ -221,6 +293,9 @@ let
 
       # xwayland apps (nsxiv) take colors and the font from here
       xrdb -merge "$bundle/xresources" >/dev/null 2>&1 || true
+
+      # the lock screen gets the new palette (and the current font)
+      look-apply
     '';
   };
   # the fonts the menu offers. each is one directory with what the live
@@ -256,13 +331,14 @@ let
   );
 
   # the same switch for the font: kitty reloads, the bar reads the json, gtk
-  # apps follow at once (dconf). qt keeps the font of the theme's qt6ct.conf:
-  # that file is built per theme, so it follows on the next rebuild
+  # apps follow at once (dconf); look-apply regenerates qt6ct.conf for the next
+  # qt start and the lock screen
   fontApply = pkgs.writeShellApplication {
     name = "font-apply";
     runtimeInputs = with pkgs; [
       coreutils
       glib
+      lookApply
       procps
       xorg.xrdb
     ];
@@ -297,6 +373,9 @@ let
 
       # gtk apps take the font from dconf and follow it while they run
       gsettings set org.gnome.desktop.interface font-name "$font 10" 2>/dev/null || true
+
+      # the lock screen gets the new font (and the current palette)
+      look-apply
     '';
   };
 in
@@ -381,6 +460,12 @@ in
       readOnly = true;
       description = "the bundle of the configured theme";
     };
+
+    lookApply = lib.mkOption {
+      type = lib.types.package;
+      readOnly = true;
+      description = "the script that writes hyprlock and qt6ct configs from the theme and font state links";
+    };
   };
 
   config = {
@@ -394,11 +479,13 @@ in
       bundle = "${themesRoot}/${cfg.theme}";
       inherit fontList fontsRoot;
       fontBundle = "${fontsRoot}/${cfg.font.family}";
+      inherit lookApply;
     };
 
     environment.systemPackages = [
       themeApply
       fontApply
+      lookApply
     ];
 
     # the files that are not read from a directory: the x resources (nsxiv,
