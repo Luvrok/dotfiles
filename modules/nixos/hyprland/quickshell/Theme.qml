@@ -141,8 +141,7 @@ Singleton {
     readonly property int fontSize: 10
 
     // bar
-    // thinner veil than the menus, the wallpaper shows through clearly
-    readonly property color barBg: withAlpha(pBg, 0.65)
+    readonly property color barBg: pBg
     readonly property color urgent: p.red
     readonly property color hover: withAlpha(pSel, 0.25)
     // the bar is a fixed reference face: the nerd glyphs and their sizes

@@ -13,6 +13,10 @@
       window_padding_width = 2.5;
       confirm_os_window_close = 0;
 
+      # the only see-through window: a little for the wallpaper, the text
+      # stays opaque. hyprland leaves every other window opaque
+      background_opacity = "0.98";
+
       enable_audio_bell = "no";
       visual_bell_duration = "0";
       bell_on_tab = "no";

@@ -30,10 +30,9 @@ hl.config({
     decoration = {
         rounding = 0,
         shadow = { enabled = false },
-        -- only the bar is frosted: a small blur for its light veil
-        blur = { enabled = true, size = 4, passes = 2 },
-        -- only kitty is see-through, through the opacity rule in the
-        -- windows section below. every other window stays opaque,
+        blur = { enabled = false },
+        -- only kitty is see-through: its own background_opacity is 0.98
+        -- (modules/home/programs/kitty). every other window stays opaque,
         -- focused or not
         -- scratchpads and the quickshell menus dim what's under them
         dim_special = 0.25,
@@ -129,8 +128,6 @@ hl.animation({ leaf = "borderangle", enabled = false })
 -- the bar on the right, they slide in from the right edge and fade, like a tag
 -- switch drifts
 hl.layer_rule({ match = { namespace = "^(bar|mpvpaper|photo|shot)$" }, no_anim = true })
--- the bar's veil blurs the wallpaper behind it; the other layers stay clear
-hl.layer_rule({ match = { namespace = "^bar$" }, blur = true })
 hl.layer_rule({ match = { namespace = "^menu$" }, animation = "slide right", dim_around = true })
 -- the wallpaper picker (WallMenu.qml), centered under the top edge
 hl.layer_rule({ match = { namespace = "^wall-menu$" }, no_anim = true })
@@ -221,14 +218,6 @@ hl.window_rule({
     size = "monitor_w monitor_h",
     move = "0 0",
     border_size = 0,
-})
-
--- kitty is opaque when focused and only slightly see-through otherwise:
--- 98% keeps the dark wallpaper from banding through the window
-hl.window_rule({
-    match = { class = "^(kitty|spterm|spdotfiles|rangerterm|spnix|movies)$" },
-    opacity = "1.0 override 0.98 override",
-    no_blur = true,
 })
 
 -- apps ask to be maximized (kitty after a nixpkgs update): a maximized window
