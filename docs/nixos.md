@@ -106,7 +106,10 @@ metric still orders them, and
 subnet; without them inbound goes to whichever nic answered arp last).
 `wifi-powersave-off` turns the 802.11 power save off after iwd, and the boot
 unit and `scripts/wifi` set it again whenever the radio wakes (the menu's
-`iw` call is one no-password sudo rule).
+`iw` call is one no-password sudo rule). `hosts/jedha/network.nix` repeats the
+same `network-link-boot` and `wifi-powersave-off` units with its own
+`enp0s31f6`/`wlan0` pair; there is no runtime network menu on the headless
+host.
 
 `modules/nixos/hyprland/` is the session: Hyprland + Quickshell from
 `pkgs-hypr`, config in `/etc/xdg/hypr` and `/etc/xdg/quickshell/hyprland`,

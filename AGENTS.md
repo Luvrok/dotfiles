@@ -21,7 +21,7 @@
 > commit. If code and a doc disagree, the code is right: fix the doc. Never
 > invent facts to fill a gap; point to the file or say it is unknown.
 >
-> Last full review: 2026-12-17. Deployed hosts may be older than the repo;
+> Last full review: 2026-12-18. Deployed hosts may be older than the repo;
 > check the live unit (`systemctl`, `journalctl`, `ss`, `curl`) before saying a
 > change is live. The repo is public: no secret values, addresses, client
 > names, tokens or private domains belong in this file or `docs/`.

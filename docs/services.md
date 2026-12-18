@@ -54,16 +54,18 @@ tunnel/sshfs to jedha (`jedha-tunnel.nix`) for local media and service access.
   (`127.0.0.1:5053`), with a local DoH endpoint for browsers.
 - Kessel/mos use static IPv4 addresses from git-crypt; mos-eisley also has a
   static IPv6 address; IPv6 RA is off on mos; `/etc/gai.conf` prefers IPv4.
-- Jedha has static home-LAN addresses in git-crypt (`hosts/jedha/network.nix`);
-  ethernet is preferred when both links are up; `wait-online` is off; the
-  tunnel waits for the route.
+- Jedha gets its home-LAN address by DHCP like the desktops; `wait-online` is
+  off; the tunnel waits for the route. Its old static home-LAN addresses are
+  gone, so `private-hosts.nix` and `jedha-tunnel.nix` must match the DHCP lease
+  (reserve it on the router to keep it fixed).
 - Desktops get `/etc/hosts` entries for the servers from
   `private-hosts.nix` (git-crypt).
 - Firewalls: VPS 22/80/443; jedha 22/22000/42853 plus syncthing UDP; desktop
   22000/51413/61208 and syncthing UDP. Do not open loopback services.
-- The desktop one-link behavior, `network-link-boot`, `wifi-powersave-off` and
-  the `iwd` power commands are described in `docs/nixos.md` (desktop network
-  section and gotchas).
+- The one-link behavior, `network-link-boot`, `wifi-powersave-off` and the
+  `iwd` power commands are described in `docs/nixos.md` (desktop network
+  section and gotchas). `hosts/jedha/network.nix` repeats the same boot pick
+  and power-save unit for `enp0s31f6`/`wlan0`; jedha has no runtime menu.
 
 ## Add a public web vhost
 
