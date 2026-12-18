@@ -73,7 +73,9 @@ has its own adapted copies where tool names differ (`docs`, `notes`,
 `deep-research`, `web-screenshot`, `web-diagrams`, `electron-app`, craft
 skills). Pi's craft MCP servers use codemode exposure; `serena`, `docs`,
 `notes`, `context7` and `anki` are direct. Pi prompts mirror opencode commands
-(`commit`, `review`) in `modules/home/programs/pi/prompts`. The permission
+(`commit`, `review`) in `modules/home/programs/pi/prompts`, and its
+`extensions/notify.ts` sends desktop notifications for permission asks,
+`ask_user_question` and settled runs. The permission
 policy ports opencode's deny/ask bash rules, keeping `"*": "ask"` as the safer
 default.
 

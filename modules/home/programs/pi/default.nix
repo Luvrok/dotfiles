@@ -52,6 +52,8 @@ in
     ".pi/web-search.json".source = ./web-search.json;
     ".pi/agent/extensions/pi-permission-system/config.json".source =
       ./extensions/pi-permission-system/config.json;
+    # notify-send on permission asks, ask_user_question and agent_settled
+    ".pi/agent/extensions/notify.ts".source = ./extensions/notify.ts;
     ".pi/agent/prompts".source = ./prompts;
     # the pi copy is adapted to pi's mcp__<server>__<tool> names, --ref paths
     # and pi-web-access; generic skills link straight to the opencode copies
