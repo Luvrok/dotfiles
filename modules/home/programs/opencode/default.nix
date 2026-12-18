@@ -154,6 +154,9 @@ in
   # config stays read-only, so the agent can't rewrite its own policy
   xdg.configFile = {
     "opencode/opencode.json".source = settings;
+    # a transparent built-in theme (the same orange palette, clear background
+    # and panels), so the editor's right-side terminal lets the desktop show
+    "opencode/cli.json".source = ./cli.json;
     "opencode/skills/notes".source = ./skills/notes;
     "opencode/skills/obsidian".source = ./skills/obsidian;
     "opencode/skills/docs".source = ./skills/docs;

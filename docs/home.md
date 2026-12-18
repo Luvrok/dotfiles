@@ -73,9 +73,10 @@ under `modules/home/programs/opencode/skills`; pi mirrors a subset under
 - `neovim`'s `lazy-lock.json` is out-of-store: `:Lazy update` writes the repo.
   On the servers the link points into `/root/nixos-config`, which every deploy
   recreates, so plugin updates made there do not survive; update on a desktop.
-- `opencode`'s config is a store symlink; edit the module. `pi` overwrites
-  `settings.json`/`mcp.json` on switch. Both use xray `10808`; loopback is
-  direct.
+- `opencode`'s `opencode.json` and `cli.json` (theme, keybinds) are store
+  symlinks; edit the module. The theme is the built-in transparent
+  `lucent-orng`. `pi` overwrites `settings.json`/`mcp.json` on switch. Both
+  use xray `10808`; loopback is direct.
 - `anki` MCP is the AnkiMCP addon's local HTTP server on `127.0.0.1:3141`, not
   the sync server. Anki must be open; the addon cache is under
   `~/.local/share/Anki2/ankimcp/`.
