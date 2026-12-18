@@ -53,6 +53,32 @@
     ];
   };
 
+  # sdc1, Apacer 256 GB; format is already on the partition
+  fileSystems."/media/outer-2" = {
+    device = "/dev/disk/by-uuid/c6ec9a46-246d-4d5f-8156-13080be1c680";
+    fsType = "ext4";
+    options = [
+      "noatime"
+      "nofail"
+      "x-systemd.automount"
+      "x-systemd.idle-timeout=600"
+      "x-systemd.device-timeout=10s"
+    ];
+  };
+
+  # sdb, GIGABYTE 240 GB; empty disk, format as ext4 with label outer-3
+  fileSystems."/media/outer-3" = {
+    device = "/dev/disk/by-label/outer-3";
+    fsType = "ext4";
+    options = [
+      "noatime"
+      "nofail"
+      "x-systemd.automount"
+      "x-systemd.idle-timeout=600"
+      "x-systemd.device-timeout=10s"
+    ];
+  };
+
   # zram for compressed swap, plus a disk swapfile for overflow
   zramSwap = {
     enable = true;
