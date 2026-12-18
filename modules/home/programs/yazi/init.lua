@@ -1,14 +1,52 @@
--- the yatline colors of the desktop theme (modules/nixos/appearance). the
--- file comes through the state link, like the flavor; without it (a fresh
--- home) the gruvbox plugin is the fallback
-local function yatline_theme()
-	local path = (os.getenv("HOME") or "") .. "/.local/state/hypr-theme/yazi/yatline.lua"
-	local ok, colors = pcall(dofile, path)
-	if ok and type(colors) == "table" then
-		return colors
-	end
-	return require("yatline-gruvbox"):setup("dark")
-end
+-- the yatline colors of the desktop (modules/nixos/appearance): the
+-- gruvbox-dark palette, fixed at build time
+local yatline_theme = {
+	section_separator_open = "",
+	section_separator_close = "",
+	inverse_separator_open = "",
+	inverse_separator_close = "",
+	part_separator_open = "",
+	part_separator_close = "",
+
+	style_a = {
+		fg = "#171717",
+		bg_mode = {
+			normal = "#a89984",
+			select = "#458588",
+			un_set = "#fe8019",
+		},
+	},
+	style_b = { bg = "#3a3a3a", fg = "#ebdbb2" },
+	style_c = { bg = "#262626", fg = "#a89984" },
+
+	permissions_t_fg = "#98971a",
+	permissions_r_fg = "#d79921",
+	permissions_w_fg = "#cc241d",
+	permissions_x_fg = "#689d6a",
+	permissions_s_fg = "#a89984",
+
+	selected = { icon = "󰻭", fg = "#d79921" },
+	copied = { icon = "", fg = "#98971a" },
+	cut = { icon = "", fg = "#cc241d" },
+	files = { icon = "", fg = "#458588" },
+	filtereds = { icon = "", fg = "#d3869b" },
+
+	total = { icon = "󰮍", fg = "#d79921" },
+	success = { icon = "", fg = "#98971a" },
+	failed = { icon = "", fg = "#cc241d" },
+
+	branch_color = "#458588",
+	remote_branch_color = "#d3869b",
+	tag_color = "#689d6a",
+	commit_color = "#d3869b",
+	behind_remote_color = "#fe8019",
+	ahead_remote_color = "#689d6a",
+	stashes_color = "#d3869b",
+	state_color = "#cc241d",
+	staged_color = "#d79921",
+	unstaged_color = "#fe8019",
+	untracked_color = "#689d6a",
+}
 
 require("smart-enter"):setup { open_multi = true }
 
@@ -37,7 +75,7 @@ require("full-border"):setup({
 })
 
 require("yatline"):setup({
-	theme = yatline_theme(),
+	theme = yatline_theme,
 
 	section_separator = { open = "", close = "" },
 	part_separator = { open = "", close = "" },

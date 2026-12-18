@@ -48,18 +48,6 @@ Menu {
             menu: "player"
         },
         {
-            key: "y",
-            name: "theme",
-            icon: "\u{f03d7}",
-            menu: "theme"
-        },
-        {
-            key: "f",
-            name: "font",
-            icon: "\u{f0311}",
-            menu: "font"
-        },
-        {
             key: "u",
             name: "systemd",
             icon: "\u{f08d6}",

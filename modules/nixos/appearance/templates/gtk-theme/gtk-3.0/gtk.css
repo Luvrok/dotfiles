@@ -1,5 +1,5 @@
 /* flat: standalone gtk3 theme, no adwaita underneath. the colors are the
-   palette's tokens (modules/nixos/appearance/themes.nix), the same as the
+   palette's tokens (modules/nixos/appearance/default.nix), the same as the
    quickshell bar and the qt theme. hover is sel at 25%, disabled is gray */
 
 /* named colors for apps that use them */

@@ -35,7 +35,7 @@ Text {
     visible: Features.jarvis && state_ !== "" && (state_ !== "idle" || loaded.length > 0)
     text: state_ === "paused" ? "\u{f036d}" : "\u{f036c}"
     color: state_ === "error" ? Theme.urgent : live || working ? Theme.selBg : Theme.dim
-    font.family: Theme.barFont
+    font.family: Theme.font
     font.pixelSize: Theme.barIconSize
     verticalAlignment: Text.AlignVCenter
     height: barHeight

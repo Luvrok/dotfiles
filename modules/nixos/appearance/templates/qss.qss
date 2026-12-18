@@ -1,5 +1,5 @@
-/* the palette's tokens (modules/nixos/appearance/themes.nix), the same as the
-   quickshell bar. hover is sel at 25%, disabled is gray */
+/* the palette's tokens (modules/nixos/appearance/default.nix), the same as
+   the quickshell bar. hover is sel at 25%, disabled is gray */
 
 /* no borders anywhere */
 QFrame, QAbstractScrollArea, QLineEdit, QTextEdit, QPlainTextEdit,

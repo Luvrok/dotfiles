@@ -68,11 +68,6 @@ in
   videoDrivers = [ "amdgpu" ];
   fontSize = 11;
 
-  # the theme of the session (modules/nixos/appearance), the one the editor
-  # uses; the tools menu (mod+a, y) can try others, and a pick survives boots
-  # and switches until the configured default changes
-  dotfiles.appearance.theme = "gruvbox-dark";
-
   # the MoE engine's user service (modules/home/services), its router points
   # at the model collection under /var/lib/models
   dotfiles.rustingstrata.enable = true;
@@ -110,7 +105,7 @@ in
 
   # the sddm greeter runs in weston, on DP-2, the main one on the right. DP-1
   # is the left one now and is turned off, so kiosk-shell's first enabled
-  # output is DP-2. us,ru like the sessions, the theme's color under it.
+  # output is DP-2. us,ru like the sessions, the gruvbox background under it.
   # kiosk is the shell the sddm module uses
   services.displayManager.sddm.wayland.compositorCommand =
     let

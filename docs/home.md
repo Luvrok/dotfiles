@@ -23,17 +23,16 @@ writes `lua/host.lua` from `local.repoDir`, so no lua file hardcodes a path.
     privacy prefs, local DoH, containers, app-window, container toggle,
     mpv-pip, rofi tabs, unload-pinned; `librewolf-app`. the font family and
     the css colors come from `appearance`; the browser theme itself is
-    textfoxy's, the theme menu does not touch it.
-  - `yazi`: the flavor is a palette token template in
-    `modules/nixos/appearance/templates/yazi-flavor.toml`, and the yatline
-    status line reads `yatline.lua` from the theme bundle through the state
-    link (`init.lua`), so both follow the desktop theme on the next start.
+    textfoxy's.
+  - `yazi`: the flavor comes from the theme bundle
+    (`modules/nixos/appearance/templates/yazi-flavor.toml`), the yatline
+    colors live in `init.lua`, both the fixed gruvbox-dark look.
   - `neovim`: config lives in `nvim/`; `lazy-lock.json` is an out-of-store link
     so `:Lazy update` writes the repo; LSP/formatters come from system packages.
     gitsigns opens a diff tab with the chosen revision and the working buffer
     side by side (`<leader>hd` vs HEAD, `<leader>hl` vs a commit from the
     file's log, the same key closes it); neo-tree icons are one gray and
-    changed folders use `NeoTreeGitDirectory` from `theme.lua`.
+    changed folders use `NeoTreeGitDirectory` from `gruvbox.lua`.
   - `kitty`, `zsh` (p10k, fzf-tab, `hfget`, aliases), `yazi`, `git`, `gpg`,
     `mpv` (pinned mpv-config overlay, smartcut/smartskip/autosubsync), `element`,
     `thunderbird` ESR, `pi`, `opencode`.

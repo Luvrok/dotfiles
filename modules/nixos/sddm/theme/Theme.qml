@@ -1,14 +1,11 @@
 import QtQuick
 
-// the palette and the font of the desktop. sddm-look-sync rewrites this file
-// in /run/sddm-look/themes/quickshell from the user's last theme/font pick;
-// the copy in the store keeps the configured defaults for test-mode
+// the palette and the font of the desktop. the appearance module fills the
+// tokens at build time; there is one fixed look
 QtObject {
     id: theme
 
     property string fontFamily: "@font@"
-    property string themeName: "@name@"
-    property string themeMode: "@mode@"
 
     property var p: ({
         bg: "@bg@",

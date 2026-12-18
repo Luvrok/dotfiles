@@ -7,14 +7,6 @@
   config,
   lib,
   pkgs,
-  # the desktops pass their theme; a server has no appearance module and
-  # keeps the gruvbox default
-  appearance ? {
-    info = {
-      nvim = "gruvbox";
-      mode = "dark";
-    };
-  },
   ...
 }:
 
@@ -35,8 +27,7 @@ let
   configDir = pkgs.runCommand "nvim-config" { } ''
     cp -r ${src} $out
     chmod -R u+w $out
-    printf 'return {\n\trepo = "%s",\n\ttheme = { nvim = "%s", mode = "%s" },\n}\n' \
-      "${config.local.repoDir}" "${appearance.info.nvim}" "${appearance.info.mode}" > $out/lua/host.lua
+    printf 'return {\n\trepo = "%s",\n}\n' "${config.local.repoDir}" > $out/lua/host.lua
   '';
 in
 {

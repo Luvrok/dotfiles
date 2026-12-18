@@ -74,6 +74,9 @@ return {
 			NeoTreeDirectoryName = { fg = "#a89984" },
 			NeoTreeRootName = { fg = "#d65d0e" },
 			NeoTreeFileName = { fg = "#ebdbb2" },
+			NeoTreeFileIcon = { fg = "#928374" },
+			NeoTreeDirectoryIcon = { fg = "#928374" },
+			NeoTreeGitDirectory = { fg = "#458588" },
 
 			NeoTreeGitAdded = { fg = "#98971a" },
 			NeoTreeGitConflict = { fg = "#b16286" },
@@ -95,11 +98,7 @@ return {
 	},
 	config = function(_, opts)
 		require("gruvbox").setup(opts)
-		-- theme.lua picks the one the desktop is on, this spec only sets its
-		-- options
-		if require("theme").nvim() == "gruvbox" then
-			vim.cmd("colorscheme gruvbox")
-		end
+		vim.cmd("colorscheme gruvbox")
 
 		vim.opt.fillchars:append({
 			eob = " ",
@@ -108,7 +107,13 @@ return {
 
 		vim.api.nvim_set_hl(0, "WinSeparator", { fg = "NONE", bg = "NONE" })
 
-		-- the mode indicator and its friends are set by lua/theme.lua, after
-		-- every colorscheme, in the palette of the desktop theme
+		-- modicator
+		vim.api.nvim_set_hl(0, "NormalMode", { fg = "#d65d0e" })
+		vim.api.nvim_set_hl(0, "InsertMode", { fg = "#98971a" })
+		vim.api.nvim_set_hl(0, "VisualMode", { fg = "#d79921" })
+
+		vim.api.nvim_set_hl(0, "CommandMode", { fg = "#282828" })
+		vim.api.nvim_set_hl(0, "ReplaceMode", { fg = "#cc241d" })
+		vim.api.nvim_set_hl(0, "SelectMode", { fg = "#458588" })
 	end,
 }

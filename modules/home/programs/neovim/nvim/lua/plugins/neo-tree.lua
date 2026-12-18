@@ -1,4 +1,4 @@
--- changed directories use their own highlight (theme.lua) instead of the
+-- changed directories use their own highlight (gruvbox.lua) instead of the
 -- changed-file color of the work inside them, so folders stand apart
 local function name(config, node, state)
 	local item = require("neo-tree.sources.common.components").name(config, node, state)

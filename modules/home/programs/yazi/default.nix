@@ -2,17 +2,12 @@
   pkgs,
   config,
   lib,
+  appearance,
   ...
 }:
 
 let
   inherit (lib) getExe;
-  yatline-gruvbox = pkgs.fetchFromGitHub {
-    owner = "imsi32";
-    repo = "yatline-gruvbox.yazi";
-    rev = "f570b77bf848db8663318cf0fe766c9c2b9d9f26";
-    hash = "sha256-IVdcP4aLlPE6y6tUuHImYSLJOCPdA3pw4lKu42W7flk=";
-  };
   bunny = pkgs.fetchFromGitHub {
     owner = "stelcodes";
     repo = "bunny.yazi";
@@ -46,7 +41,6 @@ in
       inherit (pkgs.yaziPlugins) clipboard;
 
       inherit bunny;
-      inherit yatline-gruvbox;
       inherit (pkgs.yaziPlugins) yatline;
 
       # todo:
@@ -308,11 +302,10 @@ in
         suppress_preload = true;
       };
     };
-    # the flavor and the yatline colors come from the theme bundle
-    # (modules/nixos/appearance): the directory follows the state link, so a
-    # theme switch changes what yazi reads on its next start
+    # the flavor comes straight from the theme bundle
+    # (modules/nixos/appearance); the yatline colors live in init.lua
     flavors = {
-      theme = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.local/state/hypr-theme/yazi";
+      theme = "${appearance.bundle}/yazi";
     };
     theme = {
       indicator.preview = {

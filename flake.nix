@@ -242,13 +242,6 @@
           useUserPackages = true;
           backupFileExtension = "backup";
           users.root.imports = [ "${self}/modules/home/server.nix" ];
-          # a server has no appearance module: the editor stays on gruvbox
-          extraSpecialArgs.appearance = {
-            info = {
-              nvim = "gruvbox";
-              mode = "dark";
-            };
-          };
         };
       };
     in

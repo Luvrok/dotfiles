@@ -37,7 +37,7 @@ Item {
 
             text: "\u{f09cb}"
             color: root.live ? Theme.selBg : root.working ? Theme.fg : Theme.dim
-            font.family: Theme.barFont
+            font.family: Theme.font
             font.pixelSize: Theme.barIconSize
             height: root.barHeight
             verticalAlignment: Text.AlignVCenter
@@ -78,8 +78,8 @@ Item {
             width: root.live ? Math.ceil(speed.implicitWidth) : 0
             text: `${Math.round(root.liveTps)} t/s`
             color: Theme.selBg
-            font.family: Theme.barFont
-            font.pixelSize: Theme.barFontSize
+            font.family: Theme.font
+            font.pixelSize: Theme.barTextSize
             height: root.barHeight
             verticalAlignment: Text.AlignVCenter
             horizontalAlignment: Text.AlignLeft

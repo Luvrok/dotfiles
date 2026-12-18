@@ -23,36 +23,18 @@ groups, sudo policy, SDDM, PipeWire, fonts, GTK/Qt themes, XDG/MIME/portals,
 QMK, udevil, libvirt, Syncthing, RGB-off, the Hyprland session and the AI/MCP
 stack. Hosts turn features on with `dotfiles.*`.
 
-`modules/nixos/appearance/` owns the look: `dotfiles.appearance.font.family`
-and `dotfiles.appearance.theme` (a name from `themes.nix`: gruvbox, kanagawa,
-tokyo night and cursor, each in dark and light). A palette is tokens with a
-job, and the header of `themes.nix` states the contrast each one has to keep
-(text 4.5:1, the accent 3:1 against its background, `selFg` only ever text on
-`sel`; gruvbox-dark keeps its cream on the orange below the ratio, by choice).
-`mkTheme` builds one bundle per theme — gtk css, qt6ct
-conf/colors/qss, kitty colors, zathura, x resources, the yazi flavor and the
-quickshell palette, with `@bg@`-style tokens filled by
-`builtins.replaceStrings` — and home-manager activation links the configured
-one to `~/.local/state/hypr-theme`. Every app config points at that link, so
-`theme = "kanagawa"` plus a rebuild moves the whole desktop.
-`theme-apply <name>` does the same at runtime; the mode also sets the
-portal `color-scheme` and the icon theme, hyprland's borders and empty-desktop
-color, and the gtk and qt themes read their colours from the bundle's own
-files, not from dconf. `dotfiles.appearance.fonts` is the list the font menu
-offers next to `font.family`; `font-apply` switches kitty, the menus, the x
-resources and the gtk font live. `look-apply` writes
-`~/.cache/hypr-theme/hyprlock.conf` and `~/.cache/hypr-theme/qt6ct.conf` from
-the current theme and font state links, so the lock screen and qt apps (on
-their next start) follow both picks; `~/.config/qt6ct/qt6ct.conf` links there.
-It is exposed as the read-only `dotfiles.appearance.lookApply` package and is
-called by `theme-apply`, `font-apply` and home-manager activation through its
-absolute store path (the activation service PATH has no
-`/run/current-system/sw/bin`).
-The bar keeps `dotfiles.appearance.barFont` (OpenMono) whatever the font menu
-picks, so its icons and 24 px text look the same in every font. A menu pick is
-kept in the state links; the home-manager activation keeps it across boots and
-routine switches and replaces it only when the configured default changes (the
-`hypr-theme-configured`/`hypr-font-configured` files hold the last default).
+`modules/nixos/appearance/` owns the fixed look: gruvbox dark and JetBrains
+Mono Nerd Font, exposed read-only as `dotfiles.appearance.colors` and
+`font.family`. One palette lives in `default.nix`; `fill` replaces
+`@bg@`-style tokens in the templates and the module builds one store bundle —
+gtk css, qt6ct conf/colors/qss, kitty colors, zathura, hyprlock, the x
+resources, the yazi flavor and the quickshell theme tokens. Every app config
+points straight at `${appearance.bundle}/...`; there are no other themes, no
+runtime `theme-apply`/`font-apply`, no state links and no theme or font menus.
+The bar uses the same font as the rest of the desktop. gtk and qt read their
+colours from the bundle's own files, not from dconf; the locked dconf profile
+holds the fixed gtk theme, icon theme, font and `color-scheme`. The removed
+switching code is kept outside git in `archive/theme-font-menus/`.
 
 The greeter is in `modules/nixos/sddm/theme/` (no longer the `voidsddm` input):
 a quickshell-style square card (380 wide, height fits the field, session row
@@ -67,20 +49,18 @@ tab/backtab cycles sessions, `sessionModel` gives `name`) and clickable key hint
 (`tab session`, `f10 suspend`, `f11 poweroff`, `f12 reboot`). `metadata.desktop` carries
 `QtVersion=6` (SDDM 0.21 defaults to Qt5 and falls back to the built-in theme
 when the Qt5 greeter is missing), plus `Type=sddm-theme` and `Theme-API=2.0`.
-`modules/nixos/sddm.nix` builds it as theme `quickshell`; `display-manager.preStart` makes
-three quick udev checks for a real keyboard (0.2 s apart) and starts anyway if none is found
+`modules/nixos/sddm.nix` builds it as theme `quickshell` with the fixed palette
+and font in its `Theme.qml`; `display-manager.preStart` makes three quick udev
+checks for a real keyboard (0.2 s apart) and starts anyway if none is found
 (the boot `usbhid`/`hid_generic` modules are loaded from initrd in
-`desktop/boot.nix`), then runs `sddm-look-sync`, which copies the
-theme and generates `Theme.qml` from the user's state links into
-`/run/sddm-look/themes/quickshell` (`ThemeDir` points there). Every system
-switch runs the same sync through `system.activationScripts.sddmLookSync`, so
-a new theme package reaches the next greeter without a reboot; a systemd path
-unit reruns it when `~/.cache/hypr-theme/theme.json` or
-`~/.cache/hypr-font/font.json` changes, so a runtime pick reaches the next
-greeter on logout. The lock screen in
+`desktop/boot.nix`). The theme package is installed through
+`environment.systemPackages`, and SDDM finds it in its default theme directory.
+The lock screen in
 `modules/nixos/appearance/templates/hyprlock.conf` uses the same card fill,
 border, wallpaper, veil, palette and font with just the 340×34 field centered
-in a 380×74 opaque card (no labels or icons); `hypridle` runs it on the cached config.
+in a 380×74 opaque card (no labels or icons); it is generated into the
+appearance bundle and `hypridle` runs `hyprlock` with the default
+`/etc/xdg/hypr/hyprlock.conf` link.
 The greeter and lock screen were audited on 2026-12-15 against SDDM 0.21.0 /
 Qt 6.12.0, hyprlock 0.9.7 and Quickshell 0.3.2 and rendered in test-mode and
 nested Hyprland; the version-specific details are in the gotchas below.
@@ -172,27 +152,10 @@ Host-specific pieces:
   (the chat model is unloaded), run the sync on `llama-embed-gpu` (`:5801`),
   then resume. A check every 15 min marks a button orange. A just-written note
   is read by path. The notes library excludes `memory/`, `_meta`, templates.
-- the theme menu is `mod+a` then `y` (`quickshell/menus/Themes.qml`), the font
-  menu `mod+a` then `f` (`menus/Fonts.qml`). they run `theme-apply` and
-  `font-apply`, which repoint `~/.local/state/hypr-theme` and
-  `~/.local/state/hypr-font` and rewrite the json under `~/.cache` in place
-  (the home-manager activation no longer deletes it, so quickshell's FileView
-  watch survives switches); the bar's colors and the menus (FileView with a
-  short reload debounce), the hyprland borders and background, `color-scheme`/
-  icon theme, the gtk apps (dconf), kitty (SIGUSR1), the x resources, the
-  running neovims (server socket, `User DesktopTheme`), the lock screen
-  (`look-apply` writes `~/.cache/hypr-theme/hyprlock.conf`) and, on the next
-  start, qt apps (the regenerated `~/.cache/hypr-theme/qt6ct.conf`) change.
-  the font menu opens with the cursor on the current font. the pick survives
-  boots and routine switches: the activation keeps the state link when it
-  differs from the default recorded in `hypr-theme-configured` and
-  `hypr-font-configured`, and applies a new default only when
-  `dotfiles.appearance.theme` or `font.family` changes. to force the configured
-  default, remove the state link or pick the default from the menu. the browser
-  is textfoxy's own theme, `theme-apply` does not touch it. sddm's theme copies
-  the palette and font at `display-manager` start and `sddm-look-sync.path`
-  updates `/run/sddm-look/themes/quickshell/Theme.qml` on picks, so the next
-  greeter follows them too.
+- the shell has no theme or font menus: the look (gruvbox dark, JetBrains
+  Mono Nerd Font) is fixed at build time in `modules/nixos/appearance`, with
+  no state links or runtime apply scripts. the removed menu/theme code is
+  archived outside git under `archive/theme-font-menus/`.
 - sddm checks `display-manager.preStart` three times (0.2 s apart) for
   `/dev/input/by-path/*-event-kbd` with `ID_INPUT_KEYBOARD=1` in udev's
   database, then starts anyway if none is found; `usbhid` and `hid_generic`
@@ -211,16 +174,14 @@ Host-specific pieces:
   `requires missing .../sddm-greeter. Using fallback theme.` and shows the
   built-in greeter. The theme also carries `Type=sddm-theme` and
   `Theme-API=2.0`; theme QML sees injected `sddm`, `userModel` (`name`,
-  `lastUser`, `lastIndex`) and `sessionModel` (`lastIndex`). `sddm-look-sync`
-  reads the state links, not the cache copies, and `display-manager.preStart`
-  seeds `/run/sddm-look` before the greeter starts. Greeter hints are a
+  `lastUser`, `lastIndex`) and `sessionModel` (`lastIndex`). `Theme.qml` is
+  filled at build time into the theme package. Greeter hints are a
   `RowLayout` spanning the 340 px grid with `Layout.fillWidth` spacers (first
   letter flush left, last flush right) and a `MouseArea` inside each action
   `Text`; a nested `Row` or a `MouseArea` side by side inside a positioner
   made the whole hint line disappear under sddm-greeter. The theme can be
   checked without logout with `sddm-greeter-qt6 --test-mode --theme
-  /run/current-system/sw/share/sddm/themes/quickshell` (or the
-  `/run/sddm-look/...` copy after `sddm-look-sync`). For a screenshot run a
+  /run/current-system/sw/share/sddm/themes/quickshell`. For a screenshot run a
   nested Hyprland on its own socket (`HYPRLAND_NO_SYSTEMD=1 Hyprland --config
   <rendered lua>`, then `WAYLAND_DISPLAY=wayland-2 grim ...`); headless
   weston's `weston-screenshooter` hangs. `Hyprland --verify-config -c` only
@@ -245,13 +206,9 @@ Host-specific pieces:
 - Plymouth 26.134.222 script theme: `Image.Rotate` takes radians; the NixOS
   module copies the theme and `script.so` into initrd and `plymouthd.conf`
   gets `Theme=hud`; `modulesClosure` must contain `usbhid` and `hid_generic`.
-- home-manager activation has no system profile in PATH: invoke packages
-  through their store paths (`appearance.lookApply`), never by bare command
-  name.
-- the dconf profile locks the gtk theme and the cursor only; the icon theme,
-  the font and `color-scheme` are defaults in the user database, because
-  `theme-apply` and `font-apply` write them with `gsettings` (a locked key
-  makes that write fail silently).
+- the dconf profile locks gtk theme, icon theme, font, cursor and
+  `color-scheme`; nothing writes them at runtime, so stale values in the user
+  database do not win.
 - the llama bar glyph opens a menu under itself (`menus/LlamaStatus.qml`) with
   the speeds, prefill, context and memory and an unload button. the glyph and
   the menu cover both local engines: llama-swap, whose numbers come from the

@@ -5,7 +5,6 @@
   lib,
   pkgs,
   pkgs-hypr,
-  username,
   ...
 }:
 
@@ -13,29 +12,14 @@ let
   cfg = config.dotfiles.hyprland;
   look = config.dotfiles.appearance;
   rgb = lib.removePrefix "#";
-  # the theme as the bar and the menus see it: the configured one here, the
-  # theme menu rewrites the cache copy at runtime
+  # the palette and font the bar and menus see, filled in at build time
   themeVars = look.colors // {
     font = look.font.family;
-    bar-font = look.barFont;
-    name = look.info.name;
-    mode = look.info.mode;
   };
   themeQml = pkgs.writeText "Theme.qml" (
     builtins.replaceStrings (map (k: "@${k}@") (builtins.attrNames themeVars)) (map (
       k: themeVars.${k}
     ) (builtins.attrNames themeVars)) (builtins.readFile ./quickshell/Theme.qml)
-  );
-  # the fonts the font menu offers
-  fontsJson = pkgs.writeText "fonts.json" (builtins.toJSON look.fontList);
-  # the list behind the theme menu, with the colors it previews
-  themesJson = pkgs.writeText "themes.json" (
-    builtins.toJSON (
-      lib.mapAttrsToList (name: theme: {
-        inherit name;
-        inherit (theme) mode palette;
-      }) look.themes
-    )
   );
 in
 {
@@ -64,8 +48,7 @@ in
     # hypr/hyprland.lua, quickshell for quickshell/<name> (qs -c hyprland).
     # hyprland checks its config while the system builds, so an update that
     # changes the lua api fails nixos-rebuild, not the next login. the border
-    # colors are the palette's (modules/nixos/appearance); theme-apply
-    # overrides them at runtime
+    # colors are the palette's (modules/nixos/appearance)
     environment.etc."xdg/hypr/hyprland.lua".source = pkgs.runCommand "hyprland.lua" { } ''
       mkdir run
       cat > hyprland.lua <<'EOF'
@@ -82,15 +65,12 @@ in
     '';
     # the quickshell config, with what the host has on (Features.qml) written
     # in. jarvis off: its menu, bar icon and key stay in the code and do
-    # nothing, and its line is gone from the keys menu. the theme's name and
-    # palette go into Theme.qml, and themes.json is the list the theme menu
-    # draws
+    # nothing, and its line is gone from the keys menu. the palette and font
+    # go into Theme.qml
     environment.etc."xdg/quickshell/hyprland".source = pkgs.runCommand "quickshell-hyprland" { } ''
       cp -r ${./quickshell} $out
       chmod -R u+w $out
       cp ${themeQml} $out/Theme.qml
-      cp ${themesJson} $out/themes.json
-      cp ${fontsJson} $out/fonts.json
       cat > $out/Features.qml <<'EOF'
       pragma Singleton
 
@@ -103,12 +83,10 @@ in
       EOF
       sed -i '/^ *mod+ctrl+j  *jarvis$/d' $out/keys.conf
     '';
-    # the idle timer, started from hyprland.lua; it runs the lock screen with
-    # the config look-apply writes from the current theme and font
-    # (modules/nixos/appearance)
-    environment.etc."xdg/hypr/hypridle.conf".text =
-      builtins.replaceStrings [ "@home@" ] [ config.users.users.${username}.home ]
-        (builtins.readFile ./hypridle.conf);
+    # the lock screen and the idle timer, started from hyprland.lua. both read
+    # /etc/xdg/hypr (XDG_CONFIG_DIRS), like hyprland.lua above
+    environment.etc."xdg/hypr/hyprlock.conf".source = "${look.bundle}/hyprlock.conf";
+    environment.etc."xdg/hypr/hypridle.conf".source = ./hypridle.conf;
     # jarvis' menu and bar icon (Luvrok/jarvis): its build checks them (no
     # rounded shapes) while services.jarvis is enabled. off with the input
     # services.jarvis.ui.qmlFiles = [
@@ -244,29 +222,20 @@ in
 
     # gtk on wayland takes theme, icons, font and cursor from dconf through the
     # settings portal and skips settings.ini, so the same as modules/nixos/gtk's
-    # settings.ini goes here. the values come from modules/nixos/appearance.
-    # the first database is locked: the gtk theme and the cursor never change,
-    # and a value in the user db (home-manager's old gtk module left
-    # gtk-theme=gruvbox-dark there, a theme that's gone) would win otherwise.
-    # the second one is only a default: theme-apply and font-apply write the
-    # icons, the font and the color scheme with gsettings, so they must stay
-    # writable, and the user db keeps what they wrote
+    # settings.ini goes here. the look is fixed and locked: no runtime script
+    # changes these keys, and a stale value in the user db would win otherwise
     programs.dconf.profiles.user.databases = [
       {
         lockAll = true;
         settings."org/gnome/desktop/interface" = {
           gtk-theme = "flat";
+          icon-theme = "Gruvbox-Plus-Dark";
+          font-name = "${look.font.family} 10";
           cursor-theme = "Vanilla-DMZ";
           cursor-size = lib.gvariant.mkInt32 32;
-        };
-      }
-      {
-        settings."org/gnome/desktop/interface" = {
-          icon-theme = "Gruvbox-Plus-${if look.info.mode == "dark" then "Dark" else "Light"}";
-          font-name = "${look.font.family} 10";
           # what the settings portal reports as org.freedesktop.appearance:
           # libadwaita apps, firefox and others follow it while they run
-          color-scheme = if look.info.mode == "dark" then "prefer-dark" else "prefer-light";
+          color-scheme = "prefer-dark";
         };
       }
     ];

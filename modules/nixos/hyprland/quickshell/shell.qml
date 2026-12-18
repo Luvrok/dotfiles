@@ -111,72 +111,6 @@ ShellRoot {
         }
     }
 
-    // a theme switch (the theme menu) blinks under a dark veil instead of
-    // animating every item: the bar and the menus are on the new palette
-    // already when it clears. the first read at start doesn't blink
-    property bool fading: false
-
-    Connections {
-        target: Theme
-        function onSwitched() {
-            shell.fading = true;
-        }
-    }
-
-    Variants {
-        model: Quickshell.screens
-
-        PanelWindow {
-            id: fade
-
-            required property ShellScreen modelData
-
-            screen: modelData
-            visible: shell.fading
-            color: "transparent"
-            anchors {
-                top: true
-                left: true
-                right: true
-                bottom: true
-            }
-            WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.namespace: "theme-fade"
-            // clicks go through
-            mask: Region {}
-
-            Rectangle {
-                id: veil
-
-                anchors.fill: parent
-                color: "black"
-                opacity: 0
-
-                SequentialAnimation on opacity {
-                    id: blink
-
-                    running: shell.fading
-                    onRunningChanged: if (!running)
-                        veil.opacity = 0
-                    NumberAnimation {
-                        to: 0.35
-                        duration: 130
-                    }
-                    PauseAnimation {
-                        duration: 50
-                    }
-                    NumberAnimation {
-                        to: 0
-                        duration: 200
-                    }
-                    ScriptAction {
-                        script: shell.fading = false
-                    }
-                }
-            }
-        }
-    }
-
     IpcHandler {
         target: "bar"
         function toggle(): void {
@@ -409,28 +343,6 @@ ShellRoot {
             onGoTo: name => shell.swap(name)
         }
     }
-    // the theme menu picked one: close the menu, then run theme-apply. a
-    // frame later, so hyprland has dropped the menu's focus grab and the
-    // fade has the screen to itself
-    property string themePending: ""
-
-    function applyTheme(name) {
-        shell.themePending = name;
-        shell.menu = "";
-        themeApply.restart();
-    }
-
-    Timer {
-        id: themeApply
-
-        interval: 220
-        onTriggered: {
-            if (shell.themePending !== "")
-                Quickshell.execDetached(["theme-apply", shell.themePending]);
-            shell.themePending = "";
-        }
-    }
-
     // the local model, hanging under its glyph in the bar
     LazyLoader {
         active: shell.menu === "llama"
@@ -443,47 +355,6 @@ ShellRoot {
         }
     }
 
-    LazyLoader {
-        active: shell.menu === "theme"
-        Themes {
-            screen: shell.menuScreen
-            parentMenu: shell.menuParent
-            onPicked: name => shell.applyTheme(name)
-            onDone: shell.close("theme")
-            onGoTo: name => shell.swap(name)
-        }
-    }
-
-    // the font menu, the same way: close, then font-apply
-    property string fontPending: ""
-
-    function applyFont(name) {
-        shell.fontPending = name;
-        shell.menu = "";
-        fontApply.restart();
-    }
-
-    Timer {
-        id: fontApply
-
-        interval: 220
-        onTriggered: {
-            if (shell.fontPending !== "")
-                Quickshell.execDetached(["font-apply", shell.fontPending]);
-            shell.fontPending = "";
-        }
-    }
-
-    LazyLoader {
-        active: shell.menu === "font"
-        Fonts {
-            screen: shell.menuScreen
-            parentMenu: shell.menuParent
-            onPicked: name => shell.applyFont(name)
-            onDone: shell.close("font")
-            onGoTo: name => shell.swap(name)
-        }
-    }
     LazyLoader {
         active: shell.menu === "system"
         System {

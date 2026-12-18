@@ -1,5 +1,5 @@
-# zathura, the same palette and font as the rest (theme-apply picks the
-# file, ~/.config/zathura/zathurarc points here through the state dir)
+# zathura, the same palette and font as the rest (~/.config/zathura/zathurarc
+# points straight at the bundle)
 font = "@font@ @font-size@"
 selection-clipboard = clipboard
 adjust-open = best-fit

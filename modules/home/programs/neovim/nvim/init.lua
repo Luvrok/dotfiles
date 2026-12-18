@@ -32,7 +32,6 @@ require("lazy").setup("plugins", {
 	change_detection = { enabled = false },
 	install = { colorscheme = { "gruvbox" } },
 })
-require("theme").apply()
 require("lsp")
 require("keymaps")
 require("autocmds")

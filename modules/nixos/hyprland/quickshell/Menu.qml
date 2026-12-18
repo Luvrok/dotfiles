@@ -90,7 +90,7 @@ PanelWindow {
     property string parentMenu: ""
     property bool atTop: true
 
-    // a grid body (the tools, the switches, the themes): h/l move one cell,
+    // a grid body (the tools, the switches): h/l move one cell,
     // j/k one row of gridColumns. the menu keeps its own cursor, clamps it
     // and gets the step; the keys are the same in every grid
     property int gridColumns: 0

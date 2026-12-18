@@ -46,15 +46,14 @@ PanelWindow {
 
     component Label: Text {
         color: Theme.fg
-        font.family: Theme.barFont
-        font.pixelSize: Theme.barFontSize
+        font.family: Theme.font
+        font.pixelSize: Theme.barTextSize
         verticalAlignment: Text.AlignVCenter
         height: bar.height
     }
 
-    // a nerd glyph with its own size: openmono draws the icons at the cap
-    // height of the letters, the jetbrains ones ran past it, so at the text
-    // size they read smaller than they used to
+    // a nerd glyph with its own size: at the text size the icons read small
+    // next to the digits
     component Icon: Label {
         font.pixelSize: Theme.barIconSize
     }
