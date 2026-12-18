@@ -151,7 +151,8 @@ Host-specific pieces:
 - `hosts/barnard`: AMD, Hyprland, docs/notes MCP, opencode keys, wine games,
   Roblox off, Kodi with `arr` secrets and subtitle translators, SDDM/Weston
   greeter (theme in `modules/nixos/sddm/theme/`, weston.kiosk command in the
-  host file), xray client in `hosts/barnard/xray.nix`.
+  host file; DP-1 is off so weston's first enabled output, DP-2, the main
+  right monitor, gets the greeter), xray client in `hosts/barnard/xray.nix`.
 - `hosts/dash`: NVIDIA/Intel desktop, Hyprland, zapret; no sops/xray.
 - `hosts/kessel`: disko, network, camouflage nginx, xray server/subscription/
   traffic, package set, small-disk.
@@ -197,6 +198,10 @@ Host-specific pieces:
   after login in SDDM 0.21 (hardcoded `QTimer::singleShot(5000, ...)`), not a
   delay of the VT switch. plymouth's `hud` script theme runs from initrd to
   sddm; `boot.plymouth.enable` adds `splash` to the kernel command line.
+  weston kiosk puts the greeter on the first enabled output
+  (`weston_shell_utils_get_default_output`), and `mode=off` prunes an output
+  from the compositor list; the `[output]` section for DP-1 with `mode=off`
+  keeps the greeter on DP-2, the main right monitor.
 - SDDM 0.21 theme metadata reads `MainScript`, `ConfigFile`,
   `TranslationsDirectory` and `QtVersion` (default 5); keep `QtVersion=6` or
   the daemon looks for `sddm-greeter` instead of `sddm-greeter-qt6`, logs

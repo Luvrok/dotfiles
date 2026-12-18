@@ -108,8 +108,9 @@ in
     restartUnits = [ "arr-setup.service" ];
   };
 
-  # the sddm greeter runs in weston, on the first output: DP-1, the main one
-  # on the right. us,ru like the sessions, the theme's color under it.
+  # the sddm greeter runs in weston, on DP-2, the main one on the right. DP-1
+  # is the left one now and is turned off, so kiosk-shell's first enabled
+  # output is DP-2. us,ru like the sessions, the theme's color under it.
   # kiosk is the shell the sddm module uses
   services.displayManager.sddm.wayland.compositorCommand =
     let
@@ -118,6 +119,10 @@ in
         keyboard = {
           keymap_layout = "us,ru";
           keymap_options = "grp:win_space_toggle";
+        };
+        output = {
+          name = "DP-1";
+          mode = "off";
         };
       };
     in
