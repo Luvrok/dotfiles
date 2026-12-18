@@ -86,8 +86,8 @@ PanelWindow {
     color: "transparent"
     anchors.top: true
     anchors.right: true
-    // under the 24px bar, the same corner and margin as the menu
-    margins.top: 34
+    // under the 18px bar, the same corner and margin as the menu
+    margins.top: 28
     margins.right: 10
     implicitWidth: Math.ceil(metrics.averageCharacterWidth * 56)
     implicitHeight: frame.height

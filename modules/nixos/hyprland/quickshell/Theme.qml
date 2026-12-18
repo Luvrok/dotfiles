@@ -63,8 +63,7 @@ Singleton {
     readonly property color hover: withAlpha(pSel, 0.25)
     // px: the eww bar's 10pt plus a bit
     readonly property int barTextSize: 13
-    // the bar's icons are a little larger than its text: nerd glyphs sit
-    // inside the cap height, so at the text size they read small
-    readonly property int barIconSize: 15
-    readonly property int barHeight: 24
+    // the bar's icons are small glyphs next to its text
+    readonly property int barIconSize: 11
+    readonly property int barHeight: 18
 }
