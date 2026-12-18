@@ -383,7 +383,7 @@ PanelWindow {
         property real boxH: root.grid ? Math.ceil(gridBox.implicitHeight) + 2 : Math.ceil(column.implicitHeight) + 2
 
         x: Math.round((parent.width - width) / 2)
-        y: 28
+        y: 31
         // +2 so the content inside the 1px border is exactly columns wide
         width: Math.round(boxW)
         height: Math.round(boxH)

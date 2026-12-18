@@ -390,8 +390,8 @@ PanelWindow {
     anchors.top: location === "top" || location === "top-right" || anchorX >= 0
     anchors.left: anchorX >= 0
     anchors.right: anchorX >= 0 ? false : location === "top-right" || location === "right"
-    // 10px under the 18px bar and from the right edge, or under the item
-    margins.top: location === "top" || location === "top-right" || anchorX >= 0 ? 28 : 0
+    // 10px under the 21px bar and from the right edge, or under the item
+    margins.top: location === "top" || location === "top-right" || anchorX >= 0 ? 31 : 0
     margins.left: anchorX >= 0 ? Math.max(0, Math.min(anchorX, (root.screen?.width ?? 0) - implicitWidth)) : 0
     margins.right: anchorX >= 0 ? 0 : location === "top-right" || location === "right" ? 10 : 0
 

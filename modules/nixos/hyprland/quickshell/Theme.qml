@@ -64,6 +64,6 @@ Singleton {
     // px: the eww bar's 10pt plus a bit
     readonly property int barTextSize: 13
     // the bar's icons are small glyphs next to its text
-    readonly property int barIconSize: 11
-    readonly property int barHeight: 18
+    readonly property int barIconSize: 12
+    readonly property int barHeight: 21
 }
