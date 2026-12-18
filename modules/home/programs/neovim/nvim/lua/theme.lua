@@ -146,6 +146,17 @@ local function modes()
 	fg("SelectMode", "blue", "#458588")
 end
 
+-- neo-tree: one gray for every icon, and a color of its own for folders
+-- with changes, so they do not read as files with the same git status
+local function tree()
+	local function fg(group, name, fallback)
+		vim.api.nvim_set_hl(0, group, { fg = M.color(name, fallback) })
+	end
+	fg("NeoTreeFileIcon", "dim", "#928374")
+	fg("NeoTreeDirectoryIcon", "dim", "#928374")
+	fg("NeoTreeGitDirectory", "blue", "#458588")
+end
+
 function M.apply()
 	local theme = M.current()
 	vim.o.background = theme.mode == "light" and "light" or "dark"
@@ -156,6 +167,7 @@ function M.apply()
 	end
 	separator()
 	modes()
+	tree()
 	vim.api.nvim_exec_autocmds("User", { pattern = "DesktopTheme" })
 end
 

@@ -30,6 +30,10 @@ writes `lua/host.lua` from `local.repoDir`, so no lua file hardcodes a path.
     link (`init.lua`), so both follow the desktop theme on the next start.
   - `neovim`: config lives in `nvim/`; `lazy-lock.json` is an out-of-store link
     so `:Lazy update` writes the repo; LSP/formatters come from system packages.
+    gitsigns opens a diff tab with the chosen revision and the working buffer
+    side by side (`<leader>hd` vs HEAD, `<leader>hl` vs a commit from the
+    file's log, the same key closes it); neo-tree icons are one gray and
+    changed folders use `NeoTreeGitDirectory` from `theme.lua`.
   - `kitty`, `zsh` (p10k, fzf-tab, `hfget`, aliases), `yazi`, `git`, `gpg`,
     `mpv` (pinned mpv-config overlay, smartcut/smartskip/autosubsync), `element`,
     `thunderbird` ESR, `pi`, `opencode`.

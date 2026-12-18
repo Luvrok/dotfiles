@@ -4,7 +4,7 @@ return {
 	opts = {
 		spec = {
 			{ "<leader>a", group = "opencode" },
-			{ "<leader>h", group = "git hunks" },
+			{ "<leader>h", group = "git changes" },
 			{ "<leader>f", group = "format" },
 			{ "<leader>l", group = "lazygit" },
 			{ "<leader>i", group = "inlay hints" },
