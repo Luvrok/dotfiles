@@ -26,6 +26,8 @@ ShellRoot {
     property ShellScreen menuScreen: null
     // the menu the open one came from (tools), its q goes back there
     property string menuParent: ""
+    // a menu waiting for the old window to release its focus grab first
+    property string pendingMenu: ""
     property ShellScreen askScreen: null
     // the password prompt, it opens over a menu that waits for it (pass
     // runs gpg, gpg asks)
@@ -55,18 +57,54 @@ ShellRoot {
     // the x of the bar item that opened an anchored menu, -1 for the corner
     property int menuAnchor: -1
 
+    Timer {
+        id: pendingOpen
+
+        interval: 20
+        onTriggered: {
+            if (shell.pendingMenu === "")
+                return;
+            const name = shell.pendingMenu;
+            shell.pendingMenu = "";
+            shell.menu = name;
+        }
+    }
+
+    // unload the open menu first: its loader drops the window with
+    // deleteLater, so opening the next one in the same turn left two focus
+    // grabs fighting and the new menu got cleared right away. the next
+    // timer tick happens after the old window is gone
+    function switchTo(name, parent, screen, anchor) {
+        menu = "";
+        pendingMenu = name;
+        menuScreen = screen ?? Hypr.focusedScreen();
+        menuParent = parent;
+        menuAnchor = anchor ?? -1;
+        pendingOpen.restart();
+    }
+
     // on the focused monitor, or on the one a bar was clicked on
     function open(name, screen, anchor) {
         // a menu of something the host has off doesn't open
         if (name === "jarvis" && !Features.jarvis)
             return;
         const same = menu === name;
-        menu = "";
-        if (same)
+        if (same) {
+            pendingMenu = "";
+            pendingOpen.stop();
+            menu = "";
             return;
+        }
+        const parent = name === "tools" ? "" : "tools";
+        if (menu !== "") {
+            switchTo(name, parent, screen, anchor);
+            return;
+        }
+        pendingMenu = "";
+        pendingOpen.stop();
         menuScreen = screen ?? Hypr.focusedScreen();
         // q goes to the tools list from any menu the keybinds open directly
-        menuParent = name === "tools" ? "" : "tools";
+        menuParent = parent;
         menuAnchor = anchor ?? -1;
         menu = name;
     }
@@ -74,11 +112,8 @@ ShellRoot {
     // another menu on the same monitor, later: the one asking is unloaded.
     // parent: the menu its q goes back to, tools when none is named
     function swap(name, parent) {
-        Qt.callLater(() => {
-            menu = "";
-            menuParent = (parent ?? "") !== "" ? parent : name === "tools" ? "" : "tools";
-            menu = name;
-        });
+        const p = (parent ?? "") !== "" ? parent : name === "tools" ? "" : "tools";
+        switchTo(name, p, menuScreen, menuAnchor);
     }
 
     // later: a menu may give up while it's being created
@@ -86,6 +121,10 @@ ShellRoot {
         Qt.callLater(() => {
             if (menu === name)
                 menu = "";
+            if (pendingMenu === name) {
+                pendingMenu = "";
+                pendingOpen.stop();
+            }
         });
     }
 

@@ -94,8 +94,8 @@ Menu {
     title: "tools"
     icon: "\u{f09ad}"
     lines: 0
-    // up to 6 squares in a row
-    readonly property int columns: Math.min(5, tools.length)
+    // up to 4 squares in a row
+    readonly property int columns: Math.min(4, tools.length)
     property int selected: 0
     // h/l move by a cell, j/k by a row (Menu.qml)
     gridColumns: columns
