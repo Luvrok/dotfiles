@@ -146,6 +146,7 @@
     sops
     tmux
     chromaprint
+    nftables
   ];
 
   system.stateVersion = "26.05";
