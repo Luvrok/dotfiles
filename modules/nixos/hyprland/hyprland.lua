@@ -149,10 +149,11 @@ hl.env("QT_QPA_PLATFORM", "wayland;xcb")
 ---- monitors ----
 ------------------
 
--- DP-1 is the main one on the right, DP-2 on the left. DP-1 is the first
--- connector, so the session starts on it: the focus, the cursor, new windows
-hl.monitor({ output = "DP-1", mode = "2560x1440@120", position = "2560x0", scale = 1 })
-hl.monitor({ output = "DP-2", mode = "2560x1440@120", position = "0x0", scale = 1 })
+-- DP-2 is the main one on the right, DP-1 on the left. DP-1 is still the
+-- first connector, so the session starts focused on it; the startup handler
+-- moves the focus and cursor to DP-2, then new windows land on the main one
+hl.monitor({ output = "DP-2", mode = "2560x1440@120", position = "2560x0", scale = 1 })
+hl.monitor({ output = "DP-1", mode = "2560x1440@120", position = "0x0", scale = 1 })
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
 
 ------------------
@@ -165,10 +166,10 @@ hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" 
 -- 10 is pinned too, so the second monitor starts at 11. when a monitor is
 -- unplugged its pins don't count and the other one gets 1..9
 for i = 1, 10 do
-    hl.workspace_rule({ workspace = tostring(i), monitor = "DP-1" })
+    hl.workspace_rule({ workspace = tostring(i), monitor = "DP-2" })
 end
 for i = 11, 19 do
-    hl.workspace_rule({ workspace = tostring(i), monitor = "DP-2" })
+    hl.workspace_rule({ workspace = tostring(i), monitor = "DP-1" })
 end
 hl.workspace_rule({ workspace = "1", default = true })
 hl.workspace_rule({ workspace = "11", default = true })
@@ -531,12 +532,12 @@ hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightness down"), held)
 
 -- monitors: the main one runs at 120 Hz next to the second one and at 240 Hz alone
 hl.bind(mod .. " + F7", function()
-    hl.monitor({ output = "DP-2", mode = "2560x1440@120", disabled = false })
-    hl.monitor({ output = "DP-1", mode = "2560x1440@120" })
+    hl.monitor({ output = "DP-1", mode = "2560x1440@120", disabled = false })
+    hl.monitor({ output = "DP-2", mode = "2560x1440@120" })
 end)
 hl.bind(mod .. " + SHIFT + F7", function()
-    hl.monitor({ output = "DP-2", disabled = true })
-    hl.monitor({ output = "DP-1", mode = "2560x1440@240" })
+    hl.monitor({ output = "DP-1", disabled = true })
+    hl.monitor({ output = "DP-2", mode = "2560x1440@240" })
 end)
 
 -- scratchpads: show/hide, start the app if it's not there
@@ -792,6 +793,14 @@ hl.bind(mod .. " + mouse:274", hl.dsp.window.float())
 -- unless audio plays, night colors.
 -- hyprland-session.target pulls in graphical-session.target, see default.nix
 hl.on("hyprland.start", function()
+    -- DP-1 is still the first connector, so hyprland starts with the focus
+    -- and cursor on the left monitor. move them to DP-2, the main right one,
+    -- so new windows open there
+    local main = hl.get_monitor("DP-2")
+    if main then
+        hl.dispatch(hl.dsp.focus({ monitor = main.name }))
+        hl.dispatch(hl.dsp.cursor.move({ x = main.x + main.width / 2, y = main.y + main.height / 2 }))
+    end
     hl.exec_cmd("systemctl --user start hyprland-session.target")
     -- the theme of the session (modules/nixos/appearance): the borders here
     -- are the configured theme's, a runtime switch from the menu is
