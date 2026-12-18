@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cards</title>
+<style>
+  :root {
+    --bg: #1d2021;
+    --surface: #282828;
+    --text: #ebdbb2;
+    --muted: #a89984;
+    --dim: #928374;
+    --line: #3c3836;
+    --green: #b8bb26;
+    --yellow: #fabd2f;
+    --blue: #83a598;
+    --s1: 4px;
+    --s2: 8px;
+    --s3: 12px;
+    --s4: 16px;
+    --s5: 24px;
+    --s6: 32px;
+    --title: 28px;
+    --h2: 16px;
+    --body: 13px;
+    --small: 11px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font: var(--body)/1.45 "DejaVu Sans", sans-serif;
+  }
+  #canvas { width: 1100px; padding: var(--s6); }
+  header { margin: 0 0 var(--s5); }
+  h1 {
+    margin: 0 0 var(--s1);
+    font-size: var(--title);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+  .sub { color: var(--muted); }
+  .meta { margin-top: var(--s2); color: var(--dim); font-size: var(--small); }
+  .chart {
+    margin: 0 0 var(--s5);
+    padding: var(--s4);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+  .chart h2 {
+    margin: 0 0 var(--s3);
+    color: var(--muted);
+    font-size: var(--small);
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .chart canvas { display: block; width: 100%; height: 280px; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s4);
+  }
+  .card {
+    padding: var(--s4);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+  .card__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s2);
+    margin-bottom: var(--s3);
+  }
+  .card__name { font-size: var(--h2); font-weight: 700; }
+  .card__family { color: var(--accent); font-size: var(--small); }
+  .card__speed {
+    font-size: var(--title);
+    font-weight: 700;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+  }
+  .card__unit { color: var(--muted); font-size: var(--small); }
+  .rows {
+    display: grid;
+    gap: var(--s1);
+    margin-top: var(--s3);
+    padding-top: var(--s3);
+    border-top: 1px solid var(--line);
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s3);
+    color: var(--muted);
+    font-size: var(--small);
+  }
+  .row b {
+    color: var(--text);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+  .card__note { margin-top: var(--s2); color: var(--dim); font-size: var(--small); }
+  .note { margin-top: var(--s5); color: var(--dim); font-size: var(--small); }
+</style>
+</head>
+<body>
+<main id="canvas">
+  <header>
+    <h1>Local models / RX 7700 XT</h1>
+    <div class="sub">Decode speed, 64-128K context, ROCm gfx1101</div>
+    <div class="meta">llama.cpp master · 3 runs, median · prefill on a short prompt</div>
+  </header>
+
+  <section class="chart">
+    <h2>Decode, tokens per second</h2>
+    <canvas id="speed" width="1036" height="280"></canvas>
+  </section>
+
+  <section class="grid" id="cards"></section>
+
+  <div class="note">Quality: merge_intervals 8/8 on the six models that fit the test.</div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+<script>
+  const DATA = [
+    { name: "gemma-26b",     family: "Gemma",   speed: 102.3, prefill: 1495, quant: "Q4_K_XL",  size: "14.25 GB", ctx: "96K",  vram: "15.7 GB", note: "fastest chat and code" },
+    { name: "qwen4-fast",    family: "Qwen4",   speed: 82.4,  prefill: 901,  quant: "IQ2_XS",   size: "12.95 GB", ctx: "96K",  vram: "14.0 GB", note: "2-bit, VRAM test" },
+    { name: "inkling",       family: "Inkling", speed: 61.0,  prefill: 291,  quant: "IQ3_XXS",  size: "11.66 GB", ctx: "128K", vram: "12.7 GB", note: "all on GPU" },
+    { name: "qwen4-coding",  family: "Qwen4",   speed: 41.5,  prefill: 408,  quant: "IQ4_XS",   size: "20.52 GB", ctx: "96K",  vram: "15.7 GB", note: "rest in RAM" },
+    { name: "qwen4-q4",      family: "Qwen4",   speed: 39.2,  prefill: 261,  quant: "Q4_K_XL",  size: "24.72 GB", ctx: "96K",  vram: "15.7 GB", note: "9 GiB RAM" },
+    { name: "qwen4",         family: "Qwen4",   speed: 31.9,  prefill: 439,  quant: "Q3_K_XL",  size: "30.9 GB",  ctx: "96K",  vram: "15.7 GB", note: "Engram, longest context" }
+  ];
+
+  const COLOUR = { Gemma: "#b8bb26", Qwen4: "#fabd2f", Inkling: "#83a598" };
+
+  document.getElementById("cards").innerHTML = DATA.map((d) => `
+    <article class="card" style="--accent: ${COLOUR[d.family]}">
+      <div class="card__head">
+        <span class="card__name">${d.name}</span>
+        <span class="card__family">${d.family}</span>
+      </div>
+      <div><span class="card__speed">${d.speed.toFixed(1)}</span> <span class="card__unit">t/s</span></div>
+      <div class="rows">
+        <div class="row"><span>prefill</span><b>${d.prefill}</b></div>
+        <div class="row"><span>quant</span><b>${d.quant}</b></div>
+        <div class="row"><span>size</span><b>${d.size}</b></div>
+        <div class="row"><span>context</span><b>${d.ctx}</b></div>
+        <div class="row"><span>VRAM</span><b>${d.vram}</b></div>
+      </div>
+      <div class="card__note">${d.note}</div>
+    </article>
+  `).join("");
+
+  new Chart(document.getElementById("speed"), {
+    type: "bar",
+    data: {
+      labels: DATA.map((d) => d.name),
+      datasets: [{
+        data: DATA.map((d) => d.speed),
+        backgroundColor: DATA.map((d) => COLOUR[d.family]),
+        borderRadius: 3,
+        barThickness: 14
+      }]
+    },
+    options: {
+      indexAxis: "y",
+      animation: false,
+      responsive: false,
+      devicePixelRatio: 2,
+      layout: { padding: 0 },
+      scales: {
+        x: {
+          grid: { color: "#3c3836", drawTicks: false },
+          border: { display: false },
+          ticks: { color: "#a89984", font: { family: "DejaVu Sans", size: 10 } }
+        },
+        y: {
+          grid: { display: false },
+          border: { display: false },
+          ticks: { color: "#ebdbb2", font: { family: "DejaVu Sans", size: 11 } }
+        }
+      },
+      plugins: { legend: { display: false }, tooltip: { enabled: false } }
+    }
+  });
+
+  window.__ready = true;
+</script>
+</body>
+</html>

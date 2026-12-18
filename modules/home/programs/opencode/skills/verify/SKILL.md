@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Check that work really is done before saying so: run the check, read its output, then report. Use before telling the user something is fixed, working, passing or ready, and before a commit.
+description: "Check that work really is done before saying so: run the check, read its output, then report. Use before telling the user something is fixed, working, passing or ready, and before a commit."
 ---
 
 # Verify before you claim

@@ -1,5 +1,20 @@
 {
   "mcpServers": {
+    "serena": {
+      "command": "serena",
+      "args": [
+        "start-mcp-server",
+        "--context",
+        "ide",
+        "--project-from-cwd",
+        "--agent-interface",
+        "tools",
+        "--headless"
+      ],
+      "exposure": "direct",
+      "description": "LSP-backed semantic code navigation and symbolic edits",
+      "timeout": 120
+    },
     "docs": {
       "url": "http://127.0.0.1:6280/mcp",
       "description": "Search the local documentation index. Call list_libraries first to see what is indexed.",
@@ -11,12 +26,146 @@
     },
     "notes": {
       "url": "http://127.0.0.1:6281/mcp",
-      "description": "Search the user's Obsidian notes (Russian and English). The library is \"notes\".",
+      "description": "Search the user's Obsidian notes (Russian and English). The libraries are wiki, self and notes.",
       "exposure": "direct",
       "toolExposure": {
         "fetch_url": "hidden",
         "list_libraries": "hidden"
       },
+      "timeout": 120
+    },
+    "context7": {
+      "url": "https://mcp.context7.com/mcp",
+      "description": "Current library documentation online; resolve a library id, then query the docs.",
+      "exposure": "direct",
+      "timeout": 30
+    },
+    "anki": {
+      "url": "http://127.0.0.1:3141/",
+      "description": "Anki cards and decks through the local AnkiMCP addon; Anki must be open.",
+      "exposure": "direct",
+      "timeout": 60
+    },
+    "photocraft": {
+      "command": "photocraft-cli",
+      "args": [
+        "mcp",
+        "--automation-read-root",
+        "~/HOME/wizzard/Holocron/9-files",
+        "--automation-write-root",
+        "~/HOME/wizzard/Holocron/9-files"
+      ],
+      "exposure": "codemode",
+      "description": "PhotoCraft image editing automation (images in Holocron 9-files)",
+      "timeout": 120
+    },
+    "vectorcraft": {
+      "command": "vectorcraft-cli",
+      "args": [
+        "mcp",
+        "--automation-read-root",
+        "~/HOME/wizzard/Holocron/9-files",
+        "--automation-write-root",
+        "~/HOME/wizzard/Holocron/9-files"
+      ],
+      "exposure": "codemode",
+      "description": "VectorCraft SVG and vector illustration automation (Holocron 9-files)",
+      "timeout": 120
+    },
+    "wordcraft": {
+      "command": "wordcraft-cli",
+      "args": [
+        "mcp",
+        "--automation-read-root",
+        "~/HOME/wizzard/Holocron/9-files",
+        "--automation-write-root",
+        "~/HOME/wizzard/Holocron/9-files"
+      ],
+      "exposure": "codemode",
+      "description": "WordCraft document editing automation (Holocron 9-files)",
+      "timeout": 120
+    },
+    "gridcraft": {
+      "command": "gridcraft-cli",
+      "args": [
+        "mcp"
+      ],
+      "exposure": "codemode",
+      "description": "GridCraft spreadsheet automation",
+      "timeout": 120
+    },
+    "pdfcraft": {
+      "command": "pdfcraft-cli",
+      "args": [
+        "mcp",
+        "--automation-read-root",
+        "~/HOME/wizzard/Holocron/9-files",
+        "--automation-write-root",
+        "~/HOME/wizzard/Holocron/9-files"
+      ],
+      "exposure": "codemode",
+      "description": "PDFCraft PDF inspection and editing automation (Holocron 9-files)",
+      "timeout": 120
+    },
+    "deckcraft": {
+      "command": "deckcraft-cli",
+      "args": [
+        "mcp",
+        "--automation-read-root",
+        "~/HOME/wizzard/Holocron/9-files",
+        "--automation-write-root",
+        "~/HOME/wizzard/Holocron/9-files"
+      ],
+      "exposure": "codemode",
+      "description": "DeckCraft presentation automation (Holocron 9-files)",
+      "timeout": 120
+    },
+    "soundcraft": {
+      "command": "soundcraft-cli",
+      "args": [
+        "mcp",
+        "--automation-read-root",
+        "~/HOME/wizzard/Holocron/9-files",
+        "--automation-write-root",
+        "~/HOME/wizzard/Holocron/9-files"
+      ],
+      "exposure": "codemode",
+      "description": "SoundCraft audio editing automation (Holocron 9-files)",
+      "timeout": 120
+    },
+    "effectcraft": {
+      "command": "effectcraft-cli",
+      "args": [
+        "mcp",
+        "--automation-read-root",
+        "~/HOME/wizzard/Holocron/9-files",
+        "--automation-write-root",
+        "~/HOME/wizzard/Holocron/9-files"
+      ],
+      "exposure": "codemode",
+      "description": "EffectCraft motion graphics and compositing automation (Holocron 9-files)",
+      "timeout": 120
+    },
+    "figcraft": {
+      "command": "figcraft-cli",
+      "args": [
+        "mcp",
+        "--automation-read-root",
+        "~/HOME/wizzard/Holocron/9-files",
+        "--automation-write-root",
+        "~/HOME/wizzard/Holocron/9-files"
+      ],
+      "exposure": "codemode",
+      "description": "FigCraft interface design automation (Holocron 9-files)",
+      "timeout": 120
+    },
+    "filmcraft": {
+      "command": "filmcraft-cli",
+      "args": [
+        "mcp"
+      ],
+      "exposure": "codemode",
+      "description": "FilmCraft video editing automation",
       "timeout": 120
     },
     "playwright": {

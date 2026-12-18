@@ -2,6 +2,7 @@
   "defaultProvider": "llama-swap",
   "defaultModel": "qwen",
   "defaultThinkingLevel": "high",
+  "defaultTools": ["read", "bash", "edit", "write", "grep", "find", "ls"],
   "packages": [
     "npm:pi-web-access@0.44.0",
     "npm:@juicesharp/rpiv-todo@2.13.10",

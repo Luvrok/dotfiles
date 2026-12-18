@@ -47,11 +47,13 @@ writes `lua/host.lua` from `local.repoDir`, so no lua file hardcodes a path.
   `.Xresources`, cursor, termfilechooser config.
 
 `opencode` and `pi` are local agents. Both go through xray `10808`; their MCP
-servers are docs/notes/context7/SearXNG/Anki and the craft apps, plus `serena`
-in opencode for symbol-level code navigation via the language servers in
-`modules/nixos/desktop/packages.nix` (the opencode wrapper puts them on PATH).
-Serena's own mutable config is seeded once at `~/.serena/serena_config.yml`
-from `modules/home/programs/opencode/serena_config.template.yml` and keeps its
+servers cover docs/notes/context7/Anki and the craft apps, plus `serena` in
+both for symbol-level code navigation via the language servers in
+`modules/nixos/desktop/packages.nix` (the wrappers put the commands on PATH).
+Opencode keeps the `searxng` MCP server; pi uses the configured pi-web-access
+tools, which try the local SearXNG first. Serena's own mutable config is seeded
+once at `~/.serena/serena_config.yml` from
+`modules/home/programs/opencode/serena_config.template.yml` and keeps its
 project metadata under `~/.local/state/serena/projects`. Its wrapper
 pre-creates new git projects with all installed servers (basedpyright, go,
 typescript, cpp, nix, bash, lua, qml, rust, markdown, toml, yaml, json, html,
@@ -65,8 +67,15 @@ is a store file, read-only: edit `modules/home/programs/opencode/opencode.json`
 and the module, never the installed copy. Its permission table denies reading
 `~/.ssh`, `~/.gnupg`, sops paths and `/run/secrets`. `pi` copies
 `settings.json`/`mcp.json` on every switch, so edit the repo copies. Skills live
-under `modules/home/programs/opencode/skills`; pi mirrors a subset under
-`modules/home/programs/pi/skills`.
+under `modules/home/programs/opencode/skills`; pi mirrors all of them under
+`modules/home/programs/pi/skills` or links the generic ones from opencode, and
+has its own adapted copies where tool names differ (`docs`, `notes`,
+`deep-research`, `web-screenshot`, `web-diagrams`, `electron-app`, craft
+skills). Pi's craft MCP servers use codemode exposure; `serena`, `docs`,
+`notes`, `context7` and `anki` are direct. Pi prompts mirror opencode commands
+(`commit`, `review`) in `modules/home/programs/pi/prompts`. The permission
+policy ports opencode's deny/ask bash rules, keeping `"*": "ask"` as the safer
+default.
 
 ## Gotchas
 

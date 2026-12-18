@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Graph</title>
+<style>
+  :root {
+    --bg: #1d2021;
+    --surface: #282828;
+    --text: #ebdbb2;
+    --muted: #a89984;
+    --dim: #928374;
+    --line: #3c3836;
+    --green: #b8bb26;
+    --yellow: #fabd2f;
+    --blue: #83a598;
+    --s2: 8px;
+    --s3: 12px;
+    --s5: 24px;
+    --s6: 32px;
+    --title: 28px;
+    --h2: 16px;
+    --body: 13px;
+    --small: 11px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font: var(--body)/1.45 "DejaVu Sans", sans-serif;
+  }
+  #canvas { width: 1100px; padding: var(--s6); }
+  header { margin: 0 0 var(--s5); }
+  h1 { margin: 0 0 var(--s2); font-size: var(--title); line-height: 1.15; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); }
+  .legend { display: flex; gap: var(--s5); margin-top: var(--s3); color: var(--muted); font-size: var(--small); }
+  .legend span::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 6px;
+    border: 1px solid currentColor;
+    border-radius: 2px;
+    vertical-align: 1px;
+  }
+  .legend .wan::before { color: var(--yellow); }
+  .legend .lan::before { color: var(--green); }
+  .legend .svc::before { color: var(--blue); }
+  #cy { width: 1036px; height: 220px; }
+</style>
+</head>
+<body>
+<main id="canvas">
+  <header>
+    <h1>Home network</h1>
+    <div class="sub">One router, one switch, three services</div>
+    <div class="legend">
+      <span class="wan">WAN</span>
+      <span class="lan">LAN</span>
+      <span class="svc">services</span>
+    </div>
+  </header>
+  <div id="cy"></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/cytoscape@3/dist/cytoscape.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dagre@0.8.5/dist/dagre.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/cytoscape-dagre@2/cytoscape-dagre.js"></script>
+<script>
+  cytoscape.use(cytoscapeDagre);
+
+  const ELEMENTS = [
+    { data: { id: "internet", label: "Internet", zone: "wan" } },
+    { data: { id: "router",   label: "Router",   zone: "wan" } },
+    { data: { id: "switch",   label: "Switch",   zone: "lan" } },
+    { data: { id: "pc",       label: "PC",       zone: "lan" } },
+    { data: { id: "nas",      label: "NAS",      zone: "lan" } },
+    { data: { id: "server",   label: "Server",   zone: "svc" } },
+    { data: { id: "dns",      label: "DNS",      zone: "svc" } },
+    { data: { id: "proxy",    label: "Proxy",    zone: "svc" } },
+
+    { data: { source: "internet", target: "router" } },
+    { data: { source: "router",   target: "switch" } },
+    { data: { source: "switch",   target: "pc" } },
+    { data: { source: "switch",   target: "nas" } },
+    { data: { source: "switch",   target: "server" } },
+    { data: { source: "router",   target: "dns" } },
+    { data: { source: "pc",       target: "proxy" } },
+    { data: { source: "proxy",    target: "server" } }
+  ];
+
+  const cy = cytoscape({
+    container: document.getElementById("cy"),
+    elements: ELEMENTS,
+    minZoom: 0.5,
+    maxZoom: 2,
+    style: [
+      {
+        selector: "node",
+        style: {
+          "shape": "round-rectangle",
+          "background-color": "#282828",
+          "border-width": 1,
+          "border-color": "#3c3836",
+          "label": "data(label)",
+          "color": "#ebdbb2",
+          "font-family": "DejaVu Sans",
+          "font-size": 15,
+          "text-wrap": "wrap",
+          "text-max-width": 96,
+          "text-valign": "center",
+          "text-halign": "center",
+          "width": 120,
+          "height": 44
+        }
+      },
+      { selector: 'node[zone = "wan"]', style: { "border-color": "#fabd2f" } },
+      { selector: 'node[zone = "lan"]', style: { "border-color": "#b8bb26" } },
+      { selector: 'node[zone = "svc"]', style: { "border-color": "#83a598" } },
+      {
+        selector: "edge",
+        style: {
+          "width": 1.5,
+          "line-color": "#504945",
+          "target-arrow-color": "#504945",
+          "target-arrow-shape": "triangle",
+          "arrow-scale": 0.8,
+          "curve-style": "bezier"
+        }
+      }
+    ],
+    layout: { name: "preset" }
+  });
+
+  const layout = cy.layout({
+    name: "dagre",
+    rankDir: "LR",
+    nodeSep: 30,
+    rankSep: 60,
+    edgeSep: 20,
+    animate: false
+  });
+
+  window.cy = cy;
+
+  layout.one("layoutstop", () => {
+    cy.fit(undefined, 30);
+    window.__ready = true;
+  });
+
+  layout.run();
+</script>
+</body>
+</html>
