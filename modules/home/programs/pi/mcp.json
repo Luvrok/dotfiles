@@ -1,18 +1,9 @@
 {
   "mcpServers": {
-    "serena": {
-      "command": "serena",
-      "args": [
-        "start-mcp-server",
-        "--context",
-        "ide",
-        "--project-from-cwd",
-        "--agent-interface",
-        "tools",
-        "--headless"
-      ],
+    "nixos": {
+      "command": "mcp-nixos",
       "exposure": "direct",
-      "description": "LSP-backed semantic code navigation and symbolic edits",
+      "description": "Search nixpkgs packages, NixOS, Home Manager and nix-darwin options, flakes, channels, binary cache status, store paths and Nix docs; also package version history.",
       "timeout": 120
     },
     "docs": {

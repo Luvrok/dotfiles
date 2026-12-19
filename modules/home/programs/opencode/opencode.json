@@ -549,19 +549,13 @@
   "formatter": true,
   "mcp": {
     "servers": {
-      "serena": {
+      "nixos": {
         "type": "local",
         "command": [
-          "serena",
-          "start-mcp-server",
-          "--context",
-          "opencode",
-          "--project-from-cwd",
-          "--agent-interface",
-          "tools",
-          "--headless"
+          "mcp-nixos"
         ],
-        "codemode": false
+        "codemode": false,
+        "timeout": 120000
       }
     },
     "docs": {

@@ -20,21 +20,34 @@ them. Never store secrets in the vault.
 
 ## Code work
 
-- Serena first for exploring and changing code: the `serena` MCP server has
-  LSP-backed views (qml, nix, lua, python, go, bash, etc.). At the start of a
-  coding task call `mcp__serena__initial_instructions` once, then
-  `mcp__serena__get_symbols_overview` or `mcp__serena__find_symbol` for the
-  source files involved. Use `mcp__serena__find_referencing_symbols` for usages,
-  `mcp__serena__get_diagnostics_for_file` after edits, and symbolic edits
-  (`mcp__serena__replace_symbol_body`, `mcp__serena__insert_after_symbol`,
-  `mcp__serena__rename_symbol`, `mcp__serena__replace_in_files`) that keep
-  structure intact. Non-code configs, templates and docs can use native tools
-  directly. When Serena errors, returns nothing useful or cannot handle a file
-  type, fall back to `read`/`grep`/`rg`/`find`/`bash`.
 - Available skills: `plan` before a new feature, refactor or multi-file change;
   `debugging` before fixing a bug whose cause is not obvious; `verify` before
   claiming something is fixed or passing; `memory`/`notes`/`obsidian`/`wiki`
   for knowledge. Load the skill file when the task matches it.
+
+## NixOS lookups
+
+- Always use the `nixos` MCP server for NixOS, Home Manager, nix-darwin,
+  nixpkgs packages, flakes, channels, binary cache, store paths and Nix docs
+  instead of memory, `nix search`, `nix eval`, `curl` or web search. Call
+  `mcp__nixos__nix` (`action`: `search`, `info`, `browse`, `stats`, `channels`,
+  `cache`, `flake-inputs`, `store`) and `mcp__nixos__nix_versions` (`package`,
+  `version`, `limit`). Use it even when you think you know the answer; your
+  training data lags nixpkgs.
+- Before editing a NixOS or Home Manager module, verify every option path,
+  type and default with `mcp__nixos__nix` (`action="info"` or `"search"`,
+  `source="nixos"` or `"home-manager"`, `type="option"` or `"options"`), and
+  verify packages with `action="info", type="package"`. Pass
+  `channel="unstable"` for NixOS sources in this repo; `action="channels"`
+  lists the channels.
+- Sources for `mcp__nixos__nix`: `nixos`, `home-manager`, `darwin`, `flakes`,
+  `flakehub`, `nixvim`, `nvf`, `noogle`, `wiki`, `nix-dev`, `nixhub`.
+  `type="programs"` maps a binary to its package; `browse` only works for
+  home-manager, darwin, nixvim, nvf and noogle; `info` needs exact paths (strip
+  `home-manager.users.<name>.` and `programs.nixvim.`); `cache` checks
+  cache.nixos.org; `flake-inputs` and `store` inspect local flake inputs and
+  explicit `/nix/store/<entry>` paths. `mcp__nixos__nix_versions` finds the
+  commit and attribute path for a package version.
 
 ## The machine
 

@@ -1,7 +1,7 @@
 # Home-manager layer
 
 Part of the repository map in `AGENTS.md`; read this when touching
-`modules/home/`, user packages/configs, the opencode/pi/serena agents or user
+`modules/home/`, user packages/configs, the opencode/pi agents or user
 services.
 
 `modules/home/` is imported whole for barnard and dash (`make_hm`). The
@@ -46,37 +46,34 @@ writes `lua/host.lua` from `local.repoDir`, so no lua file hardcodes a path.
   `.Xresources`, cursor, termfilechooser config.
 
 `opencode` and `pi` are local agents. Both go through xray `10808`; their MCP
-servers cover docs/notes/context7/Anki and the craft apps, plus `serena` in
-both for symbol-level code navigation via the language servers in
-`modules/nixos/desktop/packages.nix` (the wrappers put the commands on PATH).
-Opencode keeps the `searxng` MCP server; pi uses the configured pi-web-access
-tools, which try the local SearXNG first. Serena's own mutable config is seeded
-once at `~/.serena/serena_config.yml` from
-`modules/home/programs/opencode/serena_config.template.yml` and keeps its
-project metadata under `~/.local/state/serena/projects`. Its wrapper
-pre-creates new git projects with all installed servers (basedpyright, go,
-typescript, cpp, nix, bash, lua, qml, rust, markdown, toml, yaml, json, html,
-scss, latex); latex goes through a shim because serena's texlab integration
-ignores `ls_path`, while emmet, sqls, tinymist and eslint have no serena
-language slot. `mcp-searxng`
-reads blocked pages through the local FlareSolverr; the search engines
-themselves still go through the proxy. `anki` is the AnkiMCP addon's local HTTP
-server; Anki must be open. The opencode config
-is a store file, read-only: edit `modules/home/programs/opencode/opencode.json`
-and the module, never the installed copy. Its permission table denies reading
-`~/.ssh`, `~/.gnupg`, sops paths and `/run/secrets`. `pi` copies
-`settings.json`/`mcp.json` on every switch, so edit the repo copies. Skills live
-under `modules/home/programs/opencode/skills`; pi mirrors all of them under
-`modules/home/programs/pi/skills` or links the generic ones from opencode, and
-has its own adapted copies where tool names differ (`docs`, `notes`,
-`deep-research`, `web-screenshot`, `web-diagrams`, `electron-app`, craft
-skills). Pi's craft MCP servers use codemode exposure; `serena`, `docs`,
+servers cover docs/notes/context7/Anki/nixos and the craft apps. `mcp-nixos`
+(from `pkgs.mcp-nixos`, on both wrapper PATHs) queries nixpkgs packages,
+NixOS/Home Manager/darwin options, flakes, channels, binary cache and Nix docs
+through the live APIs; opencode exposes its tools directly under `nixos`
+(`codemode: false`), pi uses direct `exposure`. Their global `AGENTS.md` rules
+require using it for Nix lookups and option/package verification. Opencode
+keeps the `searxng` MCP server; pi uses the configured pi-web-access tools,
+which try the local SearXNG first. `mcp-searxng` reads blocked pages through
+the local FlareSolverr; the search engines themselves still go through the
+proxy. `anki` is the AnkiMCP addon's local HTTP server; Anki must be open. The
+opencode config is a store file, read-only: edit
+`modules/home/programs/opencode/opencode.json` and the module, never the
+installed copy. Its permission table denies reading `~/.ssh`, `~/.gnupg`, sops
+paths and `/run/secrets`. `pi` copies `settings.json`/`mcp.json` on every
+switch, so edit the repo copies. Its pinned npm packages in `settings.json`
+include `pi-context-view@0.10.0` (`/context usage`, `/context injections`,
+`/context config`; optional config at
+`~/.pi/agent/extensions/pi-context-view.json`; adds nothing to model context).
+Skills live under `modules/home/programs/opencode/skills`; pi mirrors all of
+them under `modules/home/programs/pi/skills` or links the generic ones from
+opencode, and has its own adapted copies where tool names differ (`docs`,
+`notes`, `deep-research`, `web-screenshot`, `web-diagrams`, `electron-app`,
+craft skills). Pi's craft MCP servers use codemode exposure; `nixos`, `docs`,
 `notes`, `context7` and `anki` are direct. Pi prompts mirror opencode commands
 (`commit`, `review`) in `modules/home/programs/pi/prompts`, and its
 `extensions/notify.ts` sends desktop notifications for permission asks,
-`ask_user_question` and settled runs. The permission
-policy ports opencode's deny/ask bash rules, keeping `"*": "ask"` as the safer
-default.
+`ask_user_question` and settled runs. The permission policy ports opencode's
+deny/ask bash rules, keeping `"*": "ask"` as the safer default.
 
 ## Gotchas
 
@@ -85,8 +82,10 @@ default.
   recreates, so plugin updates made there do not survive; update on a desktop.
 - `opencode`'s `opencode.json` and `cli.json` (theme, keybinds) are store
   symlinks; edit the module. The theme is the built-in transparent
-  `lucent-orng`. `pi` overwrites `settings.json`/`mcp.json` on switch. Both
-  use xray `10808`; loopback is direct.
+  `lucent-orng`. `pi` overwrites `settings.json`/`mcp.json` on switch, and
+  installs missing configured npm packages into `~/.pi/agent/npm` on start
+  (pinned versions in `settings.json`). Both use xray `10808`; loopback is
+  direct.
 - `anki` MCP is the AnkiMCP addon's local HTTP server on `127.0.0.1:3141`, not
   the sync server. Anki must be open; the addon cache is under
   `~/.local/share/Anki2/ankimcp/`.

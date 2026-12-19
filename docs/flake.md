@@ -21,17 +21,13 @@ inputs, pins, overlays, package sets or upgrade commands.
   source's own `Cargo.lock` (no cargo hash to bump). Bump with
   `nix flake update rustingstrata-src`.
 - `opencode` — a separate nixpkgs snapshot for `opencode` and
-  `opencode-desktop`, overlaid as `pkgs.opencode*`. Bump the agent zone with
-  `nix flake update opencode serena`, or opencode alone with
+  `opencode-desktop`, overlaid as `pkgs.opencode*`. Bump with
   `nix flake update opencode`.
-- `serena` — the LSP-backed MCP server (`oraios/serena`), built from upstream's
-  uv2nix flake against this nixpkgs; overlaid as `pkgs.serena`. Bump with
-  `nix flake update serena` (or together with opencode, see above).
 - `home-manager`, `disko`, `sops-nix`, `zapret-discord-youtube`, `textfoxy`,
   `voidsddm`, `lazygit`, `kodi`, `dispatch` (off), `chair-rental-bot`.
 
 The `pkgs` overlay adds the StoryTold craft AppImages (`photocraft` …
-`filmcraft`), `xray`, `opencode`, `opencode-desktop`, `serena`,
+`filmcraft`), `xray`, `opencode`, `opencode-desktop`,
 `llama-cpp-vulkan`, `llama-cpp-rocm`, `llama-swap`, `rustingstrata`, and
 `stable-diffusion-cpp` (Vulkan). `pkgs-hypr` is a separate
 import with the quickshell peak-mono patch. `make_hm <user>` wires home-manager

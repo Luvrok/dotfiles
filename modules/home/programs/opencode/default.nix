@@ -1,5 +1,4 @@
 {
-  config,
   pkgs,
   lib,
   osConfig,
@@ -21,57 +20,6 @@ let
     "ALL_PROXY"
     "all_proxy"
   ];
-  # serena only enables the main language when it auto-creates a project.
-  # this wrapper pre-creates the project with every installed language server
-  # the first time opencode opens a git repo, so new repos get the full set.
-  serenaLanguages = [
-    "python_basedpyright"
-    "go"
-    "typescript"
-    "cpp"
-    "nix"
-    "bash"
-    "lua"
-    "qml"
-    "rust"
-    "markdown"
-    "toml"
-    "yaml"
-    "json"
-    "html"
-    "scss"
-    "latex"
-  ];
-  serenaWrapper = pkgs.writeShellApplication {
-    name = "serena";
-    runtimeInputs = [
-      pkgs.coreutils
-      pkgs.git
-    ];
-    text = ''
-      real=${pkgs.serena}/bin/serena
-      if [ "''${1:-}" = "start-mcp-server" ]; then
-        root="$(git rev-parse --show-toplevel 2>/dev/null || true)"
-        if [ -n "$root" ]; then
-          project_yml="$HOME/.local/state/serena/projects/$(basename "$root")/.serena/project.yml"
-          if [ ! -f "$project_yml" ]; then
-            "$real" project create \
-              ${lib.concatMapStringsSep " \\\n              " (l: "--ls ${l}") serenaLanguages} \
-              "$root" >/dev/null 2>&1 || true
-          fi
-        fi
-      fi
-      exec "$real" "$@"
-    '';
-  };
-
-  # serena downloads texlab itself (no ls_path support for latex); point the
-  # path it checks at a wrapper around the system texlab. the directory holds
-  # solidlsp's pinned TEXLAB_VERSION, bump it when a serena update moves it.
-  texlabShim = pkgs.writeShellScript "texlab" ''
-    exec /run/current-system/sw/bin/texlab "$@"
-  '';
-
   wrap =
     binary: package:
     pkgs.symlinkJoin {
@@ -88,7 +36,7 @@ let
           --prefix PATH : ${
             lib.makeBinPath [
               pkgs.mcp-searxng
-              serenaWrapper
+              pkgs.mcp-nixos
               pkgs.gopls
               pkgs.lua-language-server
               pkgs.shellcheck
@@ -115,21 +63,13 @@ let
     context7.headers.CONTEXT7_API_KEY = "{file:${keys."opencode/context7".path}}";
   };
 
-  # serena reads its own config and writes its project list and auth secret
-  # back, so the live file is a writable copy seeded once on first activation
-  serenaConfig = pkgs.writeText "serena_config.yml" (
-    lib.replaceStrings [ "@projects@" ] [ "${config.home.homeDirectory}/.local/state/serena/projects" ]
-      (builtins.readFile ./serena_config.template.yml)
-  );
-
   # jq, not toJSON: nix sorts the keys, the permission rules are last-match-wins.
   # the keys go next to the provider opencode.json has (llama-swap), a
   # provider in both gets both
   settings = pkgs.runCommand "opencode.json" { nativeBuildInputs = [ pkgs.jq ]; } ''
     jq --argjson p ${lib.escapeShellArg (builtins.toJSON providers)} \
       --argjson m ${lib.escapeShellArg (builtins.toJSON mcpHeaders)} \
-      --arg s ${serenaWrapper}/bin/serena \
-      '.providers = ((.providers // {}) * $p) | .mcp = ((.mcp // {}) * $m) | .mcp.servers.serena.command[0] = $s | del(._comment)' \
+      '.providers = ((.providers // {}) * $p) | .mcp = ((.mcp // {}) * $m) | del(._comment)' \
       ${./opencode.json} > $out
   '';
 in
@@ -139,16 +79,6 @@ in
     opencode
   ]
   ++ lib.optional (osConfig.dotfiles.hyprland.enable or false) opencode-desktop;
-
-  home.activation.serenaConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    if [ ! -e "$HOME/.serena/serena_config.yml" ]; then
-      run install -d -m 0700 "$HOME/.serena"
-      run install -m 0600 ${serenaConfig} "$HOME/.serena/serena_config.yml"
-    fi
-    texlab_dir="$HOME/.serena/language_servers/static/TexlabLanguageServer/texlab-5.25.1"
-    run install -d -m 0700 "$texlab_dir"
-    run install -m 0755 ${texlabShim} "$texlab_dir/texlab"
-  '';
 
   # store files: opencode keeps its state in ~/.local/state/opencode, the
   # config stays read-only, so the agent can't rewrite its own policy
@@ -180,7 +110,5 @@ in
     "opencode/commands".source = ./commands;
     # a notification when a permission rule says "ask"
     "opencode/plugins/notify.js".source = ./notify.js;
-    # keep Serena first for code in the prompt and near the native tools
-    "opencode/plugins/serena-hint.js".source = ./serena-hint.js;
   };
 }

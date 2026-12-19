@@ -7,12 +7,11 @@
 > invariants and pointers to the detailed docs. Read the relevant doc from the
 > table below and the host/module file as well, not the map alone.
 >
-> **Code tools:** the `serena` MCP server (LSP) is the best first tool for
-> exploring and editing code — overview, symbols, references, diagnostics,
-> symbolic edits; it understands the repo, so start code work with it.
-> `rg`/`read` stay available and are fine whenever they fit better or Serena
-> has no useful answer. The full rule is in
-> `modules/home/programs/opencode/AGENTS.md`.
+> **NixOS lookups:** use the `nixos` MCP server (`mcp-nixos`) for packages,
+> options, flakes, channels, binary cache and store paths; never guess option
+> paths or package attributes. The rule and exact tool names are in
+> `modules/home/programs/opencode/AGENTS.md` and
+> `modules/home/programs/pi/AGENTS.md`.
 >
 > **Keep this file and `docs/` current.** This file is loaded into every
 > session from this repo, so keep it short; details belong in the matching
@@ -21,7 +20,7 @@
 > commit. If code and a doc disagree, the code is right: fix the doc. Never
 > invent facts to fill a gap; point to the file or say it is unknown.
 >
-> Last full review: 2026-12-18. Deployed hosts may be older than the repo;
+> Last full review: 2026-12-19. Deployed hosts may be older than the repo;
 > check the live unit (`systemctl`, `journalctl`, `ss`, `curl`) before saying a
 > change is live. The repo is public: no secret values, addresses, client
 > names, tokens or private domains belong in this file or `docs/`.
@@ -73,9 +72,9 @@ Gotchas live in the doc for their topic, not in one list.
 
 | file | what is inside | open when |
 |---|---|---|
-| `docs/flake.md` | `flake.nix` pins and overlays, outputs, the `nixpkgs-hypr` freeze, `xray`/AI stack/`opencode`/`serena`/`rustingstrata` pins, craft AppImages and `update-craft-apps` | changing `flake.nix`, inputs, pins, overlays, package sets or upgrade commands |
+| `docs/flake.md` | `flake.nix` pins and overlays, outputs, the `nixpkgs-hypr` freeze, `xray`/AI stack/`opencode`/`rustingstrata` pins, craft AppImages and `update-craft-apps` | changing `flake.nix`, inputs, pins, overlays, package sets or upgrade commands |
 | `docs/nixos.md` | NixOS layer: shared `modules/nixos` modules, appearance (fixed gruvbox look), SDDM greeter/lock, Plymouth, desktop network (`network-link-boot`, iwd/wifi), Hyprland/Quickshell, shared NixOS services (`llama-swap`, SearXNG, docs/notes MCP, mcp-update, opencode-keys, jedha-tunnel, pipewire, qmk), host-specific pieces, and their gotchas | touching `modules/nixos/`, `hosts/*/` NixOS config, desktop session/look/greeter, desktop network or a shared NixOS service |
-| `docs/home.md` | home-manager layer: `modules/home/`, local scripts, textfoxy browsers, yazi, neovim, `opencode`/`pi`/`serena` agents and skills, user services (`rustingstrata`, `vault-git`), and their gotchas | touching `modules/home/`, user packages/configs, agent config/skills/serena, user services |
+| `docs/home.md` | home-manager layer: `modules/home/`, local scripts, textfoxy browsers, yazi, neovim, `opencode`/`pi` agents, skills, `mcp-nixos`, `pi-context-view`, user services (`rustingstrata`, `vault-git`), and their gotchas | touching `modules/home/`, user packages/configs, agent config/skills/packages, user services |
 | `docs/secrets.md` | sops and git-crypt layers, recipients and creation rules, the secret files table, secret rules, the "Change a secret" workflow, sops+git-crypt gotcha | touching `secrets/**`, `.sops.yaml`, `.gitattributes`, `sops.secrets` or encrypted host files |
 | `docs/xray.md` | xray/REALITY stack: servers, routing/security invariants, clients/profiles, subscription and traffic, SNI/DNS/cert, add/remove xray client and change-SNI workflows, xray gotchas | touching xray config, `hosts/barnard/xray.nix`, `xray-subscription`/`xray-traffic`, tunnel inbounds or VPN client profiles |
 | `docs/services.md` | service ports table, networking/DNS/firewalls, mos-eisley nginx/ACME vhosts, jedha services and media pipeline, add public vhost and add jedha service workflows, media/tunnel/kiss-translator gotchas | adding or changing a service, port, vhost, firewall rule, DNS/network behavior or the jedha media stack |

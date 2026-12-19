@@ -72,17 +72,10 @@
     # follows: kodi builds from source with a patch, its pin keeps that rare
     kodi.url = "git+https://github.com/Luvrok/kodi?shallow=1";
 
-    # opencode and serena are the local agent zone. opencode gets its own
-    # nixpkgs snapshot so it does not wait for the system nixpkgs; bump the
-    # zone with `nix flake update opencode serena`, or either alone with
-    # `nix flake update opencode` / `nix flake update serena`
+    # opencode is the local agent zone. opencode gets its own nixpkgs
+    # snapshot so it does not wait for the system nixpkgs; bump it with
+    # `nix flake update opencode`
     opencode.url = "github:nixos/nixpkgs/nixos-unstable";
-
-    # serena, the lsp-backed mcp server for opencode (oraios/serena). the
-    # package is built with uv2nix from upstream's flake; bump with
-    # `nix flake update serena`
-    serena.url = "github:oraios/serena";
-    serena.inputs.nixpkgs.follows = "nixpkgs";
 
     # the voice assistant, services.jarvis (Luvrok/jarvis). its menu and
     # bar icon are in modules/nixos/hyprland/quickshell. off for now: the
@@ -107,7 +100,6 @@
       zapret-discord-youtube,
       xray,
       opencode,
-      serena,
       ...
     }@inputs:
     let
@@ -182,7 +174,6 @@
                 ;
               inherit (xrayPkgs) xray;
               inherit (opencodePkgs) opencode opencode-desktop;
-              inherit (serena.packages.${system}) serena;
               inherit llama-cpp-vulkan llama-cpp-rocm;
               inherit (llamaPkgs) llama-swap;
               stable-diffusion-cpp = sdPkgs.stable-diffusion-cpp.override { vulkanSupport = true; };
@@ -268,7 +259,7 @@
       # `nix build .#llama-cpp-rocm`, `.#llama-cpp-vulkan` or `.#rustingstrata`
       packages.${system} = {
         inherit llama-cpp-vulkan llama-cpp-rocm;
-        inherit (pkgs) rustingstrata serena;
+        inherit (pkgs) rustingstrata;
       };
 
       nixosConfigurations.barnard = nixpkgs.lib.nixosSystem {

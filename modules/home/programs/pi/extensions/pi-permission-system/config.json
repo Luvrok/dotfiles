@@ -50,7 +50,7 @@
       "notes": "allow",
       "playwright": "allow",
       "electron": "allow",
-      "serena": "allow",
+      "nixos": "allow",
       "context7": "allow",
       "anki": "allow",
       "photocraft": "allow",

@@ -31,7 +31,7 @@ let
         --prefix PATH : ${
           lib.makeBinPath [
             pkgs.nodejs_latest
-            pkgs.serena
+            pkgs.mcp-nixos
           ]
         }
     '';

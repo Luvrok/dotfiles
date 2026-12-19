@@ -4,9 +4,11 @@
 - Be brief and direct: no intro, no praise, no summary of what you are about to do. Say plainly when you don't know something or when a step failed.
 - Don't make up flags, options, APIs or facts. Check them in the docs, the code or with a search first.
 
-## Code work
+## NixOS lookups
 
-- Serena first for exploring and changing code: it has LSP-backed views of the repo (qml, nix, lua, python, go, bash, etc.). At the start of a coding task call `serena_initial_instructions` once, then `serena_get_symbols_overview` or `serena_find_symbol` for the source files involved. It gives exact symbols and bodies, `serena_find_referencing_symbols` for usages, `serena_get_diagnostics_for_file` for errors, and symbolic edits (`serena_replace_symbol_body`, `serena_insert_after_symbol`, `serena_rename_symbol`, `serena_replace_in_files`) that keep structure intact. Source includes `.nix`, `.qml`, `.lua`, `.py`, `.go`, `.ts`, `.js`, `.sh` and the like. Serena's LSP does not cover every file or always parse a tree; when it errors, returns nothing useful or cannot handle a file type, fall back to `read`/`grep`/`rg`/`glob`. Non-code configs, templates and docs can use native tools directly. The `serena-gate` plugin repeats this rule in the request and on the native tool descriptions. Do not wait for the user to ask for Serena.
+- Always use the `nixos` MCP server for NixOS, Home Manager, nix-darwin, nixpkgs packages, flakes, channels, binary cache, store paths and Nix docs instead of memory, `nix search`, `nix eval`, `curl` or web search. Call `nixos_nix` (`action`: `search`, `info`, `browse`, `stats`, `channels`, `cache`, `flake-inputs`, `store`) and `nixos_nix_versions` (`package`, `version`, `limit`). Use it even when you think you know the answer; your training data lags nixpkgs.
+- Before editing a NixOS or Home Manager module, verify every option path, type and default with `nixos_nix` (`action="info"` or `"search"`, `source="nixos"` or `"home-manager"`, `type="option"` or `"options"`), and verify packages with `action="info", type="package"`. Pass `channel="unstable"` for NixOS sources in this repo; `action="channels"` lists the channels.
+- Sources for `nixos_nix`: `nixos`, `home-manager`, `darwin`, `flakes`, `flakehub`, `nixvim`, `nvf`, `noogle`, `wiki`, `nix-dev`, `nixhub`. `type="programs"` maps a binary to its package; `browse` only works for home-manager, darwin, nixvim, nvf and noogle; `info` needs exact paths (strip `home-manager.users.<name>.` and `programs.nixvim.`); `cache` checks cache.nixos.org; `flake-inputs` and `store` inspect local flake inputs and explicit `/nix/store/<entry>` paths. `nixos_nix_versions` finds the commit and attribute path for a package version.
 
 ## The machine
 
