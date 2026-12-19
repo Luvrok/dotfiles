@@ -66,6 +66,25 @@ macros:
   inkling-uc-coding-args: >
     ${inkling-uc-args}
     --n-cpu-moe 2
+  # muse glimmer 1.5: meta's 30b dense vision model (dec 2026). 52 layers,
+  # only 13 full attention, 39 sliding 2048, so kv is ~13 KiB/token in f16
+  # and ~6.5 in q8_0: 64k is ~0.4 GiB. ud-q3_k_xl (14.1 GB) leaves room for
+  # kv and buffers on the 16 GiB card; ud-q4_k_xl (15.7 GB) is over the fit
+  # line, and --fit moving even one layer of a dense model to the cpu costs
+  # every token (moe spill only reads the active experts). the 1.5 projector
+  # needs llama.cpp pr #35153 (merged 18 dec): an older llama-src fails on
+  # the mmproj. it stays on the cpu: q4_k_m 1.66 GiB is the exact int4
+  # conversion, the same pattern as inkling and qwen. --jinja renders
+  # reasoning_effort (low/medium/high/xhigh, template default xhigh) as the
+  # reasoning strength line and raises on any other value, so there is no
+  # off: :no-think is the lowest level, not disabled
+  muse-args: >
+    ${chat}
+    --jinja
+    -fa on -ctk q8_0 -ctv q8_0
+    --mmproj ${models}/muse-glimmer-1.5-30b/mmproj-Muse-Glimmer-1.5-30B-Q4_K_M.gguf
+    --no-mmproj-offload
+    --temp 1.0 --top-p 0.95 --top-k 64 --min-p 0
   # --device none, since --gpu-layers 0 still runs batches on the gpu with a ~1 GB buffer
   embed-args: >
     ${llama}
@@ -134,6 +153,19 @@ x-gemma-filters: &gemma-filters
       "${MODEL_ID}:think":
         chat_template_kwargs:
           enable_thinking: true
+
+# glimmer's template rejects anything outside low, medium, high and xhigh
+# with an exception, so no-think is the lowest level rather than off; pi
+# sends its own reasoning_effort per thinking level
+x-muse-filters: &muse-filters
+  filters:
+    setParamsByID:
+      "${MODEL_ID}:no-think":
+        chat_template_kwargs:
+          reasoning_effort: "low"
+      "${MODEL_ID}:think":
+        chat_template_kwargs:
+          reasoning_effort: "high"
 
 # sd-server flags like --cfg-scale and --steps are only request defaults
 x-sd: &sd
@@ -228,6 +260,16 @@ models:
       -m ${models}/inkling-2-mini/Inkling-2-Mini-Uncensored-AD-IQ4_XS.gguf
       --ctx-size 98304
     <<: *inkling-filters
+
+  # ud-q3_k_xl 14.1 GB; ctx 64k keeps ~0.4 GiB of q8_0 kv. if --fit still
+  # trims a layer, drop to 32k before touching the quant: 30b dense on 16 GiB
+  "glimmer":
+    description: "Muse Glimmer 1.5 30B dense, Vulkan, 64K. Coding and agents, vision."
+    cmd: |
+      ${muse-args}
+      -m ${models}/muse-glimmer-1.5-30b/Muse-Glimmer-1.5-30B-UD-Q3_K_XL.gguf
+      --ctx-size 65536
+    <<: *muse-filters
 
   # qwen4: 35B total, 3B active, hybrid attention (10 of 40 layers keep kv),
   # so 131k in q4_0 is about 0.7 GiB, 0.88 with the mtp head. vulkan beats
@@ -588,6 +630,7 @@ routing:
             - inkling-coding
             - inkling-uncensored
             - inkling-uncensored-coding
+            - glimmer
             - gemma-26b
             - gemma-12b
             - jarvis
