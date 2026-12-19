@@ -51,6 +51,13 @@ let
   # same files as the tui's, only cli.json (themes, keybinds) stays terminal
   opencode-desktop = wrap "opencode-desktop" pkgs.opencode-desktop;
 
+  # ccusage pinned, telemetry off. npx caches the package; a buildNpmPackage
+  # would need an npmDepsHash for every bump, and npm -g does not work here
+  ccusage = pkgs.writeShellScriptBin "ccusage" ''
+    export CCUSAGE_TELEMETRY_DISABLED=1
+    exec ${pkgs.nodejs_24}/bin/npx --yes ccusage@20.1.3 "$@"
+  '';
+
   # keys from modules/nixos/opencode-keys.nix. opencode reads the files
   # itself, they are not in its env, so the agent's commands don't get them
   keys = lib.filterAttrs (n: _: lib.hasPrefix "opencode/" n) (osConfig.sops.secrets or { });
@@ -77,6 +84,7 @@ in
   # the app only where there is a session to show it in
   home.packages = [
     opencode
+    ccusage
   ]
   ++ lib.optional (osConfig.dotfiles.hyprland.enable or false) opencode-desktop;
 
