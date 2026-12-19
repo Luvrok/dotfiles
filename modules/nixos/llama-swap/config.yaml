@@ -68,19 +68,23 @@ macros:
     --n-cpu-moe 2
   # muse glimmer 1.5: meta's 30b dense vision model (dec 2026). 52 layers,
   # only 13 full attention, 39 sliding 2048, so kv is ~13 KiB/token in f16
-  # and ~6.5 in q8_0: 64k is ~0.4 GiB. ud-q3_k_xl (14.1 GB) leaves room for
-  # kv and buffers on the 16 GiB card; ud-q4_k_xl (15.7 GB) is over the fit
-  # line, and --fit moving even one layer of a dense model to the cpu costs
-  # every token (moe spill only reads the active experts). the 1.5 projector
-  # needs llama.cpp pr #35153 (merged 18 dec): an older llama-src fails on
-  # the mmproj. it stays on the cpu: q4_k_m 1.66 GiB is the exact int4
-  # conversion, the same pattern as inkling and qwen. --jinja renders
-  # reasoning_effort (low/medium/high/xhigh, template default xhigh) as the
-  # reasoning strength line and raises on any other value, so there is no
-  # off: :no-think is the lowest level, not disabled
+  # and ~6.5 in q8_0. ud-q3_k_xl (14.1 GB) at 128k: measured fit 13940 MiB
+  # vs 15343 free, 53/53 layers on the gpu and ~1.4 GiB left; 160k still
+  # keeps 53/53 but leaves ~0.85 GiB actual, 192k makes --fit move 2 layers
+  # to the cpu, which costs every token on a dense model (moe spill only
+  # reads the active experts). --fit moving one layer means lower the ctx,
+  # not the quant. the 1.5 projector needs llama.cpp pr #35153 (merged
+  # 18 dec): an older llama-src fails on the mmproj. it stays on the cpu:
+  # q4_k_m 1.66 GiB is the exact int4 conversion, the same pattern as
+  # inkling and qwen. --jinja renders reasoning_effort (low/medium/high/
+  # xhigh, template default xhigh) as the reasoning strength line and
+  # raises on any other value, so there is no off: :no-think is the lowest
+  # level, not disabled. --no-reasoning-preserve: llama-server keeps old
+  # reasoning traces in the prompt by default, which eats the context
   muse-args: >
     ${chat}
     --jinja
+    --no-reasoning-preserve
     -fa on -ctk q8_0 -ctv q8_0
     --mmproj ${models}/muse-glimmer-1.5-30b/mmproj-Muse-Glimmer-1.5-30B-Q4_K_M.gguf
     --no-mmproj-offload
@@ -261,14 +265,13 @@ models:
       --ctx-size 98304
     <<: *inkling-filters
 
-  # ud-q3_k_xl 14.1 GB; ctx 64k keeps ~0.4 GiB of q8_0 kv. if --fit still
-  # trims a layer, drop to 32k before touching the quant: 30b dense on 16 GiB
+  # ud-q3_k_xl 14.1 GB; 128k is tested to keep all 53 layers on the gpu
   "glimmer":
-    description: "Muse Glimmer 1.5 30B dense, Vulkan, 64K. Coding and agents, vision."
+    description: "Muse Glimmer 1.5 30B dense, Vulkan, 128K. Coding and agents, vision."
     cmd: |
       ${muse-args}
       -m ${models}/muse-glimmer-1.5-30b/Muse-Glimmer-1.5-30B-UD-Q3_K_XL.gguf
-      --ctx-size 65536
+      --ctx-size 131072
     <<: *muse-filters
 
   # qwen4: 35B total, 3B active, hybrid attention (10 of 40 layers keep kv),

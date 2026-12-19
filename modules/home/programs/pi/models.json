@@ -517,7 +517,7 @@
           "id": "glimmer",
           "name": "Muse Glimmer 1.5 30B",
           "input": ["text", "image"],
-          "contextWindow": 65536,
+          "contextWindow": 131072,
           "maxTokens": 32768,
           "reasoning": true,
           "thinkingLevelMap": {
