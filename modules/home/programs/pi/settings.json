@@ -7,7 +7,8 @@
     "npm:pi-web-access@0.44.0",
     "npm:@juicesharp/rpiv-todo@2.13.10",
     "npm:@gotgenes/pi-permission-system@41.0.0",
-    "npm:@juicesharp/rpiv-ask-user-question@2.13.10"
+    "npm:@juicesharp/rpiv-ask-user-question@2.13.10",
+    "npm:pi-context-view@0.10.0"
   ],
   "compaction": {
     "enabled": true,
