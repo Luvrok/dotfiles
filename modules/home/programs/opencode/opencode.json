@@ -580,8 +580,8 @@
             }
           },
           "limit": {
-            "context": 65536,
-            "output": 32768
+            "context": 131072,
+            "output": 65536
           },
           "variants": [
             { "id": "low", "body": { "reasoning_effort": "low" } },
