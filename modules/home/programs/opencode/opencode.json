@@ -6,7 +6,8 @@
     "opencode",
     "opencode-go",
     "llama-swap",
-    "rustingstrata"
+    "rustingstrata",
+    "google"
   ],
   "autoupdate": false,
   "instructions": [
