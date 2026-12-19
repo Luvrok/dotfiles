@@ -68,12 +68,12 @@ macros:
     --n-cpu-moe 2
   # muse glimmer 1.5: meta's 30b dense vision model (dec 2026). 52 layers,
   # only 13 full attention, 39 sliding 2048, so kv is ~13 KiB/token in f16
-  # and ~6.5 in q8_0. ud-q3_k_xl (14.1 GB) at 128k: measured fit 13940 MiB
-  # vs 15343 free, 53/53 layers on the gpu and ~1.4 GiB left; 160k still
-  # keeps 53/53 but leaves ~0.85 GiB actual, 192k makes --fit move 2 layers
-  # to the cpu, which costs every token on a dense model (moe spill only
-  # reads the active experts). --fit moving one layer means lower the ctx,
-  # not the quant. the 1.5 projector needs llama.cpp pr #35153 (merged
+  # and ~6.5 in q8_0. ud-q3_k_xl (14.1 GB) at 128k: projected 13940 MiB;
+  # --fit-target 256 instead of the 1 GiB default, so 128k stays 53/53 on
+  # the gpu even with ~2 GiB of desktop vram in use (~280 MiB free), where
+  # the default moved 4 layers to the cpu (49/53). 160k does not fit with
+  # this margin and 192k moved 2 layers even on a clean desktop. --fit
+  # moving one layer means lower the ctx, not the quant. the 1.5 projector needs llama.cpp pr #35153 (merged
   # 18 dec): an older llama-src fails on the mmproj. it stays on the cpu:
   # q4_k_m 1.66 GiB is the exact int4 conversion, the same pattern as
   # inkling and qwen. --jinja renders reasoning_effort (low/medium/high/
@@ -85,6 +85,7 @@ macros:
     ${chat}
     --jinja
     --no-reasoning-preserve
+    --fit-target 256
     -fa on -ctk q8_0 -ctv q8_0
     --mmproj ${models}/muse-glimmer-1.5-30b/mmproj-Muse-Glimmer-1.5-30B-Q4_K_M.gguf
     --no-mmproj-offload
