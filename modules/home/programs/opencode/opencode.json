@@ -6,6 +6,9 @@
     "opencode",
     "opencode-go",
     "llama-swap",
+    "groq",
+    "openrouter",
+    "zai",
     "rustingstrata",
     "google"
   ],
@@ -28,12 +31,8 @@
           "name": "Inkling 2 Mini",
           "capabilities": {
             "tools": true,
-            "input": [
-              "text"
-            ],
-            "output": [
-              "text"
-            ]
+            "input": ["text"],
+            "output": ["text"]
           },
           "limit": {
             "context": 131072,
@@ -44,12 +43,8 @@
           "name": "Inkling 2 Mini uncensored",
           "capabilities": {
             "tools": true,
-            "input": [
-              "text"
-            ],
-            "output": [
-              "text"
-            ]
+            "input": ["text"],
+            "output": ["text"]
           },
           "limit": {
             "context": 131072,
@@ -60,12 +55,8 @@
           "name": "Qwen3.8 27B coding",
           "capabilities": {
             "tools": true,
-            "input": [
-              "text"
-            ],
-            "output": [
-              "text"
-            ]
+            "input": ["text"],
+            "output": ["text"]
           },
           "limit": {
             "context": 65536,
@@ -76,12 +67,8 @@
           "name": "Inkling 2 Mini coding",
           "capabilities": {
             "tools": true,
-            "input": [
-              "text"
-            ],
-            "output": [
-              "text"
-            ]
+            "input": ["text"],
+            "output": ["text"]
           },
           "limit": {
             "context": 131072,
@@ -92,12 +79,8 @@
           "name": "Inkling 2 Mini uncensored coding",
           "capabilities": {
             "tools": true,
-            "input": [
-              "text"
-            ],
-            "output": [
-              "text"
-            ]
+            "input": ["text"],
+            "output": ["text"]
           },
           "limit": {
             "context": 98304,
@@ -108,12 +91,8 @@
           "name": "Qwen3.8 27B",
           "capabilities": {
             "tools": true,
-            "input": [
-              "text"
-            ],
-            "output": [
-              "text"
-            ]
+            "input": ["text"],
+            "output": ["text"]
           },
           "limit": {
             "context": 98304,
@@ -124,12 +103,8 @@
           "name": "Qwen3.8 27B uncensored",
           "capabilities": {
             "tools": true,
-            "input": [
-              "text"
-            ],
-            "output": [
-              "text"
-            ]
+            "input": ["text"],
+            "output": ["text"]
           },
           "limit": {
             "context": 98304,
@@ -140,13 +115,8 @@
           "name": "Qwen3.8 27B uncensored vision",
           "capabilities": {
             "tools": true,
-            "input": [
-              "text",
-              "image"
-            ],
-            "output": [
-              "text"
-            ]
+            "input": ["text", "image"],
+            "output": ["text"]
           },
           "limit": {
             "context": 65536,
@@ -157,20 +127,11 @@
           "name": "Qwen4 35B-A3B",
           "capabilities": {
             "tools": true,
-            "input": [
-              "text",
-              "image"
-            ],
-            "output": [
-              "text"
-            ],
+            "input": ["text", "image"],
+            "output": ["text"],
             "reasoning": {
               "supported": true,
-              "effort": [
-                "low",
-                "high",
-                "xhigh"
-              ]
+              "effort": ["low", "high", "xhigh"]
             }
           },
           "limit": {
@@ -208,20 +169,11 @@
           "name": "Qwen4 35B-A3B coding",
           "capabilities": {
             "tools": true,
-            "input": [
-              "text",
-              "image"
-            ],
-            "output": [
-              "text"
-            ],
+            "input": ["text", "image"],
+            "output": ["text"],
             "reasoning": {
               "supported": true,
-              "effort": [
-                "low",
-                "high",
-                "xhigh"
-              ]
+              "effort": ["low", "high", "xhigh"]
             }
           },
           "limit": {
@@ -259,20 +211,11 @@
           "name": "Qwen4 35B-A3B quality",
           "capabilities": {
             "tools": true,
-            "input": [
-              "text",
-              "image"
-            ],
-            "output": [
-              "text"
-            ],
+            "input": ["text", "image"],
+            "output": ["text"],
             "reasoning": {
               "supported": true,
-              "effort": [
-                "low",
-                "high",
-                "xhigh"
-              ]
+              "effort": ["low", "high", "xhigh"]
             }
           },
           "limit": {
@@ -310,20 +253,11 @@
           "name": "Qwen4 35B-A3B quality 256K",
           "capabilities": {
             "tools": true,
-            "input": [
-              "text",
-              "image"
-            ],
-            "output": [
-              "text"
-            ],
+            "input": ["text", "image"],
+            "output": ["text"],
             "reasoning": {
               "supported": true,
-              "effort": [
-                "low",
-                "high",
-                "xhigh"
-              ]
+              "effort": ["low", "high", "xhigh"]
             }
           },
           "limit": {
@@ -361,20 +295,11 @@
           "name": "Qwen4 35B-A3B uncensored quality",
           "capabilities": {
             "tools": true,
-            "input": [
-              "text",
-              "image"
-            ],
-            "output": [
-              "text"
-            ],
+            "input": ["text", "image"],
+            "output": ["text"],
             "reasoning": {
               "supported": true,
-              "effort": [
-                "low",
-                "high",
-                "xhigh"
-              ]
+              "effort": ["low", "high", "xhigh"]
             }
           },
           "limit": {
@@ -412,20 +337,11 @@
           "name": "Qwen4 35B-A3B uncensored quality 256K",
           "capabilities": {
             "tools": true,
-            "input": [
-              "text",
-              "image"
-            ],
-            "output": [
-              "text"
-            ],
+            "input": ["text", "image"],
+            "output": ["text"],
             "reasoning": {
               "supported": true,
-              "effort": [
-                "low",
-                "high",
-                "xhigh"
-              ]
+              "effort": ["low", "high", "xhigh"]
             }
           },
           "limit": {
@@ -463,20 +379,11 @@
           "name": "Qwen4 35B-A3B fast",
           "capabilities": {
             "tools": true,
-            "input": [
-              "text",
-              "image"
-            ],
-            "output": [
-              "text"
-            ],
+            "input": ["text", "image"],
+            "output": ["text"],
             "reasoning": {
               "supported": true,
-              "effort": [
-                "low",
-                "high",
-                "xhigh"
-              ]
+              "effort": ["low", "high", "xhigh"]
             }
           },
           "limit": {
@@ -514,12 +421,8 @@
           "name": "Gemma 4 26B-A4B",
           "capabilities": {
             "tools": true,
-            "input": [
-              "text"
-            ],
-            "output": [
-              "text"
-            ]
+            "input": ["text"],
+            "output": ["text"]
           },
           "limit": {
             "context": 131072,
@@ -530,12 +433,8 @@
           "name": "Gemma 4 12B",
           "capabilities": {
             "tools": true,
-            "input": [
-              "text"
-            ],
-            "output": [
-              "text"
-            ]
+            "input": ["text"],
+            "output": ["text"]
           },
           "limit": {
             "context": 131072,
@@ -546,12 +445,8 @@
           "name": "gpt-oss 20B",
           "capabilities": {
             "tools": true,
-            "input": [
-              "text"
-            ],
-            "output": [
-              "text"
-            ]
+            "input": ["text"],
+            "output": ["text"]
           },
           "limit": {
             "context": 131072,
@@ -562,21 +457,11 @@
           "name": "Muse Glimmer 1.5 30B",
           "capabilities": {
             "tools": true,
-            "input": [
-              "text",
-              "image"
-            ],
-            "output": [
-              "text"
-            ],
+            "input": ["text", "image"],
+            "output": ["text"],
             "reasoning": {
               "supported": true,
-              "effort": [
-                "low",
-                "medium",
-                "high",
-                "xhigh"
-              ]
+              "effort": ["low", "medium", "high", "xhigh"]
             }
           },
           "limit": {
@@ -604,18 +489,58 @@
           "name": "Qwen4 35B-A3B UD-Q4_K_XL",
           "capabilities": {
             "tools": true,
-            "input": [
-              "text"
-            ],
-            "output": [
-              "text"
-            ]
+            "input": ["text"],
+            "output": ["text"]
           },
           "limit": {
             "context": 131072,
             "output": 16384
           }
         }
+      }
+    },
+    "google": {
+      "models": {
+        "deep-research-max-preview-04-2026": { "disabled": true },
+        "deep-research-preview-04-2026": { "disabled": true },
+        "gemini-3.1-pro-preview": { "disabled": true },
+        "gemini-3.1-pro-preview-customtools": { "disabled": true },
+        "gemini-4-carbon": { "disabled": true },
+        "gemini-4-neon": { "disabled": true },
+        "gemini-pro-latest": { "disabled": true }
+      }
+    },
+    "zai": {
+      "models": {
+        "glm-4-32b-0414-128k": { "disabled": true },
+        "glm-4.5": { "disabled": true },
+        "glm-4.5-air": { "disabled": true },
+        "glm-4.5-airx": { "disabled": true },
+        "glm-4.5-x": { "disabled": true },
+        "glm-4.5v": { "disabled": true },
+        "glm-4.6": { "disabled": true },
+        "glm-4.6v": { "disabled": true },
+        "glm-4.6v-flashx": { "disabled": true },
+        "glm-4.7": { "disabled": true },
+        "glm-4.7-flashx": { "disabled": true },
+        "glm-5": { "disabled": true },
+        "glm-5-turbo": { "disabled": true },
+        "glm-5.1": { "disabled": true },
+        "glm-5.2": { "disabled": true },
+        "glm-5.3": { "disabled": true },
+        "glm-5.3-flash": { "disabled": true },
+        "glm-5.3-flashx": { "disabled": true },
+        "glm-5.3-flashx-legal": { "disabled": true },
+        "glm-5.4": { "disabled": true },
+        "glm-5v-turbo": { "disabled": true }
+      }
+    },
+    "groq": {
+      "models": {
+        "allam-2-7b": { "disabled": true },
+        "meta-llama/llama-prompt-guard-2-22m": { "disabled": true },
+        "meta-llama/llama-prompt-guard-2-86m": { "disabled": true },
+        "openai/gpt-oss-safeguard-20b": { "disabled": true }
       }
     }
   },
@@ -664,9 +589,7 @@
     },
     "searxng": {
       "type": "local",
-      "command": [
-        "mcp-searxng"
-      ],
+      "command": ["mcp-searxng"],
       "environment": {
         "SEARXNG_URL": "http://127.0.0.1:11433",
         "FLARESOLVERR_URL": "http://127.0.0.1:8191",
@@ -716,10 +639,7 @@
     },
     "gridcraft": {
       "type": "local",
-      "command": [
-        "gridcraft-cli",
-        "mcp"
-      ],
+      "command": ["gridcraft-cli", "mcp"],
       "enabled": true,
       "timeout": 120000
     },
@@ -790,10 +710,7 @@
     },
     "filmcraft": {
       "type": "local",
-      "command": [
-        "filmcraft-cli",
-        "mcp"
-      ],
+      "command": ["filmcraft-cli", "mcp"],
       "enabled": true,
       "timeout": 120000
     },
