@@ -10,6 +10,15 @@
     go-std = "go";
     git = "git";
     python = "python~3.14";
+    docker = "docker";
+    nginx = "nginx";
+    postgresql = "postgresql~19";
+    bash = "bash";
+    jq = "jq";
+    lua = "lua~5.5";
+    sqlite = "sqlite";
+    redis = "redis";
+    zsh = "zsh";
   };
 
   # docs straight from a repo dir. only markdown by default: docs-mcp takes
@@ -21,6 +30,48 @@
     xray = "https://github.com/XTLS/Xray-docs-next/tree/main/docs/en";
     pi = "https://github.com/badlogic/pi-mono/tree/main/packages/coding-agent/docs";
     hyprland = "https://github.com/hyprwm/hyprland-wiki/tree/main/content";
+    docs-mcp = "https://github.com/arabold/docs-mcp-server/tree/main/docs";
+    home-manager = "https://github.com/nix-community/home-manager/tree/master/docs/manual";
+    quickshell = "https://github.com/quickshell-mirror/quickshell/tree/master/src";
+    pipewire = "https://github.com/PipeWire/pipewire/tree/master/doc/dox/config";
+    disko = "https://github.com/nix-community/disko/tree/master/docs";
+    sops-nix = "https://github.com/Mic92/sops-nix/tree/master";
+    opencode = {
+      url = "https://github.com/anomalyco/opencode/tree/dev/services/site/src/docs/content";
+      # deep docs tree; skip translations in two-letter dirs and zht
+      depth = 10;
+      exclude = [
+        "**/content/??"
+        "**/content/??/**"
+        "**/content/zht"
+        "**/content/zht/**"
+      ];
+    };
+    ansible = {
+      url = "https://github.com/ansible/ansible-documentation/tree/devel/docs/docsite/rst";
+      # user docs; drop contributor, porting and plugin development guides
+      exclude = [
+        "**/community/**"
+        "**/dev_guide/**"
+        "**/porting_guides/**"
+        "**/roadmap/**"
+        "**/plugins/**"
+        "**/module_plugin_guide/**"
+      ];
+    };
+    zapret = {
+      url = "https://github.com/bol-van/zapret/tree/master/docs";
+      # nftables/iptables notes and the wireguard openwrt guide are txt
+      include = [ "**/*.txt" ];
+    };
+    zapret2 = "https://github.com/bol-van/zapret2/tree/master/docs";
+    # openwrt.org is behind an anti-bot challenge, this is the generated
+    # markdown corpus of the official wiki and source repos
+    openwrt = {
+      url = "https://github.com/openwrt-docs4ai/corpus/tree/main";
+      # chunked-reference is the per-topic source, bundled copies repeat it
+      include = [ "**/chunked-reference/*.md" ];
+    };
     llama-swap = {
       url = "https://github.com/mostlygeek/llama-swap/tree/main/docs";
       # the whole config reference is this one file
@@ -49,10 +100,41 @@
     nixpkgs-manual = "${pkgs.nixpkgs-manual}/share/doc/nixpkgs/index.html";
     # only the manual itself, without options.html and the release notes
     nixos-manual = "${config.system.build.manual.manualHTML}/share/doc/nixos/index.html";
+    # user-facing kernel docs only; the package carries driver, hwmon, arch,
+    # api and translation trees that are most of its pages
+    linux = {
+      path = "${pkgs.linux-doc}/share/doc/linux-doc";
+      keep = [
+        "admin-guide"
+        "networking"
+        "filesystems"
+      ];
+      drop = [
+        "admin-guide/media"
+        "networking/device_drivers"
+        "networking/devlink"
+        "networking/net_cachelines"
+      ];
+    };
   };
 
-  # a page or a small crawl; pages defaults to 1
+  # a page or a crawl; pages defaults to 1
   web = {
     i3 = "https://i3wm.org/docs/userguide.html";
+    mpv = "https://mpv.io/manual/master/";
+    # admin man pages, the sd_* C API is most of the index and not needed
+    systemd = {
+      url = "https://www.freedesktop.org/software/systemd/man/latest/";
+      pages = 1500;
+      exclude = [ "/sd_/" ];
+    };
+    yazi = {
+      url = "https://yazi-rs.github.io/docs/installation/";
+      pages = 50;
+      scope = "hostname";
+      include = [ "**/docs/**" ];
+      # /docs/next is the same docs for the unreleased version
+      exclude = [ "**/docs/next/**" ];
+    };
   };
 }
