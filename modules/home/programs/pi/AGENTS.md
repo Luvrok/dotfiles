@@ -83,6 +83,8 @@ them. Never store secrets in the vault.
 - Thorough research with a cited report: the `deep-research` skill, only when
   the user asks for it. News briefs and fact-checks: `news`. Film review
   wording: `letterboxd`.
+- Exact facts in notes (dates, places, numbers, names): the `facts` skill;
+  run its script, never answer from memory.
 
 ## Safety
 

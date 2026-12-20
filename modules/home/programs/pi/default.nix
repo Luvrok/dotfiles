@@ -74,6 +74,7 @@ in
     ".pi/agent/skills/letterboxd".source = ../opencode/skills/letterboxd;
     ".pi/agent/skills/memory".source = ../opencode/skills/memory;
     ".pi/agent/skills/plan".source = ../opencode/skills/plan;
+    ".pi/agent/skills/facts".source = ../opencode/skills/facts;
     ".pi/agent/skills/verify".source = ../opencode/skills/verify;
     ".pi/agent/skills/wiki".source = ../opencode/skills/wiki;
   };
