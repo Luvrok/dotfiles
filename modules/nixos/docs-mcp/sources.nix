@@ -8,6 +8,8 @@
   # curated pages from devdocs.io, slug as in https://devdocs.io/docs.json
   devdocs = {
     go-std = "go";
+    git = "git";
+    python = "python~3.14";
   };
 
   # docs straight from a repo dir. only markdown by default: docs-mcp takes
@@ -18,6 +20,7 @@
     llama-cpp = "https://github.com/ggml-org/llama.cpp/tree/master/docs";
     xray = "https://github.com/XTLS/Xray-docs-next/tree/main/docs/en";
     pi = "https://github.com/badlogic/pi-mono/tree/main/packages/coding-agent/docs";
+    hyprland = "https://github.com/hyprwm/hyprland-wiki/tree/main/content";
     llama-swap = {
       url = "https://github.com/mostlygeek/llama-swap/tree/main/docs";
       # the whole config reference is this one file
