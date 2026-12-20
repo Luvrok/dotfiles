@@ -453,8 +453,8 @@
             "output": 65536
           }
         },
-        "glimmer": {
-          "name": "Muse Glimmer 1.5 30B",
+        "glimmer-small": {
+          "name": "Muse Glimmer 1.5 30B small",
           "capabilities": {
             "tools": true,
             "input": ["text", "image"],
@@ -465,7 +465,29 @@
             }
           },
           "limit": {
-            "context": 131072,
+            "context": 92160,
+            "output": 65536
+          },
+          "variants": [
+            { "id": "low", "body": { "reasoning_effort": "low" } },
+            { "id": "medium", "body": { "reasoning_effort": "medium" } },
+            { "id": "high", "body": { "reasoning_effort": "high" } },
+            { "id": "xhigh", "body": { "reasoning_effort": "xhigh" } }
+          ]
+        },
+        "glimmer-big": {
+          "name": "Muse Glimmer 1.5 30B big",
+          "capabilities": {
+            "tools": true,
+            "input": ["text", "image"],
+            "output": ["text"],
+            "reasoning": {
+              "supported": true,
+              "effort": ["low", "medium", "high", "xhigh"]
+            }
+          },
+          "limit": {
+            "context": 196608,
             "output": 65536
           },
           "variants": [

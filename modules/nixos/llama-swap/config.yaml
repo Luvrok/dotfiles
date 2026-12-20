@@ -68,19 +68,22 @@ macros:
     --n-cpu-moe 2
   # muse glimmer 1.5: meta's 30b dense vision model (dec 2026). 52 layers,
   # only 13 full attention, 39 sliding 2048, so kv is ~13 KiB/token in f16
-  # and ~6.5 in q8_0. ud-q3_k_xl (14.1 GB) at 128k: projected 13940 MiB;
-  # --fit-target 256 instead of the 1 GiB default, so 128k stays 53/53 on
-  # the gpu even with ~2 GiB of desktop vram in use (~280 MiB free), where
-  # the default moved 4 layers to the cpu (49/53). 160k does not fit with
-  # this margin and 192k moved 2 layers even on a clean desktop. --fit
+  # and ~6.5 in q8_0. ud-q3_k_xl (14.1 GB) at 192k: model 12727 MiB,
+  # kv 1378, compute 354, 14462 total on the vulkan device; with ~1 GiB
+  # of desktop vram in use that leaves ~1 GiB free and 53/53 layers on
+  # the gpu (128k was 13956 total). --fit-target 256 instead of the 1 GiB
+  # default: at 192k the default margin is on the edge with a 1 GiB
+  # desktop, and --fit moves layers instead of lowering ctx. 256k also
+  # fits at 14968 MiB but leaves only ~0.5 GiB, tight with gpu apps. --fit
   # moving one layer means lower the ctx, not the quant. the 1.5 projector needs llama.cpp pr #35153 (merged
   # 18 dec): an older llama-src fails on the mmproj. it stays on the cpu:
   # q4_k_m 1.66 GiB is the exact int4 conversion, the same pattern as
   # inkling and qwen. --jinja renders reasoning_effort (low/medium/high/
   # xhigh, template default xhigh) as the reasoning strength line and
   # raises on any other value, so there is no off: :no-think is the lowest
-  # level, not disabled. --no-reasoning-preserve: llama-server keeps old
-  # reasoning traces in the prompt by default, which eats the context
+  # level, not disabled; default and none/off fall back to xhigh. the
+  # template ignores preserve_reasoning, so --no-reasoning-preserve is a
+  # no-op here and old reasoning_content from history is still rendered
   muse-args: >
     ${chat}
     --jinja
@@ -266,13 +269,30 @@ models:
       --ctx-size 98304
     <<: *inkling-filters
 
-  # ud-q3_k_xl 14.1 GB; 128k is tested to keep all 53 layers on the gpu
-  "glimmer":
-    description: "Muse Glimmer 1.5 30B dense, Vulkan, 128K. Coding and agents, vision."
+  # ud-q3_k_xl 14.1 GB; 90k for quick questions while a video plays:
+  # ~13656 MiB on the vulkan device (~800 MiB less than 192k), leaving
+  # ~1.8 GiB free with ~1 GiB of desktop vram in use
+  "glimmer-small":
+    description: "Muse Glimmer 1.5 30B dense, Vulkan, 90K. Quick questions, video."
     cmd: |
       ${muse-args}
       -m ${models}/muse-glimmer-1.5-30b/Muse-Glimmer-1.5-30B-UD-Q3_K_XL.gguf
-      --ctx-size 131072
+      --ctx-size 92160
+    capabilities:
+      reasoning: true
+      reasoning_efforts: [low, medium, high, xhigh]
+    <<: *muse-filters
+
+  # ud-q3_k_xl 14.1 GB; 192k is tested to keep all 53 layers on the gpu
+  "glimmer-big":
+    description: "Muse Glimmer 1.5 30B dense, Vulkan, 192K. Coding and agents, vision."
+    cmd: |
+      ${muse-args}
+      -m ${models}/muse-glimmer-1.5-30b/Muse-Glimmer-1.5-30B-UD-Q3_K_XL.gguf
+      --ctx-size 196608
+    capabilities:
+      reasoning: true
+      reasoning_efforts: [low, medium, high, xhigh]
     <<: *muse-filters
 
   # qwen4: 35B total, 3B active, hybrid attention (10 of 40 layers keep kv),
@@ -634,7 +654,8 @@ routing:
             - inkling-coding
             - inkling-uncensored
             - inkling-uncensored-coding
-            - glimmer
+            - glimmer-small
+            - glimmer-big
             - gemma-26b
             - gemma-12b
             - jarvis
