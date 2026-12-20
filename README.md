@@ -36,8 +36,9 @@ AGENTS.md          the detailed map for working on the repo
   virtualisation.
 - **Home environment** (`modules/home`): LibreWolf and Firefox via textfoxy,
   with the app-window, container toggle and mpv-pip extensions; neovim, zsh,
-  kitty, yazi, mpv, Thunderbird, Element; pass and vault-git services; the
-  `snix`/`sapply` deploy helpers and small local scripts.
+  kitty, yazi, mpv, Thunderbird, Element; pass, vault-git and the token usage
+  dashboard services; the `snix`/`sapply` deploy helpers and small local
+  scripts.
 - **Network and DNS** (`modules/nixos/doh`, `modules/nixos/desktop/network.nix`):
   dnscrypt-proxy over DoH as the only resolver, a local DoH endpoint for the
   browsers on the desktops, iwd and networkd with the cable preferred over wifi.

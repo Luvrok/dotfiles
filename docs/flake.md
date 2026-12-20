@@ -24,7 +24,9 @@ inputs, pins, overlays, package sets or upgrade commands.
   `opencode-desktop`, overlaid as `pkgs.opencode*`. Bump with
   `nix flake update opencode`.
 - `home-manager`, `disko`, `sops-nix`, `zapret-discord-youtube`, `textfoxy`,
-  `voidsddm`, `lazygit`, `kodi`, `dispatch` (off), `chair-rental-bot`.
+  `voidsddm`, `lazygit`, `kodi`, `dispatch` (off), `chair-rental-bot`,
+  `ccusage-dashboard` (its home-manager module runs the token dashboard user
+  service on barnard).
 
 The `pkgs` overlay adds the StoryTold craft AppImages (`photocraft` …
 `filmcraft`), `xray`, `opencode`, `opencode-desktop`,

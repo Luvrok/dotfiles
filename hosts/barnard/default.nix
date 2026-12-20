@@ -72,6 +72,10 @@ in
   # at the model collection under /var/lib/models
   dotfiles.rustingstrata.enable = true;
 
+  # the token usage dashboard for opencode and pi on 127.0.0.1:11436, a user
+  # service so it reads the desktop user's agent data
+  dotfiles.ccusage-dashboard.enable = true;
+
   # the strips at 120 Hz track the memory clock changes during scanout.
   # 0x20000 disables subvp and the firmware assisted mclk switch (FAMS),
   # the clocks themselves stay dynamic

@@ -77,6 +77,11 @@
     # `nix flake update opencode`
     opencode.url = "github:nixos/nixpkgs/nixos-unstable";
 
+    # the token usage dashboard for opencode and pi (Luvrok/ccusage-dashboard).
+    # its home-manager module is a user service in modules/home/services
+    ccusage-dashboard.url = "github:Luvrok/ccusage-dashboard";
+    ccusage-dashboard.inputs.nixpkgs.follows = "nixpkgs";
+
     # the voice assistant, services.jarvis (Luvrok/jarvis). its menu and
     # bar icon are in modules/nixos/hyprland/quickshell. off for now: the
     # input, its module import and the host settings are commented out

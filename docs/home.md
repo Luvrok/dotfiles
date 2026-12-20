@@ -38,8 +38,10 @@ writes `lua/host.lua` from `local.repoDir`, so no lua file hardcodes a path.
     `thunderbird` ESR, `pi`, `opencode`.
 - `modules/home/services/`: `pass-secret-service`; `rustingstrata` (the
   MoE engine's user service on barnard only, chat page on `127.0.0.1:11435`,
-  the run menu entry only opens the page); `vault-git` commits the Obsidian
-  vault every 10 minutes
+  the run menu entry only opens the page); `ccusage-dashboard` (the
+  token-usage dashboard for opencode/pi on `127.0.0.1:11436`, barnard only,
+  from the project's home-manager module; reads the user's agent data);
+  `vault-git` commits the Obsidian vault every 10 minutes
   (only if the vault is a git repo; excludes `.obsidian/workspace*`, livesync
   data and `.trash`).
 - `modules/home/default.nix`: `~/.local/bin` and `~/.local/media` links,
