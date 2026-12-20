@@ -825,6 +825,8 @@
       "~/.config/opencode/**": "allow",
       "~/.local/share/opencode/**": "allow",
       "/nix/store/**": "allow",
+      "/tmp/opencode/**": "allow",
+      "/tmp/opencode-browser-client-*/**": "allow",
       "~/HOME/wizzard/Holocron/**": "allow",
       "~/downloads/**": "ask"
     },

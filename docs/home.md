@@ -59,8 +59,10 @@ proxy. `anki` is the AnkiMCP addon's local HTTP server; Anki must be open. The
 opencode config is a store file, read-only: edit
 `modules/home/programs/opencode/opencode.json` and the module, never the
 installed copy. Its permission table denies reading `~/.ssh`, `~/.gnupg`, sops
-paths and `/run/secrets`. `pi` copies `settings.json`/`mcp.json` on every
-switch, so edit the repo copies. Its pinned npm packages in `settings.json`
+paths and `/run/secrets`; external paths are denied except the allow list
+(including `/tmp/opencode/**` and the desktop browser capture directory
+`/tmp/opencode-browser-client-*/**`). `pi` copies `settings.json`/`mcp.json`
+on every switch, so edit the repo copies. Its pinned npm packages in `settings.json`
 include `pi-context-view@0.10.0` (`/context usage`, `/context injections`,
 `/context config`; optional config at
 `~/.pi/agent/extensions/pi-context-view.json`; adds nothing to model context).
