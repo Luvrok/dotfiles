@@ -54,6 +54,16 @@ prepare() {
       else
         cp -L --no-preserve=mode "$path" "$dir/$name.html" || return 1
       fi
+      # only the listed top-level dirs when the source is a whole tree
+      mapfile -t keep < <(jq -r '.keep[]?' <<<"$entry")
+      if [ "${#keep[@]}" -gt 0 ]; then
+        while IFS= read -r -d '' p; do
+          base=${p##*/}
+          if ! printf '%s\n' "${keep[@]}" | grep -qxF "$base"; then
+            rm -rf "$p" || return 1
+          fi
+        done < <(find "$dir" -mindepth 1 -maxdepth 1 -print0)
+      fi
       # parts of the source that only crowd the search
       while IFS= read -r drop; do
         rm -rf "${dir:?}/$drop" || return 1

@@ -132,6 +132,7 @@ let
       kind = "local";
       inherit name;
       inherit (s) path;
+      keep = s.keep or [ ];
       drop = s.drop or [ ];
       dedupe = s.dedupe or [ ];
       args = fileArgs name;
@@ -145,7 +146,9 @@ let
         s.url
         "--scope=hostname"
       ]
-      ++ lib.concatMap (p: [ "--include-pattern=${p}" ]) (docPatterns ++ s.include or [ ]);
+      ++ lib.optionals (s ? depth) [ "--max-depth=${toString s.depth}" ]
+      ++ lib.concatMap (p: [ "--include-pattern=${p}" ]) (docPatterns ++ s.include or [ ])
+      ++ lib.concatMap (p: [ "--exclude-pattern=${p}" ]) (s.exclude or [ ]);
     }) github
     ++ lib.mapAttrsToList (name: s: {
       kind = "web";
@@ -154,7 +157,10 @@ let
         s.url
         "--scrape-mode=fetch"
         "--max-pages=${toString (s.pages or 1)}"
-      ];
+      ]
+      ++ lib.optionals (s ? scope) [ "--scope=${s.scope}" ]
+      ++ lib.concatMap (p: [ "--include-pattern=${p}" ]) (s.include or [ ])
+      ++ lib.concatMap (p: [ "--exclude-pattern=${p}" ]) (s.exclude or [ ]);
     }) web;
 
   sourcesJson = pkgs.writeText "docs-mcp-sources.json" (
@@ -233,8 +239,10 @@ in
         message = "docs-mcp/sources.nix: names must be unique";
       }
       {
-        assertion = lib.all (e: lib.all (d: !lib.hasInfix ".." d) (e.drop or [ ])) entries;
-        message = "docs-mcp/sources.nix: drop paths stay inside the source";
+        assertion = lib.all (
+          e: lib.all (d: !lib.hasInfix ".." d) ((e.drop or [ ]) ++ (e.keep or [ ]))
+        ) entries;
+        message = "docs-mcp/sources.nix: drop/keep paths stay inside the source";
       }
     ];
 
