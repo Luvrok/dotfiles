@@ -28,8 +28,8 @@ python3Packages.buildPythonApplication {
   src = fetchFromGitHub {
     owner = "Luvrok";
     repo = "smartcut";
-    rev = "04d4a8dc27aa0c38c4f413631b1c190764d49c7c";
-    hash = "sha256-wDCtWNCFCC8Ep/5Jwzo/qq87yMAQuOjd1CQXJWTCjk0=";
+    rev = "592642095abd8b72121359afa36254d1662555a2";
+    hash = "sha256-9yT7efB+KGFgA5XhCfvJujAhIOO7nc5TjzQ3ZpcbQvw=";
   };
   build-system = [ python3Packages.setuptools ];
   dependencies = with python3Packages; [ av16 tqdm numpy ];
