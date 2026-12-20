@@ -16,8 +16,8 @@ in
         src = super.fetchFromGitHub {
           owner = "Luvrok";
           repo = "mpv-config";
-          rev = "e2d6591a999249fc7525856e1ff8fab2b2babf00";
-          hash = "sha256-4kbr1R6+nf1gfzwUEWth7tsQWF0c7Mpk6NiALhoCqFs=";
+          rev = "858d35e655d4d8d713441fa0f74b8e82247d833f";
+          hash = "sha256-bENRAH42D9fC0oase5pysQNwjUdO8yCbCytdiiylZ6g=";
         };
         # the fork has no mpv.conf and input.conf, they're ./mpv
         installPhase = ''
