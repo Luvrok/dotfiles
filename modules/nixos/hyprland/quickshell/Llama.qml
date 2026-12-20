@@ -53,6 +53,12 @@ Singleton {
     property double ramTotal: 0
     // the dgpu's busy percent, 0..100
     property int gpuBusy: 0
+    // the dgpu's edge temperature in °C, hwmon temp1_input, 0 when unknown
+    property int gpuTemp: 0
+    // true once a real temperature was read, and never cleared: the gpu
+    // row keys on this, not on the last sample, so one missed poll does
+    // not make it blink
+    property bool gpuKnown: false
 
     // the unload request is in flight
     property bool unloading: false
@@ -91,7 +97,9 @@ Singleton {
         logDecodeAt = 0;
         ctxSize = 0;
         ctxUsed = 0;
-        gpuBusy = 0;
+        // the system meters (vram, ram, gpu) are not model state: reset()
+        // runs on every /running poll while no model is up, and zeroing
+        // them here made the gpu row blink between polls
         samples = [];
         // an unloaded model has no last request to show
         lastDecodeTps = 0;
@@ -215,13 +223,18 @@ Singleton {
             lastDecodeTps = parseFloat(m[1]);
     }
 
-    // the largest vram of the machine: the dgpu, not the igpu
+    // the largest vram of the machine: the dgpu, not the igpu. the fourth
+    // field is the edge temperature, millidegrees from hwmon temp1_input
     function parseVram(text) {
         const parts = text.trim().split(/\s+/);
         if (parts.length >= 2) {
             vramTotal = parseFloat(parts[0]);
             vramUsed = parseFloat(parts[1]);
             gpuBusy = parts.length > 2 ? Math.max(0, Math.min(100, Math.round(parseFloat(parts[2])) || 0)) : 0;
+            const t = parts.length > 3 ? parseFloat(parts[3]) / 1000 : NaN;
+            gpuTemp = isNaN(t) ? 0 : Math.round(t);
+            if (gpuTemp > 0)
+                gpuKnown = true;
         }
     }
 
@@ -308,11 +321,12 @@ Singleton {
 
     Process {
         id: vramProc
-        // the card with the most vram: the dgpu, not the igpu that shares ram
+        // the card with the most vram: the dgpu, not the igpu that shares ram.
+        // the last field is the edge temperature, from the card's hwmon
         command: [
             "sh",
             "-c",
-            "for f in /sys/class/drm/card*/device/mem_info_vram_total; do d=$(dirname \"$f\"); echo \"$(cat \"$f\") $(cat \"$d/mem_info_vram_used\") $(cat \"$d/gpu_busy_percent\" 2>/dev/null || echo 0)\"; done | sort -n | tail -1"
+            "for f in /sys/class/drm/card*/device/mem_info_vram_total; do d=$(dirname \"$f\"); echo \"$(cat \"$f\") $(cat \"$d/mem_info_vram_used\") $(cat \"$d/gpu_busy_percent\" 2>/dev/null || echo 0) $(cat \"$d\"/hwmon/hwmon*/temp1_input 2>/dev/null | head -n 1)\"; done | sort -n | tail -1"
         ]
         stdout: StdioCollector {
             id: vramOut

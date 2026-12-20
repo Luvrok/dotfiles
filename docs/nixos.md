@@ -215,7 +215,11 @@ Host-specific pieces:
   model's `/slots` and the `llama-swap` journal (`prompt processing`,
   `print_timing`), and the rustingstrata user service, whose numbers come from
   its `/api/stats` (`quickshell/Strata.qml`). `s` or the tabs switch pages;
-  the bar shows the live rate of whichever one decodes.
+  the bar shows the live rate of whichever one decodes. with no model loaded
+  the menu opens on the llama page. the gpu line shows the edge temperature
+  (`hwmon temp1_input`, polled with the vram in `Llama.qml`) next to the busy
+  percent, colored blue/aqua/yellow/red in the gruvbox palette, red at
+  95 °C, five below the RX 7800 XT's `temp1_crit` of 100 °C.
 - The desktop keeps one link live: `network-link-boot` picks by the cable at
   boot and the wi-fi menu switches at runtime; metric 100 vs 600 still orders
   them. Power save is a `wifi-powersave-off` oneshot, not an iwd setting: check

@@ -14,11 +14,12 @@ Menu {
     // llama-swap or rustingstrata, the two local engines
     property string page: "llama"
     readonly property bool hasStrata: strata.running
-    // the engine this page shows; strata falls back to llama once its tab goes
-    readonly property var eng: page === "strata" && strata.running ? strata : llama
+    // the engine this page shows; rustingstrata falls back to llama once
+    // its tab goes
+    readonly property var eng: page === "rustingstrata" && strata.running ? strata : llama
 
     // the menu may be open when the strata service stops
-    onHasStrataChanged: if (!hasStrata && page === "strata")
+    onHasStrataChanged: if (!hasStrata && page === "rustingstrata")
         page = "llama"
 
     function tokens(n) {
@@ -29,11 +30,28 @@ Menu {
         return `${n}`;
     }
 
+    // up to two decimals, trailing zeros dropped: 15.23 GiB, 11.5 GiB, 16 GiB
     function bytes(n) {
         if (n <= 0)
             return "0";
         const g = n / 1073741824;
-        return g >= 10 ? `${Math.round(g)} GiB` : `${g.toFixed(1)} GiB`;
+        return `${g.toFixed(2).replace(/\.?0+$/, "")} GiB`;
+    }
+
+    // the gpu edge temperature, in gruvbox dark: cold blue, normal aqua,
+    // warm yellow, red at the limit. the rx 7800 xt's temp1_crit is 100 °C
+    // (its junction crit is 110 °C, a different sensor), so 95 °C is the
+    // last stop before the card throttles, not a number to sit at
+    function gpuColor(t) {
+        if (t <= 0)
+            return Theme.selBg;
+        if (t >= 95)
+            return Theme.p.danger;
+        if (t >= 80)
+            return Theme.p.yellow;
+        if (t >= 60)
+            return Theme.p.aqua;
+        return Theme.p.blue;
     }
 
     // the last finished request, from llama-server's print_timing line: tg,
@@ -61,9 +79,9 @@ Menu {
 
     readonly property bool working: eng.phase === "prefill" || eng.phase === "decode" || eng.phase === "loading"
 
-    title: page === "strata" ? "strata" : "llama"
+    title: page === "rustingstrata" ? "rustingstrata" : "llama"
     icon: "\u{f09cb}"
-    status: eng.model !== "" ? eng.model : page === "strata" && strata.running ? "no model" : "off"
+    status: eng.model !== "" ? eng.model : page === "rustingstrata" && strata.running ? "no model" : "off"
     statusAccent: eng.phase !== "off"
     lines: 0
     menuWidth: menu.ch(48)
@@ -73,7 +91,7 @@ Menu {
     readonly property real barW: menu.ch(13)
     hints: [
         ...(eng.model !== "" ? [["u", eng.unloading ? "unloading…" : "unload"]] : []),
-        ...(hasStrata ? [["s", page === "strata" ? "llama" : "strata"]] : []),
+        ...(hasStrata ? [["s", page === "rustingstrata" ? "llama" : "rustingstrata"]] : []),
         ...upHint,
         ["esc", "close"]
     ]
@@ -84,18 +102,21 @@ Menu {
             return true;
         }
         if (hasStrata && key(e, "s")) {
-            page = page === "strata" ? "llama" : "strata";
+            page = page === "rustingstrata" ? "llama" : "rustingstrata";
             return true;
         }
         return false;
     }
 
     Component.onCompleted: {
-        page = llama.model !== "" || !strata.running ? "llama" : "strata";
+        // with no model loaded anywhere the default is llama; a loaded
+        // rustingstrata model is the only case that opens on its page
+        page = llama.model === "" && strata.model !== "" ? "rustingstrata" : "llama";
         show([]);
     }
 
-    // llama / strata, the menu's two pages. the active label is fg and has
+    // llama / rustingstrata, the menu's two pages. the active label is fg
+    // and has
     // an orange underline
     component Tab: Item {
         id: tab
@@ -245,7 +266,7 @@ Menu {
             bottomPadding: 10
             spacing: 9
 
-            // two engines, two pages; one label while strata is down
+            // two engines, two pages; one label while rustingstrata is down
             Row {
                 x: 12
                 spacing: 16
@@ -258,9 +279,9 @@ Menu {
                 }
 
                 Tab {
-                    text: "strata"
-                    active: menu.page === "strata"
-                    onClicked: menu.page = "strata"
+                    text: "rustingstrata"
+                    active: menu.page === "rustingstrata"
+                    onClicked: menu.page = "rustingstrata"
                 }
             }
 
@@ -322,6 +343,17 @@ Menu {
 
             Meter {
                 width: lines.width
+                label: "ram"
+                text: `${menu.bytes(menu.eng.ramUsed)} / ${menu.bytes(menu.eng.ramTotal)}`
+                value: menu.eng.ramTotal > 0 ? menu.eng.ramUsed / menu.eng.ramTotal : -1
+                reserve: true
+                labelWidth: menu.labelW
+                barWidth: menu.barW
+                font: menu.rowFont
+            }
+
+            Meter {
+                width: lines.width
                 label: "vram"
                 text: `${menu.bytes(menu.eng.vramUsed)} / ${menu.bytes(menu.eng.vramTotal)}`
                 value: menu.eng.vramTotal > 0 ? menu.eng.vramUsed / menu.eng.vramTotal : -1
@@ -331,27 +363,20 @@ Menu {
                 font: menu.rowFont
             }
 
-            // the glass: thicker than the hairline meters, the orange part
-            // is the busy percent, and it slides over the one-second samples
+            // the glass: thicker than the hairline meters, the busy percent
+            // and the edge temperature, both in the temperature's color,
+            // and it slides over the one-second samples. it stays up with
+            // no model loaded, so an idle card's temperature is visible
             Meter {
                 width: lines.width
-                visible: menu.eng.model !== ""
+                visible: menu.eng.model !== "" || menu.eng.gpuKnown
                 label: "gpu"
-                text: `${menu.eng.gpuBusy}%`
+                text: menu.eng.gpuTemp > 0 ? `${menu.eng.gpuBusy}% · ${menu.eng.gpuTemp}°C` : `${menu.eng.gpuBusy}%`
                 value: menu.eng.gpuBusy / 100
                 thickness: 9
                 animation: 900
-                labelWidth: menu.labelW
-                barWidth: menu.barW
-                font: menu.rowFont
-            }
-
-            Meter {
-                width: lines.width
-                label: "ram"
-                text: `${menu.bytes(menu.eng.ramUsed)} / ${menu.bytes(menu.eng.ramTotal)}`
-                value: menu.eng.ramTotal > 0 ? menu.eng.ramUsed / menu.eng.ramTotal : -1
-                reserve: true
+                fillColor: menu.gpuColor(menu.eng.gpuTemp)
+                textColor: menu.gpuColor(menu.eng.gpuTemp)
                 labelWidth: menu.labelW
                 barWidth: menu.barW
                 font: menu.rowFont

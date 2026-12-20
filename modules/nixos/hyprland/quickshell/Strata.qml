@@ -37,6 +37,8 @@ Singleton {
     readonly property double ramUsed: Llama.ramUsed
     readonly property double ramTotal: Llama.ramTotal
     readonly property int gpuBusy: Llama.gpuBusy
+    readonly property int gpuTemp: Llama.gpuTemp
+    readonly property bool gpuKnown: Llama.gpuKnown
 
     // the decode samples of the last five seconds, for the live rate
     property var samples: []

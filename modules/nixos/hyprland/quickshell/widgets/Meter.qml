@@ -23,6 +23,10 @@ Item {
     // a row without a bar keeps the value where the bars end, so a column of
     // meters lines up
     property bool reserve: false
+    // the fill and the value, orange by default; a meter whose meaning is
+    // not "more is more" (the gpu temperature) recolors both
+    property color fillColor: Theme.selBg
+    property color textColor: Theme.fg
 
     implicitHeight: valueText.implicitHeight + 6
 
@@ -48,11 +52,16 @@ Item {
         Rectangle {
             width: Math.round(track.width * Math.max(0, Math.min(1, meter.value)))
             height: parent.height
-            color: Theme.selBg
+            color: meter.fillColor
             Behavior on width {
                 NumberAnimation {
                     duration: meter.animation
                     easing.type: Easing.OutCubic
+                }
+            }
+            Behavior on color {
+                ColorAnimation {
+                    duration: 200
                 }
             }
         }
@@ -64,8 +73,13 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         text: meter.text
         textFormat: Text.PlainText
-        color: Theme.fg
+        color: meter.textColor
         font: meter.font
+        Behavior on color {
+            ColorAnimation {
+                duration: 200
+            }
+        }
     }
 
     // a long one (a mount path) loses its start rather than covering the value
