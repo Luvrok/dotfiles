@@ -827,6 +827,7 @@
       "/nix/store/**": "allow",
       "/tmp/opencode/**": "allow",
       "/tmp/opencode-browser-client-*/**": "allow",
+      "~/.cache/opencode/**": "allow",
       "~/HOME/wizzard/Holocron/**": "allow",
       "~/downloads/**": "ask"
     },
