@@ -172,8 +172,8 @@ let
           mail_path = "~/mail";
           mail_uid = "vmail";
           mail_gid = "vmail";
-          "passdb passwd-file".passwd_file_path = "/var/lib/roundcube/dovecot-anchor-users";
-          "userdb passwd-file".passwd_file_path = "/var/lib/roundcube/dovecot-anchor-users";
+          "passdb passwd-file".passwd_file_path = "/var/lib/mail-anchor/users";
+          "userdb passwd-file".passwd_file_path = "/var/lib/mail-anchor/users";
           "namespace inbox" = {
             inbox = true;
             separator = "/";
@@ -194,7 +194,15 @@ let
 
       services.roundcube = {
         enable = true;
-        package = pkgs.roundcube.withPlugins (_: [ identSwitchPlugin ]);
+        # withPlugins builds a symlink forest; PHP realpath() resolves
+        # bin/updatedb.sh and index.php back to the main roundcube package,
+        # where plugins/ident_switch does not exist. Copy the plugin into the
+        # main output instead so both the web app and updatedb.sh see it.
+        package = pkgs.roundcube.overrideAttrs (old: {
+          installPhase = (old.installPhase or "") + ''
+            cp -r ${identSwitchPlugin}/plugins/ident_switch $out/plugins/ident_switch
+          '';
+        });
         hostName = "mail.vxrnt.ru";
         configureNginx = true;
         maxAttachmentSize = maxAttachmentMb;
@@ -288,9 +296,17 @@ let
       # Requires= does not rerun the schema update script every day
       systemd.services.roundcube-setup.serviceConfig.RemainAfterExit = true;
 
-      # plugin tables live outside the core SQL; updatedb.sh is idempotent
+      # plugin tables live outside the core SQL; a fresh install needs the
+      # initial schema before updatedb.sh can apply later migrations
       systemd.services.roundcube-setup.serviceConfig.ExecStartPost = [
-        "${config.services.phpfpm.pools.roundcube.phpPackage}/bin/php ${config.services.roundcube.package}/bin/updatedb.sh --package=ident_switch --dir=${config.services.roundcube.package}/plugins/ident_switch/SQL"
+        "${pkgs.writeShellScript "roundcube-ident-switch-setup" ''
+          set -euo pipefail
+          psql=${config.services.postgresql.package}/bin/psql
+          if [ "$($psql -d roundcube -tAc "SELECT to_regclass('public.ident_switch')")" != "ident_switch" ]; then
+            $psql -d roundcube -v ON_ERROR_STOP=1 -f ${config.services.roundcube.package}/plugins/ident_switch/SQL/postgres.initial.sql
+          fi
+          ${config.services.phpfpm.pools.roundcube.phpPackage}/bin/php ${config.services.roundcube.package}/bin/updatedb.sh --package=ident_switch --dir=${config.services.roundcube.package}/plugins/ident_switch/SQL
+        ''}"
       ];
 
       # restic on jedha is not set up; keep a daily logical dump with rotation
@@ -387,9 +403,13 @@ in
     ${pkgs.coreutils}/bin/install -m 0400 -o ${toString roundcubeUid} -g ${toString roundcubeGid} \
       /dev/null /var/lib/nixos-containers/mail/var/lib/roundcube/des_key
     ${pkgs.coreutils}/bin/install -m 0400 -o ${toString roundcubeUid} -g ${toString roundcubeGid} \
-      /dev/null /var/lib/nixos-containers/mail/var/lib/roundcube/dovecot-anchor-users
-    ${pkgs.coreutils}/bin/install -m 0400 -o ${toString roundcubeUid} -g ${toString roundcubeGid} \
       /dev/null /var/lib/nixos-containers/mail/var/lib/roundcube/dovecot-anchor.php
+    # dovecot2 must traverse this directory to read its passwd-file; keep it
+    # outside the 0700 roundcube StateDirectory
+    ${pkgs.coreutils}/bin/install -d -m 0750 -o root -g ${toString config.ids.gids.dovecot2} \
+      /var/lib/nixos-containers/mail/var/lib/mail-anchor
+    ${pkgs.coreutils}/bin/install -m 0440 -o root -g ${toString config.ids.gids.dovecot2} \
+      /dev/null /var/lib/nixos-containers/mail/var/lib/mail-anchor/users
   '';
 
   containers.mail = {
@@ -402,7 +422,7 @@ in
       hostPath = config.sops.secrets.roundcube_des_key.path;
       isReadOnly = true;
     };
-    bindMounts."/var/lib/roundcube/dovecot-anchor-users" = {
+    bindMounts."/var/lib/mail-anchor/users" = {
       hostPath = config.sops.templates."dovecot-anchor-users".path;
       isReadOnly = true;
     };

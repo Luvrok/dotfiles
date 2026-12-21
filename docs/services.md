@@ -150,16 +150,21 @@ filter include and bind-mounted into the container with `des_key`.
   postStart is idempotent, and host nginx uses `proxy_bind 10.200.0.1` to
   match the container nftables allow rule and realip trust. The Roundcube
   container's
-  `des_key`, `dovecot-anchor-users` and `dovecot-anchor.php` are bind-mounted
-  read-only under `/var/lib/roundcube/`; host and container use uid/gid 901
-  for roundcube, the activation script creates the target files because the
-  bind happens before container init. `ident_switch` 5.0.4 is packaged with
-  `pkgs.roundcubePlugins.roundcubePlugin` and added with
-  `pkgs.roundcube.withPlugins`; `roundcube-setup` runs `updatedb.sh
-  --package=ident_switch` in `ExecStartPost` to create the plugin tables.
-  Dovecot listens only on loopback port 1143 so it bypasses the 993/465
-  redsocks redirect; its passwd-file is a sops template readable by group
-  dovecot2 (gid 46 on host and container). Roundcube stores sessions in
+  `des_key` and `dovecot-anchor.php` are bind-mounted read-only under
+  `/var/lib/roundcube/`; host and container use uid/gid 901 for roundcube,
+  the activation script creates the target files because the bind happens
+  before container init. `dovecot-anchor-users` is mounted at
+  `/var/lib/mail-anchor/users` in a 0750 root:dovecot2 directory, because
+  the 0700 `/var/lib/roundcube` StateDirectory is not traversable by
+  dovecot2. `ident_switch` 5.0.4 is packaged with
+  `pkgs.roundcubePlugins.roundcubePlugin` and copied into the main package
+  with `roundcube.overrideAttrs` (`withPlugins` leaves a symlink forest and
+  PHP `realpath()` resolves `index.php` and `updatedb.sh` back to the main
+  package without the plugin). `roundcube-setup` runs the plugin setup in
+  `ExecStartPost`: `psql` applies `postgres.initial.sql` when table
+  `ident_switch` is absent, then `updatedb.sh --package=ident_switch` runs
+  migrations. Dovecot listens only on loopback port 1143 so it bypasses the
+  993/465 redsocks redirect. Roundcube stores sessions in
   PostgreSQL (peer auth over the container socket); there is no DB password
   secret. A daily timer in the container dumps the DB with `pg_dump` to
   `/var/lib/nixos-containers/mail/var/lib/roundcube-backups`, keeping 14 days.
