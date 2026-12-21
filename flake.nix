@@ -183,6 +183,12 @@
               inherit (llamaPkgs) llama-swap;
               stable-diffusion-cpp = sdPkgs.stable-diffusion-cpp.override { vulkanSupport = true; };
 
+              # libsecret with gnutls sends a 129-byte DH public value (leading
+              # zero byte) and gopass 1.17 rejects it; accept and normalize it
+              gopass = prev.gopass.overrideAttrs (old: {
+                patches = (old.patches or [ ]) ++ [ ./modules/home/programs/gopass-dh-leading-zero.patch ];
+              });
+
               # the moe engine, built from its input's own Cargo.lock: no
               # version or hash to touch on a bump
               rustingstrata = final.callPackage ./modules/nixos/desktop/rustingstrata.nix {

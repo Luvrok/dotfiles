@@ -1,0 +1,24 @@
+--- a/internal/secretservice/crypto/dh.go	2026-12-21 20:57:47.396704279 +0300
++++ b/internal/secretservice/crypto/dh.go	2026-12-21 20:57:47.414458061 +0300
+@@ -55,12 +55,17 @@
+ // newDHSession performs the server side of the DH key exchange and returns the
+ // session plus the server's public key.
+ func newDHSession(clientPublic []byte) (*dhSession, []byte, error) {
+-	// The client's public value must be exactly the 128-byte encoding of a
+-	// group element. Rejecting other lengths also rejects the empty input that
+-	// a client would otherwise send.
+-	if len(clientPublic) != dhKeyLen {
++	// The client's public value is the 128-byte encoding of a group element.
++	// libsecret with GnuTLS exports the raw MPI with a leading zero when the
++	// high bit is set (129 bytes), so strip leading zeros and pad back to
++	// exactly 128 bytes before parsing.
++	for len(clientPublic) > 0 && clientPublic[0] == 0 {
++		clientPublic = clientPublic[1:]
++	}
++	if len(clientPublic) == 0 || len(clientPublic) > dhKeyLen {
+ 		return nil, nil, fmt.Errorf("invalid DH public value length: %d", len(clientPublic))
+ 	}
++	clientPublic = leftPad(clientPublic, dhKeyLen)
+ 
+ 	clientPub := new(big.Int).SetBytes(clientPublic)
+ 
