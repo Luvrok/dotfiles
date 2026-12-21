@@ -23,7 +23,11 @@ in
 
   services.gpg-agent = {
     enable = true;
-    defaultCacheTtl = 60;
+    # the key unlocks pass, gh's keyring and git-crypt; a 60s cache made
+    # lazygit and friends ask on almost every entry. keep it for a work
+    # session (8h idle, 12h hard cap) in agent memory, not on disk
+    defaultCacheTtl = 28800;
+    maxCacheTtl = 43200;
     pinentry.package = pinentry;
   };
 
