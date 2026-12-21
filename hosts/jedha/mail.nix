@@ -39,6 +39,7 @@ let
   containerLocalAddress = "10.200.0.2";
   containerHttpPort = 8080;
   smtpProxyPort = 10818;
+  redsocksPort = 12345;
 
   nginxMailConf = pkgs.writeText "nginx-mail.conf" (
     builtins.replaceStrings [ "@BODY_LIMIT@" ] [ bodyLimit ] (builtins.readFile ./nginx-mail.conf)
@@ -78,7 +79,7 @@ let
             table ip rc_nat {
               chain output {
                 type nat hook output priority -100; policy accept;
-                ip daddr != ${containerHostAddress} tcp dport { 993, 465 } redirect to :12345
+                ip daddr != ${containerHostAddress} tcp dport { 993, 465 } redirect to :${toString redsocksPort}
               }
             }
 
@@ -92,6 +93,9 @@ let
 
               chain output {
                 type filter hook output priority 0; policy drop;
+                # output NAT redirect leaves the packet on oif eth0, so the lo
+                # rule misses it; accept the local redsocks destination
+                ip daddr 127.0.0.1 tcp dport ${toString redsocksPort} accept
                 oifname "lo" accept
                 ct state established,related accept
                 ip daddr ${containerHostAddress} tcp sport ${toString containerHttpPort} accept
@@ -125,7 +129,7 @@ let
         redsocks = [
           {
             ip = "127.0.0.1";
-            port = 12345;
+            port = redsocksPort;
             proxy = "${containerHostAddress}:${toString smtpProxyPort}";
             type = "socks5";
             redirectCondition = false;

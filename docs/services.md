@@ -164,7 +164,10 @@ filter include and bind-mounted into the container with `des_key`.
   `ExecStartPost`: `psql` applies `postgres.initial.sql` when table
   `ident_switch` is absent, then `updatedb.sh --package=ident_switch` runs
   migrations. Dovecot listens only on loopback port 1143 so it bypasses the
-  993/465 redsocks redirect. Roundcube stores sessions in
+  993/465 redsocks redirect. The container output filter accepts
+  `127.0.0.1:12345` before `oifname lo`, because output NAT redirect keeps
+  the original `oif eth0` and the loopback rule otherwise drops redirected
+  mail connections. Roundcube stores sessions in
   PostgreSQL (peer auth over the container socket); there is no DB password
   secret. A daily timer in the container dumps the DB with `pg_dump` to
   `/var/lib/nixos-containers/mail/var/lib/roundcube-backups`, keeping 14 days.
