@@ -136,8 +136,9 @@ fail-closed in the container).
   `X-Real-IP` use the real client address. Do not test 127.0.0.1:8444 locally
   without a PROXY header. systemd-networkd's default `80-container-ve.network`
   also matches `ve-*` and would put a random address plus DHCP/masquerade on
-  the veth, rewriting 10.200.0.1; `10-ve-mail.network` overrides it so the
-  veth has only 10.200.0.1, and host nginx uses `proxy_bind 10.200.0.1` to
+  the veth, rewriting 10.200.0.1; `10-ve-mail.network` overrides it so networkd
+  owns 10.200.0.1/32 and the route to 10.200.0.2, the container unit's
+  postStart is idempotent, and host nginx uses `proxy_bind 10.200.0.1` to
   match the container nftables allow rule and realip trust. The Roundcube
   container's
   `des_key` is a sops secret bind-mounted read-only at

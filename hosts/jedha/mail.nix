@@ -285,6 +285,17 @@ in
   systemd.services."container@mail" = {
     wants = [ "sops-install-secrets.service" ];
     after = [ "sops-install-secrets.service" ];
+    # networkd owns the veth addresses now; keep the generated postStart
+    # idempotent so `ip addr add` does not fail with EEXIST after it runs
+    postStart = lib.mkForce ''
+      ${pkgs.iproute2}/bin/ip link set dev ve-mail up
+      ${pkgs.iproute2}/bin/ip -4 addr show dev ve-mail \
+        | ${pkgs.gnugrep}/bin/grep -q 'inet ${containerHostAddress}/32' \
+        || ${pkgs.iproute2}/bin/ip addr add ${containerHostAddress}/32 dev ve-mail
+      ${pkgs.iproute2}/bin/ip route show dev ve-mail \
+        | ${pkgs.gnugrep}/bin/grep -q '${containerLocalAddress}' \
+        || ${pkgs.iproute2}/bin/ip route add ${containerLocalAddress}/32 dev ve-mail
+    '';
     serviceConfig = {
       MemoryMax = "1024M";
       MemoryHigh = "768M";
@@ -293,12 +304,23 @@ in
   };
 
   # systemd-networkd's default 80-container-ve.network matches ve-* and adds a
-  # random address, DHCP server and masquerade; keep ve-mail unconfigured by
-  # networkd so 10.200.0.1 added by the container unit stays the source the
-  # container firewall and realip trust.
+  # random address, DHCP server and masquerade. Own the veth addresses in a
+  # dedicated unit instead: networkd assigns only 10.200.0.1 and the route to
+  # the container, so its reconfigurations do not drop the host address.
   systemd.network.networks."10-ve-mail" = {
     matchConfig.Name = "ve-mail";
     linkConfig.RequiredForOnline = false;
+    addresses = [
+      {
+        Address = "${containerHostAddress}/32";
+      }
+    ];
+    routes = [
+      {
+        Destination = "${containerLocalAddress}/32";
+        Scope = "link";
+      }
+    ];
     networkConfig = {
       DHCP = "no";
       DHCPServer = false;
