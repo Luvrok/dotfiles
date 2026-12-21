@@ -169,7 +169,6 @@ let
         appendHttpConfig = ''
           set_real_ip_from ${containerHostAddress};
           real_ip_header X-Real-IP;
-          server_tokens off;
         '';
         virtualHosts."mail.vxrnt.ru" = {
           enableACME = lib.mkForce false;
