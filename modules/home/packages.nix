@@ -11,11 +11,10 @@
     ly
     figlet
 
-    # pass
-    pass
+    # passwords
+    gopass
     pinentry-curses
     pwgen
-    pass-secret-service
     libsecret
 
     poppler-utils

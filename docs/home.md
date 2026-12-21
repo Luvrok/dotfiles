@@ -34,9 +34,13 @@ writes `lua/host.lua` from `local.repoDir`, so no lua file hardcodes a path.
     file's log, the same key closes it); neo-tree icons are one gray and
     changed folders use `NeoTreeGitDirectory` from `gruvbox.lua`.
   - `kitty`, `zsh` (p10k, fzf-tab, `hfget`, aliases), `yazi`, `git`, `gpg`,
-    `mpv` (pinned mpv-config overlay, smartcut/smartskip/autosubsync), `element`,
-    `thunderbird` ESR, `pi`, `opencode`.
-- `modules/home/services/`: `pass-secret-service`; `rustingstrata` (the
+    `gopass` (the existing pass store in `~/.password-store` in place, no
+    automatic git sync), `mpv` (pinned mpv-config overlay,
+    smartcut/smartskip/autosubsync), `element`, `thunderbird` ESR, `pi`,
+    `opencode`.
+- `modules/home/services/`: `gopass-secret-service` (D-Bus Secret Service
+  daemon backed by gopass; `local/sh/gopass-import-secret-service` converts
+  old `pass-secret-service` entries); `rustingstrata` (the
   MoE engine's user service on barnard only, chat page on `127.0.0.1:11435`,
   the run menu entry only opens the page); `ccusage-dashboard` (the
   token-usage dashboard for opencode/pi on `127.0.0.1:11436`, barnard only,
@@ -99,6 +103,12 @@ deny/ask bash rules, keeping `"*": "ask"` as the safer default.
   they still go through xray and their own rate limits.
 - `vault-git` commits the Obsidian vault every 10 min and the Obsidian plugin
   also commits; don't edit `.obsidian` or vault git internals.
+- `gopass` keeps the pass store at `~/.password-store` in place, with
+  autosync/autopush off; its `secret-service/` entries are not compatible with
+  `pass-secret-service`'s `secret_service/`. Stop both daemons, run
+  `gopass-import-secret-service`, then start `gopass-secret-service`. The
+  flake patches gopass 1.17.4 to accept libsecret/GnuTLS's 129-byte DH public
+  value.
 - `rustingstrata` is a store build: its own `rustingstrata update` refuses to
   replace the binary, the start notice says to use the package manager. Update
   it with `nix flake update rustingstrata-src` and a rebuild. Its router is

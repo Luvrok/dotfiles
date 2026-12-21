@@ -9,7 +9,7 @@ let
     if [ -x "$hypr" ] && "$hypr" --check; then
       exec "$hypr" "$@"
     fi
-    # services (pass-secret-service, timers) start before the compositor and
+    # services (gopass secret-service, timers) start before the compositor and
     # have no terminal; their GPG_TTY may be a vt the user cannot open, so ask
     # on the display before falling back to curses
     if [ -n "''${DISPLAY:-}" ]; then
@@ -24,6 +24,9 @@ in
   services.gpg-agent = {
     enable = true;
     defaultCacheTtl = 60;
+    # pinentry-gnome3 must not consult libsecret while gopass-secret-service
+    # is starting: the external cache lookup can deadlock the daemon
+    noAllowExternalCache = true;
     pinentry.package = pinentry;
   };
 

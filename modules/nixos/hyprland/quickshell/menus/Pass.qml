@@ -3,7 +3,7 @@ import Quickshell
 import Quickshell.Io
 import qs
 
-// rofi-pass, simpler. enter on an entry opens its fields (pass, or
+// rofi-pass, simpler. enter on an entry opens its fields (gopass, or
 // "key: value" lines): enter copies one, cleared after 45 s, t types it,
 // backspace goes back to the entries. ctrl+a on an entry or its fields
 // types the login, tab and the password into the window under the menu,
@@ -18,7 +18,7 @@ Menu {
     property var fields: ({})
     property var fieldNames: []
     property string entry: ""
-    // after pass show: open the "fields", or "type" the login
+    // after gopass show: open the "fields", or "type" the login
     property string after: ""
 
     // a page no taller than its rows, the entries are a search, the
@@ -63,7 +63,7 @@ Clearing in 45 seconds"
         typer.stdinEnabled = false;
     }
 
-    // pinentry needs the keyboard, so out of the way while pass runs
+    // pinentry needs the keyboard, so out of the way while gopass runs
     function open(name, next) {
         hide();
         entry = name;
@@ -127,7 +127,7 @@ Clearing in 45 seconds"
 
     Process {
         id: show_
-        command: ["pass", "show", menu.entry]
+        command: ["gopass", "--nosync", "show", menu.entry]
         stdout: StdioCollector {
             id: secret
         }
