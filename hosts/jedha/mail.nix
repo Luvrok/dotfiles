@@ -292,6 +292,25 @@ in
     };
   };
 
+  # systemd-networkd's default 80-container-ve.network matches ve-* and adds a
+  # random address, DHCP server and masquerade; keep ve-mail unconfigured by
+  # networkd so 10.200.0.1 added by the container unit stays the source the
+  # container firewall and realip trust.
+  systemd.network.networks."10-ve-mail" = {
+    matchConfig.Name = "ve-mail";
+    linkConfig.RequiredForOnline = false;
+    networkConfig = {
+      DHCP = "no";
+      DHCPServer = false;
+      LinkLocalAddressing = "no";
+      IPMasquerade = "no";
+      IPv6AcceptRA = false;
+      IPv6SendRA = false;
+      LLDP = false;
+      EmitLLDP = false;
+    };
+  };
+
   # dnsmasq only for the container veth: forwards to jedha's dnscrypt over
   # DoH, strips AAAA so the container stays IPv4-only
   services.dnsmasq = {

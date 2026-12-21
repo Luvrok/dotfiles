@@ -134,7 +134,12 @@ fail-closed in the container).
   sends PROXY protocol through the xray tunnel; jedha nginx listens on 8444
   with `proxy_protocol` and `set_real_ip_from 127.0.0.1`, so logs, limits and
   `X-Real-IP` use the real client address. Do not test 127.0.0.1:8444 locally
-  without a PROXY header. The Roundcube container's
+  without a PROXY header. systemd-networkd's default `80-container-ve.network`
+  also matches `ve-*` and would put a random address plus DHCP/masquerade on
+  the veth, rewriting 10.200.0.1; `10-ve-mail.network` overrides it so the
+  veth has only 10.200.0.1, and host nginx uses `proxy_bind 10.200.0.1` to
+  match the container nftables allow rule and realip trust. The Roundcube
+  container's
   `des_key` is a sops secret bind-mounted read-only at
   `/var/lib/roundcube/des_key`; host and container use uid/gid 901 and the
   target file is created by activation because the bind happens before
