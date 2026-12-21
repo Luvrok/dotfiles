@@ -69,9 +69,9 @@ On `xhttp-in` (not on the jedha tunnel inbounds):
   reverse bridge; 8444/8445 (mail TLS and ACME) are in it. The `mail-egress`
   inbound listens on `0.0.0.0:10818` (firewall allows only `ve-mail`) for the
   Roundcube container's redsocks; it sniffs TLS SNI and resets the destination
-  to the sniffed domain (`routeOnly` false), then routes only Yahoo IMAP/SMTP
-  domains to the `mail-direct` freedom outbound (which resolves the domain
-  with `UseIPv4`); everything else from that inbound is blocked. Direct from
+  to the sniffed domain (`routeOnly` false), then routes only Yahoo and Gmail
+  IMAP/SMTP domains to the `mail-direct` freedom outbound (which resolves the
+  domain with `UseIPv4`); everything else from that inbound is blocked. Direct from
   jedha works for both 993 and 465; the FI VPS blocks outbound SMTP ports, and
   the dead US VPS is not used.
 - xray is also the proxy for opencode/pi, Kodi/arr, SearXNG, chair bot,

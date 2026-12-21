@@ -1,4 +1,4 @@
-# Roundcube webmail for Yahoo Mail on jedha.
+# Roundcube webmail for Yahoo and Gmail on jedha.
 #
 # The browser reaches mail.vxrnt.ru on mos-eisley; nginx stream there picks
 # the name by SNI and forwards raw TLS over the xray reverse bridge to loopback
@@ -6,12 +6,18 @@
 # same bridge). TLS terminates in nginx on jedha and nginx proxies to the
 # Roundcube container on the private veth 10.200.0.2:8080.
 #
+# The only Roundcube login is a local anchor account in Dovecot inside the
+# container (127.0.0.1:1143, outside the 993/465 redirect). ident_switch turns
+# the settings identities into full IMAP/SMTP accounts for Yahoo and Gmail;
+# its passwords are stored encrypted in the Roundcube DB and the login filter
+# accepts only the anchor user from sops.
+#
 # IMAP 993 and SMTP 465 from the container are redirected by nftables in its
 # namespace to redsocks, which talks SOCKS5 to jedha's xray inbound
 # mail-egress on 10.200.0.1:10818. xray sniffs the TLS SNI and only routes
-# imap.mail.yahoo.com and smtp.mail.yahoo.com to the mail-direct outbound;
-# everything else from that inbound is blocked. nftables in the container
-# drops any other egress, so if xray is down there is no fallback.
+# Yahoo and Gmail IMAP/SMTP domains to the mail-direct outbound; everything
+# else from that inbound is blocked. nftables in the container drops any
+# other egress, so if xray is down there is no fallback.
 {
   config,
   lib,
@@ -22,6 +28,8 @@
 let
   roundcubeUid = 901;
   roundcubeGid = 901;
+  vmailUid = 902;
+  vmailGid = 902;
 
   maxAttachmentMb = 25;
   # services.roundcube adds 37% for base64 overhead; keep the outer proxy equal
@@ -35,6 +43,17 @@ let
   nginxMailConf = pkgs.writeText "nginx-mail.conf" (
     builtins.replaceStrings [ "@BODY_LIMIT@" ] [ bodyLimit ] (builtins.readFile ./nginx-mail.conf)
   );
+
+  identSwitchPlugin = pkgs.roundcubePlugins.roundcubePlugin {
+    pname = "ident_switch";
+    version = "5.0.4";
+    src = pkgs.fetchFromGitHub {
+      owner = "Gecka-Apps";
+      repo = "roundcube-ident_switch";
+      rev = "5.0.4";
+      hash = "sha256-+jVi6rFbqeG807u9lkiR3nWt3vYgbTDgeFdrQCAvJ6o=";
+    };
+  };
 
   containerConfig =
     {
@@ -121,8 +140,61 @@ let
         isSystemUser = true;
       };
 
+      users.groups.vmail.gid = vmailGid;
+      users.users.vmail = {
+        uid = vmailUid;
+        group = "vmail";
+        isSystemUser = true;
+      };
+
+      systemd.tmpfiles.rules = [
+        "d /var/vmail 0700 vmail vmail -"
+        "d /var/vmail/anchor 0700 vmail vmail -"
+      ];
+
+      # local anchor IMAP used only to log into Roundcube; the mailboxes live
+      # in the ident_switch identities, not here
+      services.dovecot2 = {
+        enable = true;
+        settings = {
+          dovecot_config_version = config.services.dovecot2.package.version;
+          dovecot_storage_version = config.services.dovecot2.package.version;
+          protocols = {
+            imap = true;
+            pop3 = false;
+            lmtp = false;
+            submission = false;
+          };
+          listen = "127.0.0.1";
+          ssl = "no";
+          auth_allow_cleartext = true;
+          mail_driver = "maildir";
+          mail_path = "~/mail";
+          mail_uid = "vmail";
+          mail_gid = "vmail";
+          "passdb passwd-file".passwd_file_path = "/var/lib/roundcube/dovecot-anchor-users";
+          "userdb passwd-file".passwd_file_path = "/var/lib/roundcube/dovecot-anchor-users";
+          "namespace inbox" = {
+            inbox = true;
+            separator = "/";
+          };
+          service = [
+            {
+              _section.name = "imap-login";
+              "inet_listener imap" = {
+                port = 1143;
+              };
+              "inet_listener imaps" = {
+                port = 0;
+              };
+            }
+          ];
+        };
+      };
+
       services.roundcube = {
         enable = true;
+        package = pkgs.roundcube.withPlugins (_: [ identSwitchPlugin ]);
         hostName = "mail.vxrnt.ru";
         configureNginx = true;
         maxAttachmentSize = maxAttachmentMb;
@@ -132,15 +204,10 @@ let
           "attachment_reminder"
           "newmail_notifier"
           "vcard_attachments"
+          "ident_switch"
         ];
         extraConfig = ''
-          $config['imap_host'] = 'ssl://imap.mail.yahoo.com:993';
-          $config['imap_conn_options'] = [
-              'ssl' => [
-                  'verify_peer' => true,
-                  'verify_peer_name' => true,
-              ],
-          ];
+          $config['imap_host'] = '127.0.0.1:1143';
           $config['smtp_host'] = 'ssl://smtp.mail.yahoo.com:465';
           $config['smtp_user'] = '%u';
           $config['smtp_pass'] = '%p';
@@ -160,6 +227,29 @@ let
           $config['trusted_host_patterns'] = ['mail.vxrnt.ru'];
           $config['display_product_info'] = 0;
           $config['skin'] = 'elastic';
+          include '/var/lib/roundcube/dovecot-anchor.php';
+          $config['ident_switch.preconfig'] = [
+              'yahoo.com' => [
+                  'imap_host' => 'ssl://imap.mail.yahoo.com:993',
+                  'smtp_host' => 'ssl://smtp.mail.yahoo.com:465',
+                  'user' => 'email',
+                  'readonly' => true,
+              ],
+              'gmail.com' => [
+                  'imap_host' => 'ssl://imap.gmail.com:993',
+                  'smtp_host' => 'ssl://smtp.gmail.com:465',
+                  'user' => 'email',
+                  'readonly' => true,
+              ],
+              'googlemail.com' => [
+                  'imap_host' => 'ssl://imap.gmail.com:993',
+                  'smtp_host' => 'ssl://smtp.gmail.com:465',
+                  'user' => 'email',
+                  'readonly' => true,
+              ],
+          ];
+          $config['ident_switch.preconfig_only'] = true;
+          $config['ident_switch.round_robin'] = true;
         '';
       };
 
@@ -197,6 +287,11 @@ let
       # keep the setup unit active after it succeeds so the daily backup's
       # Requires= does not rerun the schema update script every day
       systemd.services.roundcube-setup.serviceConfig.RemainAfterExit = true;
+
+      # plugin tables live outside the core SQL; updatedb.sh is idempotent
+      systemd.services.roundcube-setup.serviceConfig.ExecStartPost = [
+        "${config.services.phpfpm.pools.roundcube.phpPackage}/bin/php ${config.services.roundcube.package}/bin/updatedb.sh --package=ident_switch --dir=${config.services.roundcube.package}/plugins/ident_switch/SQL"
+      ];
 
       # restic on jedha is not set up; keep a daily logical dump with rotation
       systemd.services.roundcube-backup = {
@@ -251,12 +346,37 @@ in
     group = "roundcube";
     isSystemUser = true;
   };
+  # container dovecot reads its passwd-file as the dovecot2 group; the gid is
+  # the shared NixOS id so the host-side sops template can carry this group
+  users.groups.dovecot2.gid = config.ids.gids.dovecot2;
 
   sops.secrets.roundcube_des_key = {
     owner = "roundcube";
     group = "roundcube";
     mode = "0400";
     restartUnits = [ "container@mail.service" ];
+  };
+  sops.secrets.roundcube_anchor_user = {
+    restartUnits = [ "container@mail.service" ];
+  };
+  sops.secrets.roundcube_anchor_password = {
+    restartUnits = [ "container@mail.service" ];
+  };
+
+  sops.templates."dovecot-anchor-users" = {
+    owner = "root";
+    group = "dovecot2";
+    mode = "0440";
+    content = "${config.sops.placeholder.roundcube_anchor_user}:{PLAIN}${config.sops.placeholder.roundcube_anchor_password}:${toString vmailUid}:${toString vmailGid}::/var/vmail/anchor:/bin/false";
+  };
+  sops.templates."roundcube-anchor-login" = {
+    owner = "root";
+    group = "roundcube";
+    mode = "0440";
+    content = ''
+      <?php
+      $config['login_username_filter'] = '/^' . preg_quote('${config.sops.placeholder.roundcube_anchor_user}', '/') . '$/i';
+    '';
   };
 
   # the target of the read-only bind mount must exist in the container root
@@ -266,6 +386,10 @@ in
       /var/lib/nixos-containers/mail/var/lib/roundcube
     ${pkgs.coreutils}/bin/install -m 0400 -o ${toString roundcubeUid} -g ${toString roundcubeGid} \
       /dev/null /var/lib/nixos-containers/mail/var/lib/roundcube/des_key
+    ${pkgs.coreutils}/bin/install -m 0400 -o ${toString roundcubeUid} -g ${toString roundcubeGid} \
+      /dev/null /var/lib/nixos-containers/mail/var/lib/roundcube/dovecot-anchor-users
+    ${pkgs.coreutils}/bin/install -m 0400 -o ${toString roundcubeUid} -g ${toString roundcubeGid} \
+      /dev/null /var/lib/nixos-containers/mail/var/lib/roundcube/dovecot-anchor.php
   '';
 
   containers.mail = {
@@ -276,6 +400,14 @@ in
     additionalCapabilities = [ "CAP_NET_ADMIN" ];
     bindMounts."/var/lib/roundcube/des_key" = {
       hostPath = config.sops.secrets.roundcube_des_key.path;
+      isReadOnly = true;
+    };
+    bindMounts."/var/lib/roundcube/dovecot-anchor-users" = {
+      hostPath = config.sops.templates."dovecot-anchor-users".path;
+      isReadOnly = true;
+    };
+    bindMounts."/var/lib/roundcube/dovecot-anchor.php" = {
+      hostPath = config.sops.templates."roundcube-anchor-login".path;
       isReadOnly = true;
     };
     config = containerConfig;

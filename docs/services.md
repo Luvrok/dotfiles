@@ -44,6 +44,7 @@ LAN-only; the firewalls are in Networking and DNS below.
 | jedha | chair bot | outbound only | telegram via xray |
 | jedha | nginx mail | 127.0.0.1:8444/8445 | Roundcube TLS and ACME/redirect via reverse bridge |
 | jedha | roundcube container `mail` | 10.200.0.2:8080 | webmail on private veth; host nginx proxies |
+| jedha | dovecot mail | 127.0.0.1:1143 | anchor IMAP login for Roundcube inside the container |
 | jedha | dnsmasq mail | 10.200.0.1:53 | container DNS -> dnscrypt 5053, sees veth only |
 | jedha | xray `mail-egress` | 0.0.0.0:10818 | SOCKS5 for Roundcube IMAP/SMTP via `mail-direct`; firewall ve-mail only |
 
@@ -59,11 +60,19 @@ The desktop also has an SSH tunnel/sshfs to jedha (`jedha-tunnel.nix`) for local
 media and service access. `hosts/mos-eisley/nginx.nix` has the ACME list; keep
 it in sync with `nginx/http.conf` and `nginx/stream.conf`. Roundcube itself is
 in the `containers.mail` NixOS container on jedha (`hosts/jedha/mail.nix`):
-PostgreSQL, PHP-FPM and nginx on 10.200.0.2:8080, nftables deny by default,
-IMAP/SMTP redirected through redsocks to jedha's xray `mail-egress` inbound
-and then the `mail-direct` outbound (the VPS provider blocks outbound SMTP
-ports, so mail egress is direct from jedha, restricted to Yahoo SNI and
-fail-closed in the container).
+PostgreSQL, PHP-FPM, nginx on 10.200.0.2:8080 and a loopback Dovecot anchor
+on 127.0.0.1:1143, nftables deny by default, IMAP/SMTP redirected through
+redsocks to jedha's xray `mail-egress` inbound and then the `mail-direct`
+outbound (the VPS provider blocks outbound SMTP ports, so mail egress is
+direct from jedha, restricted to Yahoo and Gmail SNI, fail-closed in the
+container). The only Roundcube login is the local anchor user; the
+`ident_switch` plugin stores Yahoo and Gmail identities with encrypted app
+passwords in the Roundcube DB, `login_username_filter` accepts only the
+anchor user and `ident_switch.preconfig_only` allows only the configured
+yahoo/gmail domains. The anchor user and password are sops secrets
+(`roundcube_anchor_user`, `roundcube_anchor_password` in
+`secrets/barnard.yaml`), rendered into a Dovecot passwd-file and a PHP login
+filter include and bind-mounted into the container with `des_key`.
 
 ## Networking and DNS
 
@@ -141,18 +150,24 @@ fail-closed in the container).
   postStart is idempotent, and host nginx uses `proxy_bind 10.200.0.1` to
   match the container nftables allow rule and realip trust. The Roundcube
   container's
-  `des_key` is a sops secret bind-mounted read-only at
-  `/var/lib/roundcube/des_key`; host and container use uid/gid 901 and the
-  target file is created by activation because the bind happens before
-  container init. Roundcube stores sessions in PostgreSQL (peer auth over the
-  container socket); there is no DB password secret. A daily timer in the
-  container dumps the DB with `pg_dump` to
+  `des_key`, `dovecot-anchor-users` and `dovecot-anchor.php` are bind-mounted
+  read-only under `/var/lib/roundcube/`; host and container use uid/gid 901
+  for roundcube, the activation script creates the target files because the
+  bind happens before container init. `ident_switch` 5.0.4 is packaged with
+  `pkgs.roundcubePlugins.roundcubePlugin` and added with
+  `pkgs.roundcube.withPlugins`; `roundcube-setup` runs `updatedb.sh
+  --package=ident_switch` in `ExecStartPost` to create the plugin tables.
+  Dovecot listens only on loopback port 1143 so it bypasses the 993/465
+  redsocks redirect; its passwd-file is a sops template readable by group
+  dovecot2 (gid 46 on host and container). Roundcube stores sessions in
+  PostgreSQL (peer auth over the container socket); there is no DB password
+  secret. A daily timer in the container dumps the DB with `pg_dump` to
   `/var/lib/nixos-containers/mail/var/lib/roundcube-backups`, keeping 14 days.
-  Mail uses `mail-direct` (direct from jedha, only Yahoo IMAP/SMTP domains:
-  sniffing resets the destination to the sniffed SNI and the outbound resolves
-  it with `UseIPv4`); the container nftables still makes it fail-closed.
-  mos-eisley is in FI but its provider drops outbound 465/587, so it cannot
-  send SMTP even though IMAP 993 works through it.
+  Mail uses `mail-direct` (direct from jedha, only Yahoo and Gmail IMAP/SMTP
+  domains: sniffing resets the destination to the sniffed SNI and the outbound
+  resolves it with `UseIPv4`); the container nftables still makes it
+  fail-closed. mos-eisley is in FI but its provider drops outbound 465/587, so
+  it cannot send SMTP even though IMAP 993 works through it.
 - kiss-translator >= 2.2.9 no longer runs custom Request/Response hook
   scripts (MV3), so its Custom service type cannot speak the LibreTranslate
   protocol anymore: it POSTs `{text|texts, from, to}` with the key in the
