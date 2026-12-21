@@ -29,14 +29,6 @@ let
     chmod -R u+w $out
     printf 'return {\n\trepo = "%s",\n}\n' "${config.local.repoDir}" > $out/lua/host.lua
   '';
-
-  # lazygit's GitHub integration reads gh's token from the keyring, which
-  # pass-secret-service decrypts with the pass GPG key; keep lazygit away
-  # from gh config so it does not unlock pass or trigger pinentry
-  lazygitNoGh = pkgs.writeShellScriptBin "lazygit" ''
-    export GH_CONFIG_DIR="''${XDG_CACHE_HOME:-$HOME/.cache}/lazygit-no-gh"
-    exec ${pkgs.lazygit}/bin/lazygit "$@"
-  '';
 in
 {
   programs.neovim = {
@@ -67,7 +59,7 @@ in
 
     ripgrep
     fd
-    lazygitNoGh
+    lazygit
 
     nixd
     nixfmt
