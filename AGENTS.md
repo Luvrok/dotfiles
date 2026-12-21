@@ -20,7 +20,7 @@
 > commit. If code and a doc disagree, the code is right: fix the doc. Never
 > invent facts to fill a gap; point to the file or say it is unknown.
 >
-> Last full review: 2026-12-20. Deployed hosts may be older than the repo;
+> Last full review: 2026-12-21. Deployed hosts may be older than the repo;
 > check the live unit (`systemctl`, `journalctl`, `ss`, `curl`) before saying a
 > change is live. The repo is public: no secret values, addresses, client
 > names, tokens or private domains belong in this file or `docs/`.
@@ -53,7 +53,7 @@ docs/                      detailed repository docs, split by topic
 | `dash` | second desktop, NVIDIA + Intel hybrid, Hyprland, zapret | x86_64, NVIDIA PRIME | none (no sops-nix in its output) | local: `sapply` / `snix switch` |
 | `kessel` | US VPS: xray VPN exit, camouflage nginx, subscription, traffic accounting | 10 GB VPS, disko LVM, small disk | `secrets/kessel.yaml` (default) | remote: `sapply kessel kessel` |
 | `mos-eisley` | FI VPS: xray VPN exit, public nginx/TLS sites, xray tunnel to jedha, subscription, traffic | 2 GB VPS, disko LVM, small disk | `secrets/mos-eisley.yaml` (default) | remote: `sapply mos-eisley mos-eisley` |
-| `jedha` | home media/server: music, books, torrents, bots, translation, xray client | home LAN, disko, iwd/networkd | `secrets/barnard.yaml` (default) + explicit `secrets/jedha.yaml` for xray | remote on LAN: `sapply jedha jedha` |
+| `jedha` | home media/server: music, books, torrents, bots, translation, xray client, Roundcube mail container | home LAN, disko, iwd/networkd | `secrets/barnard.yaml` (default) + explicit `secrets/jedha.yaml` for xray | remote on LAN: `sapply jedha jedha` |
 
 Real addresses are in git-crypt: `hosts/*/address.nix`, `hosts/jedha/network.nix`
 and `modules/nixos/desktop/private-hosts.nix`. Do not copy them into plaintext.

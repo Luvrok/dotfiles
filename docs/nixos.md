@@ -141,9 +141,10 @@ Host-specific pieces:
   traffic, package set, small-disk.
 - `hosts/mos-eisley`: disko, network, nginx + ACME + stream, xray server,
   subscription/traffic, small-disk.
-- `hosts/jedha`: media/services, docker, network, xray client, sops, no nginx.
-  LibreTranslate is pinned to a frozen nixpkgs and locally patched for batch
-  speed; see `hosts/jedha/libretranslate`.
+- `hosts/jedha`: media/services, docker, network, xray client, sops, and the
+  `mail.nix` Roundcube container `mail` with its internal nginx (loopback
+  8444/8445) and dnsmasq on the veth. LibreTranslate is pinned to a frozen
+  nixpkgs and locally patched for batch speed; see `hosts/jedha/libretranslate`.
 
 ## Gotchas
 

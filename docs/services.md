@@ -17,6 +17,7 @@ LAN-only; the firewalls are in Networking and DNS below.
 | kessel/mos | xray stats API | 127.0.0.1:10085 | local only |
 | kessel/mos | dnscrypt | 127.0.0.1:5053 | DoH |
 | mos-eisley | kt-adapter | 127.0.0.1:5391 | kiss-translator Custom spec -> LibreTranslate; `location /kt` on lt.vxrnt.ru |
+| mos-eisley | xray `in-mail`, `in-mail-acme` | 127.0.0.1:8444/8445 | tunnel inbounds to jedha for Roundcube TLS and ACME HTTP |
 | desktop | local DoH | 127.0.0.1:3053 | browsers |
 | desktop/jedha | xray mixed | 127.0.0.1:10808 | client proxy |
 | desktop | llama-swap | 127.0.0.1:11434 | local models |
@@ -41,18 +42,34 @@ LAN-only; the firewalls are in Networking and DNS below.
 | jedha | syncthing | 22000 tcp, 21027 udp | media sync |
 | jedha | rsshub | 127.0.0.1:1200 | off |
 | jedha | chair bot | outbound only | telegram via xray |
+| jedha | nginx mail | 127.0.0.1:8444/8445 | Roundcube TLS and ACME/redirect via reverse bridge |
+| jedha | roundcube container `mail` | 10.200.0.2:8080 | webmail on private veth; host nginx proxies |
+| jedha | dnsmasq mail | 10.200.0.1:53 | container DNS -> dnscrypt 5053, sees veth only |
+| jedha | xray `mail-egress` | 0.0.0.0:10818 | SOCKS5 for Roundcube IMAP/SMTP via `mail-direct`; firewall ve-mail only |
 
 Mos-eisley nginx vhosts proxy to the same local ports; on mos those ports are
-the xray `in-*` tunnel inbounds that reach jedha. The desktop also has an SSH
-tunnel/sshfs to jedha (`jedha-tunnel.nix`) for local media and service access.
-`hosts/mos-eisley/nginx.nix` has the ACME list; keep it in sync with
-`nginx/http.conf` and `nginx/stream.conf`.
+the xray `in-*` tunnel inbounds that reach jedha. `mail.vxrnt.ru` is the
+exception: nginx stream maps it on 443 to the xray tunnel inbound 8444 (raw
+TCP to jedha nginx 8444, TLS terminates on jedha), while port 80 proxies to
+tunnel inbound 8445 for ACME HTTP-01 and the HTTPS redirect on jedha. There is
+no TLS vhost for mail on mos-eisley and no ACME cert on mos.
+The desktop also has an SSH tunnel/sshfs to jedha (`jedha-tunnel.nix`) for local
+media and service access. `hosts/mos-eisley/nginx.nix` has the ACME list; keep
+it in sync with `nginx/http.conf` and `nginx/stream.conf`. Roundcube itself is
+in the `containers.mail` NixOS container on jedha (`hosts/jedha/mail.nix`):
+PostgreSQL, PHP-FPM and nginx on 10.200.0.2:8080, nftables deny by default,
+IMAP/SMTP redirected through redsocks to jedha's xray `mail-egress` inbound
+and then the `mail-direct` outbound (the VPS provider blocks outbound SMTP
+ports, so mail egress is direct from jedha, restricted to Yahoo SNI and
+fail-closed in the container).
 
 ## Networking and DNS
 
 - Desktops and jedha use systemd-networkd + iwd; DHCP addresses come from the
   router, but DNS from DHCP/RA is ignored. `dnscrypt-proxy` is the only resolver
-  (`127.0.0.1:5053`), with a local DoH endpoint for browsers.
+  (`127.0.0.1:5053`), with a local DoH endpoint for browsers. On jedha a
+  second, interface-bound dnsmasq on the `ve-mail` veth (`10.200.0.1:53`)
+  strips AAAA and forwards the mail container to that same dnscrypt.
 - Kessel/mos use static IPv4 addresses from git-crypt; mos-eisley also has a
   static IPv6 address; IPv6 RA is off on mos; `/etc/gai.conf` prefers IPv4.
 - Jedha gets its home-LAN address by DHCP like the desktops; `wait-online` is
@@ -62,7 +79,8 @@ tunnel/sshfs to jedha (`jedha-tunnel.nix`) for local media and service access.
 - Desktops get `/etc/hosts` entries for the servers from
   `private-hosts.nix` (git-crypt).
 - Firewalls: VPS 22/80/443; jedha 22/22000/42853 plus syncthing UDP; desktop
-  22000/51413/61208 and syncthing UDP. Do not open loopback services.
+  22000/51413/61208 and syncthing UDP. The `ve-mail` interface on jedha opens
+  53 and 10818 to the mail container only. Do not open loopback services.
 - The one-link behavior, `network-link-boot`, `wifi-powersave-off` and the
   `iwd` power commands are described in `docs/nixos.md` (desktop network
   section and gotchas). `hosts/jedha/network.nix` repeats the same boot pick
@@ -105,6 +123,23 @@ tunnel/sshfs to jedha (`jedha-tunnel.nix`) for local media and service access.
 - `jedha-tunnel` is a desktop SSH tunnel/sshfs to jedha; the host is in
   git-crypt, the ports are local. It is separate from the mos-eisley xray
   tunnel.
+- The mail reverse bridge uses matching loopback ports: mos xray `in-mail` /
+  `in-mail-acme` arrive on jedha `127.0.0.1:8444/8445` through jedha's direct
+  outbound, so every such port must also be in the jedha xray direct
+  `finalRules` port allowlist or the tunnel drops it. Deploy order for mail
+  changes: mos-eisley (xray inbounds + nginx), then jedha
+  (ACME needs mos port 80 proxy already live). The Roundcube container's
+  `des_key` is a sops secret bind-mounted read-only at
+  `/var/lib/roundcube/des_key`; host and container use uid/gid 901 and the
+  target file is created by activation because the bind happens before
+  container init. Roundcube stores sessions in PostgreSQL (peer auth over the
+  container socket); there is no DB password secret. A daily timer in the
+  container dumps the DB with `pg_dump` to
+  `/var/lib/nixos-containers/mail/var/lib/roundcube-backups`, keeping 14 days.
+  Mail uses `mail-direct` (direct from jedha, only Yahoo IMAP/SMTP SNI);
+  the container nftables still makes it fail-closed. mos-eisley is in FI but
+  its provider drops outbound 465/587, so it cannot send SMTP even though IMAP
+  993 works through it.
 - kiss-translator >= 2.2.9 no longer runs custom Request/Response hook
   scripts (MV3), so its Custom service type cannot speak the LibreTranslate
   protocol anymore: it POSTs `{text|texts, from, to}` with the key in the

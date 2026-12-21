@@ -25,7 +25,9 @@ Both VPS run `services.xray` with `DynamicUser`, credentials via
 - Kessel has the camouflage site and `/s/` subscription files on the camo
   vhost. Mos-eisley has the public service vhosts on `:8443` and `/s/` on the
   landing vhost; its `in-*` tunnel inbounds on localhost forward to jedha via
-  the `portal` route.
+  the `portal` route. For mail, `in-mail` (8444) and `in-mail-acme` (8445)
+  forward raw TLS and HTTP to jedha nginx; nginx stream on mos maps
+  `mail.vxrnt.ru` on 443 to `127.0.0.1:8444`, not to the local TLS vhosts.
 
 ## Routing and security invariants
 
@@ -59,7 +61,14 @@ On `xhttp-in` (not on the jedha tunnel inbounds):
   `127.0.0.1:10808`; `xray-selected-restart` restarts the selected profile when
   its secret changes.
 - Jedha: `services.xray` loads `secrets/jedha.yaml`; its local mixed inbound on
-  `127.0.0.1:10808` is used by the chair bot, RSSHub, metube and others.
+  `127.0.0.1:10808` is used by the chair bot, RSSHub, metube and others. The
+  `direct` outbound has a `finalRules` allowlist of loopback ports for the
+  reverse bridge; 8444/8445 (mail TLS and ACME) are in it. The `mail-egress`
+  inbound listens on `0.0.0.0:10818` (firewall allows only `ve-mail`) for the
+  Roundcube container's redsocks; it sniffs TLS SNI with `routeOnly` and routes
+  only Yahoo IMAP/SMTP domains to the `mail-direct` freedom outbound, blocking
+  everything else from that inbound. Direct from jedha works for both 993 and
+  465; the FI VPS blocks outbound SMTP ports, and the dead US VPS is not used.
 - xray is also the proxy for opencode/pi, Kodi/arr, SearXNG, chair bot,
   metube, RSSHub, `shell-proxy` and the Run menu's xray mode.
 
@@ -126,3 +135,10 @@ about GFW blocking; own-domain consistency is deliberate.
 - `xray`/REALITY: `freedom.domainStrategy` is deprecated; `nonIPQuery` still
   warns. The REALITY own-domain warning is expected for `.ru`; see Routing and
   security invariants above.
+- Jedha's direct outbound `finalRules` only allows explicitly listed loopback
+  ports; a new mos tunnel inbound without its port added there just fails.
+  Mail uses 8444/8445. The jedha `mail-egress` inbound with TLS sniffing is
+  deliberate: redsocks sends SOCKS5 with the Yahoo IP, so routing relies on the
+  sniffed SNI and `routeOnly` keeps the original destination for the outbound;
+  its allowed targets go to `mail-direct`, not to `direct`, because `direct`
+  carries the loopback allowlist.

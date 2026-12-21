@@ -22,6 +22,7 @@
     ./obsidian-livesync.nix
     ./rsshub.nix
     ./chair-rental-bot.nix
+    ./mail.nix
     inputs.dispatch.nixosModules.default
     inputs.chair-rental-bot.nixosModules.default
   ];
@@ -55,7 +56,7 @@
     };
   };
 
-  # 4 GB and no swap
+  # 8 GB RAM, zram swap (the old host had 4 GB without swap)
   zramSwap.enable = true;
 
   boot.loader.grub = {
