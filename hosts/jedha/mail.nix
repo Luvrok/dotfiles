@@ -195,6 +195,10 @@ let
         };
       };
 
+      # keep the setup unit active after it succeeds so the daily backup's
+      # Requires= does not rerun the schema update script every day
+      systemd.services.roundcube-setup.serviceConfig.RemainAfterExit = true;
+
       # restic on jedha is not set up; keep a daily logical dump with rotation
       systemd.services.roundcube-backup = {
         description = "Dump the Roundcube database";
@@ -223,7 +227,7 @@ let
           ${config.services.postgresql.package}/bin/pg_dump --no-owner --format=custom \
             --file="$tmp" roundcube
           ${pkgs.coreutils}/bin/mv "$tmp" "$dir/roundcube-$stamp.dump"
-          ${pkgs.findutils}/bin/find "$dir" -maxdepth 1 -type f -name 'roundcube-*.dump' -mtime +14 -delete
+          ${pkgs.findutils}/bin/find "$dir" -maxdepth 1 -type f -name 'roundcube-*.dump' -mtime +13 -delete
         '';
       };
       systemd.timers.roundcube-backup = {

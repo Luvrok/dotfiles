@@ -49,10 +49,12 @@ LAN-only; the firewalls are in Networking and DNS below.
 
 Mos-eisley nginx vhosts proxy to the same local ports; on mos those ports are
 the xray `in-*` tunnel inbounds that reach jedha. `mail.vxrnt.ru` is the
-exception: nginx stream maps it on 443 to the xray tunnel inbound 8444 (raw
-TCP to jedha nginx 8444, TLS terminates on jedha), while port 80 proxies to
-tunnel inbound 8445 for ACME HTTP-01 and the HTTPS redirect on jedha. There is
-no TLS vhost for mail on mos-eisley and no ACME cert on mos.
+exception: nginx stream has a dedicated server for it on 443 with
+`proxy_protocol on`, forwarding to the xray tunnel inbound 8444 (raw TCP with
+the PROXY header to jedha nginx 8444; TLS terminates on jedha, nginx trusts
+127.0.0.1 and takes the real client address from the header). Port 80 proxies
+to tunnel inbound 8445 for ACME HTTP-01 and the HTTPS redirect on jedha. There
+is no TLS vhost for mail on mos-eisley and no ACME cert on mos.
 The desktop also has an SSH tunnel/sshfs to jedha (`jedha-tunnel.nix`) for local
 media and service access. `hosts/mos-eisley/nginx.nix` has the ACME list; keep
 it in sync with `nginx/http.conf` and `nginx/stream.conf`. Roundcube itself is
@@ -128,7 +130,11 @@ fail-closed in the container).
   outbound, so every such port must also be in the jedha xray direct
   `finalRules` port allowlist or the tunnel drops it. Deploy order for mail
   changes: mos-eisley (xray inbounds + nginx), then jedha
-  (ACME needs mos port 80 proxy already live). The Roundcube container's
+  (ACME needs mos port 80 proxy already live). The mos stream server for mail
+  sends PROXY protocol through the xray tunnel; jedha nginx listens on 8444
+  with `proxy_protocol` and `set_real_ip_from 127.0.0.1`, so logs, limits and
+  `X-Real-IP` use the real client address. Do not test 127.0.0.1:8444 locally
+  without a PROXY header. The Roundcube container's
   `des_key` is a sops secret bind-mounted read-only at
   `/var/lib/roundcube/des_key`; host and container use uid/gid 901 and the
   target file is created by activation because the bind happens before
@@ -136,10 +142,11 @@ fail-closed in the container).
   container socket); there is no DB password secret. A daily timer in the
   container dumps the DB with `pg_dump` to
   `/var/lib/nixos-containers/mail/var/lib/roundcube-backups`, keeping 14 days.
-  Mail uses `mail-direct` (direct from jedha, only Yahoo IMAP/SMTP SNI);
-  the container nftables still makes it fail-closed. mos-eisley is in FI but
-  its provider drops outbound 465/587, so it cannot send SMTP even though IMAP
-  993 works through it.
+  Mail uses `mail-direct` (direct from jedha, only Yahoo IMAP/SMTP domains:
+  sniffing resets the destination to the sniffed SNI and the outbound resolves
+  it with `UseIPv4`); the container nftables still makes it fail-closed.
+  mos-eisley is in FI but its provider drops outbound 465/587, so it cannot
+  send SMTP even though IMAP 993 works through it.
 - kiss-translator >= 2.2.9 no longer runs custom Request/Response hook
   scripts (MV3), so its Custom service type cannot speak the LibreTranslate
   protocol anymore: it POSTs `{text|texts, from, to}` with the key in the

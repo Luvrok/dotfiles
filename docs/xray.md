@@ -25,9 +25,10 @@ Both VPS run `services.xray` with `DynamicUser`, credentials via
 - Kessel has the camouflage site and `/s/` subscription files on the camo
   vhost. Mos-eisley has the public service vhosts on `:8443` and `/s/` on the
   landing vhost; its `in-*` tunnel inbounds on localhost forward to jedha via
-  the `portal` route. For mail, `in-mail` (8444) and `in-mail-acme` (8445)
-  forward raw TLS and HTTP to jedha nginx; nginx stream on mos maps
-  `mail.vxrnt.ru` on 443 to `127.0.0.1:8444`, not to the local TLS vhosts.
+  the `portal` route. For mail, mos nginx has a dedicated stream server for
+  `mail.vxrnt.ru` on 443 with `proxy_protocol on`; `in-mail` (8444) and
+  `in-mail-acme` (8445) forward raw TLS (with the PROXY header) and HTTP to
+  jedha nginx; the default stream server and its SNI map are unchanged.
 
 ## Routing and security invariants
 
@@ -46,7 +47,9 @@ On `xhttp-in` (not on the jedha tunnel inbounds):
 - `routing.domainStrategy = IPIfNonMatch`; the direct outbound uses
   `streamSettings.sockopt.domainStrategy = ForceIPv4` so IPv6 does not leak.
   `dns.queryStrategy = UseIPv4`.
-- Keep `sniffing.routeOnly` and `log.maskAddress`; keep the API local.
+- Keep `sniffing.routeOnly` on the existing inbounds (jedha `mail-egress`
+  is the deliberate exception, see Gotchas) and `log.maskAddress`; keep the
+  API local.
 - The old `freedom.domainStrategy` is deprecated; use `sockopt`. The old
   `nonIPQuery` still warns and is not fixed yet.
 
@@ -65,10 +68,12 @@ On `xhttp-in` (not on the jedha tunnel inbounds):
   `direct` outbound has a `finalRules` allowlist of loopback ports for the
   reverse bridge; 8444/8445 (mail TLS and ACME) are in it. The `mail-egress`
   inbound listens on `0.0.0.0:10818` (firewall allows only `ve-mail`) for the
-  Roundcube container's redsocks; it sniffs TLS SNI with `routeOnly` and routes
-  only Yahoo IMAP/SMTP domains to the `mail-direct` freedom outbound, blocking
-  everything else from that inbound. Direct from jedha works for both 993 and
-  465; the FI VPS blocks outbound SMTP ports, and the dead US VPS is not used.
+  Roundcube container's redsocks; it sniffs TLS SNI and resets the destination
+  to the sniffed domain (`routeOnly` false), then routes only Yahoo IMAP/SMTP
+  domains to the `mail-direct` freedom outbound (which resolves the domain
+  with `UseIPv4`); everything else from that inbound is blocked. Direct from
+  jedha works for both 993 and 465; the FI VPS blocks outbound SMTP ports, and
+  the dead US VPS is not used.
 - xray is also the proxy for opencode/pi, Kodi/arr, SearXNG, chair bot,
   metube, RSSHub, `shell-proxy` and the Run menu's xray mode.
 
@@ -138,7 +143,12 @@ about GFW blocking; own-domain consistency is deliberate.
 - Jedha's direct outbound `finalRules` only allows explicitly listed loopback
   ports; a new mos tunnel inbound without its port added there just fails.
   Mail uses 8444/8445. The jedha `mail-egress` inbound with TLS sniffing is
-  deliberate: redsocks sends SOCKS5 with the Yahoo IP, so routing relies on the
-  sniffed SNI and `routeOnly` keeps the original destination for the outbound;
-  its allowed targets go to `mail-direct`, not to `direct`, because `direct`
-  carries the loopback allowlist.
+  deliberate: redsocks sends SOCKS5 with the Yahoo IP, sniffing resets the
+  destination to the TLS SNI (`routeOnly: false`), and `mail-direct` resolves
+  `imap.mail.yahoo.com` / `smtp.mail.yahoo.com` itself with
+  `sockopt.domainStrategy: UseIPv4`; this pins the connection to the allowed
+  domain's DNS result instead of trusting the IP from the container. The
+  allowed targets go to `mail-direct`, not to `direct`, because `direct`
+  carries the loopback allowlist. The mos stream server for `mail.vxrnt.ru`
+  sends PROXY protocol through the tunnel; jedha nginx 8444 listens with
+  `proxy_protocol` and trusts 127.0.0.1, so `$remote_addr` is the real client.
