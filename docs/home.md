@@ -32,7 +32,10 @@ writes `lua/host.lua` from `local.repoDir`, so no lua file hardcodes a path.
     gitsigns opens a diff tab with the chosen revision and the working buffer
     side by side (`<leader>hd` vs HEAD, `<leader>hl` vs a commit from the
     file's log, the same key closes it); neo-tree icons are one gray and
-    changed folders use `NeoTreeGitDirectory` from `gruvbox.lua`.
+    changed folders use `NeoTreeGitDirectory` from `gruvbox.lua`. lazygit is
+    wrapped with an empty `GH_CONFIG_DIR`, so its GitHub PR lookup never reads
+    the gh token from the pass-backed keyring (which would unlock pass or
+    fire pinentry); `gh` itself still uses the keyring.
   - `kitty`, `zsh` (p10k, fzf-tab, `hfget`, aliases), `yazi`, `git`, `gpg`,
     `mpv` (pinned mpv-config overlay, smartcut/smartskip/autosubsync), `element`,
     `thunderbird` ESR, `pi`, `opencode`.
