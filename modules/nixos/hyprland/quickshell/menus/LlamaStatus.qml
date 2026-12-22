@@ -82,14 +82,14 @@ Menu {
     readonly property bool working: eng.phase === "prefill" || eng.phase === "decode" || eng.phase === "loading"
 
     // a vision model whose projector runs on the cpu (--no-mmproj-offload)
-    // spends a slow prefill (~7 t/s) encoding the image while the gpu stays
-    // idle; text prefill on its target is fast and keeps the gpu busy. the
-    // first log line waits for the first chunk, so a tps-less prefill is
-    // called the image only after a couple of seconds. a gpu projector is
+    // encodes the image while the gpu stays idle; text prefill on its target
+    // keeps the gpu busy. the image chunk can be anywhere in the prompt, so
+    // the state is the quiet gpu during prefill, held for a couple of polls
+    // so a stale sample between requests does not flash. a gpu projector is
     // too fast to tell from text prefill without a patch
-    readonly property bool visionCandidate: eng.phase === "prefill" && !!eng.visionCpu && eng.prefillTps < 30 && eng.gpuBusy < 30
+    readonly property bool visionCandidate: eng.phase === "prefill" && !!eng.visionCpu && eng.gpuBusy < 30
     property bool visionSettled: false
-    readonly property bool visionActive: visionCandidate && (eng.prefillTps > 0 || visionSettled)
+    readonly property bool visionActive: visionCandidate && visionSettled
 
     onVisionCandidateChanged: if (!visionCandidate)
         visionSettled = false
@@ -97,7 +97,7 @@ Menu {
     Timer {
         interval: 2000
         repeat: false
-        running: menu.visionCandidate && menu.eng.prefillTps <= 0
+        running: menu.visionCandidate
         onTriggered: menu.visionSettled = true
     }
 
@@ -189,9 +189,9 @@ Menu {
         property string sub: ""
         property real progress: -1
         property bool indeterminate: false
+        property int valueSize: 24
 
         implicitHeight: 68
-        clip: true
         color: live ? Qt.rgba(Theme.selBg.r, Theme.selBg.g, Theme.selBg.b, 0.06) : "transparent"
         border.width: 1
         border.color: live ? Theme.border : Theme.line
@@ -237,7 +237,7 @@ Menu {
             text: tile.value
             color: Theme.fg
             font.family: Theme.font
-            font.pixelSize: 24
+            font.pixelSize: tile.valueSize
         }
 
         Text {
@@ -280,23 +280,33 @@ Menu {
         }
 
         // the vision encode has no inner progress: a short bar runs along
-        // the bottom edge instead
-        Rectangle {
-            id: runner
+        // the bottom edge instead. the clip lives on this strip, not the
+        // tile: clipping the tile itself ate its left border
+        Item {
+            id: runnerClip
 
             visible: tile.indeterminate
-            width: Math.round(parent.width * 0.28)
-            height: 2
+            anchors.left: parent.left
+            anchors.right: parent.right
             anchors.bottom: parent.bottom
-            color: Theme.selBg
+            height: 2
+            clip: true
 
-            NumberAnimation on x {
-                running: tile.indeterminate
-                loops: Animation.Infinite
-                from: -runner.width
-                to: tile.width
-                duration: 1500
-                easing.type: Easing.Linear
+            Rectangle {
+                id: runner
+
+                width: Math.round(tile.width * 0.28)
+                height: parent.height
+                color: Theme.selBg
+
+                NumberAnimation on x {
+                    running: tile.indeterminate
+                    loops: Animation.Infinite
+                    from: -runner.width
+                    to: runnerClip.width
+                    duration: 1500
+                    easing.type: Easing.Linear
+                }
             }
         }
     }
@@ -369,7 +379,9 @@ Menu {
                     width: (parent.width - parent.spacing) / 2
                     label: menu.visionActive ? "vision" : "prefill"
                     live: menu.eng.phase === "prefill"
-                    value: `${Math.round(menu.eng.prefillTps)}`
+                    value: menu.visionActive ? "mmproj" : `${Math.round(menu.eng.prefillTps)}`
+                    valueSize: menu.visionActive ? 18 : 24
+                    unit: menu.visionActive ? "" : "t/s"
                     sub: menu.visionActive ? "cpu" : menu.eng.phase === "prefill" ? `${Math.round(menu.eng.prefillPct * 100)}%` : menu.last(menu.eng.lastPromptTps, 0)
                     progress: menu.eng.phase === "prefill" && !menu.visionActive ? menu.eng.prefillPct : -1
                     indeterminate: menu.visionActive
