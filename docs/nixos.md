@@ -226,6 +226,14 @@ Host-specific pieces:
   (`hwmon temp1_input`, polled with the vram in `Llama.qml`) next to the busy
   percent, colored blue/aqua/yellow/red in the gruvbox palette, red at
   95 °C, five below the RX 7800 XT's `temp1_crit` of 100 °C.
+- a vision model with `--mmproj` and `--no-mmproj-offload` encodes images
+  on the cpu: its prefill drops to ~7 t/s and the menu's `prefill` tile turns
+  into `vision` with `cpu` and a running (indeterminate) bottom bar, while
+  the state line says `analyzing image`. the flags come from the model's
+  `/running` cmd (`Llama.qml` has `hasVision` and `visionCpu`); the slow
+  prefill is the check, waited a few seconds while no rate is logged yet.
+  gpu mmproj models are not labelled: their encode is fast and
+  indistinguishable from text prefill without a llama.cpp patch.
 - The desktop keeps one link live: `network-link-boot` picks by the cable at
   boot and the wi-fi menu switches at runtime; metric 100 vs 600 still orders
   them. Power save is a `wifi-powersave-off` oneshot, not an iwd setting: check

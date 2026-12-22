@@ -61,6 +61,8 @@ Menu {
     }
 
     function state() {
+        if (visionActive)
+            return "analyzing image";
         switch (eng.phase) {
         case "loading":
             return "loading the weights";
@@ -78,6 +80,25 @@ Menu {
     }
 
     readonly property bool working: eng.phase === "prefill" || eng.phase === "decode" || eng.phase === "loading"
+
+    // a vision model whose projector runs on the cpu (--no-mmproj-offload)
+    // spends a slow prefill (~7 t/s) encoding the image; text prefill on its
+    // target stays fast. the first log line waits for the first chunk, so a
+    // tps-less prefill is called the image only after a few seconds. a gpu
+    // projector is too fast to tell from text prefill without a patch
+    readonly property bool visionCandidate: eng.phase === "prefill" && !!eng.visionCpu && eng.prefillTps < 30
+    property bool visionSettled: false
+    readonly property bool visionActive: visionCandidate && (eng.prefillTps > 0 || visionSettled)
+
+    onVisionCandidateChanged: if (!visionCandidate)
+        visionSettled = false
+
+    Timer {
+        interval: 3500
+        repeat: false
+        running: menu.visionCandidate && menu.eng.prefillTps <= 0
+        onTriggered: menu.visionSettled = true
+    }
 
     title: page === "rustingstrata" ? "rustingstrata" : "llama"
     icon: "\u{f09cb}"
@@ -166,6 +187,7 @@ Menu {
         property string unit: "t/s"
         property string sub: ""
         property real progress: -1
+        property bool indeterminate: false
 
         implicitHeight: 68
         color: live ? Qt.rgba(Theme.selBg.r, Theme.selBg.g, Theme.selBg.b, 0.06) : "transparent"
@@ -254,6 +276,27 @@ Menu {
                 }
             }
         }
+
+        // the vision encode has no inner progress: a short bar runs along
+        // the bottom edge instead
+        Rectangle {
+            id: runner
+
+            visible: tile.indeterminate
+            width: Math.round(parent.width * 0.28)
+            height: 2
+            anchors.bottom: parent.bottom
+            color: Theme.selBg
+
+            NumberAnimation on x {
+                running: tile.indeterminate
+                loops: Animation.Infinite
+                from: -runner.width
+                to: tile.width
+                duration: 1300
+                easing.type: Easing.InOutSine
+            }
+        }
     }
 
     body: Component {
@@ -322,11 +365,13 @@ Menu {
 
                 StatTile {
                     width: (parent.width - parent.spacing) / 2
-                    label: "prefill"
+                    label: menu.visionActive ? "vision" : "prefill"
                     live: menu.eng.phase === "prefill"
-                    value: `${Math.round(menu.eng.prefillTps)}`
-                    sub: menu.eng.phase === "prefill" ? `${Math.round(menu.eng.prefillPct * 100)}%` : menu.last(menu.eng.lastPromptTps, 0)
-                    progress: menu.eng.phase === "prefill" ? menu.eng.prefillPct : -1
+                    value: menu.visionActive ? "cpu" : `${Math.round(menu.eng.prefillTps)}`
+                    unit: menu.visionActive ? "" : "t/s"
+                    sub: menu.visionActive ? (menu.eng.prefillTps > 0 ? `${Math.round(menu.eng.prefillTps)} t/s` : "analyzing") : menu.eng.phase === "prefill" ? `${Math.round(menu.eng.prefillPct * 100)}%` : menu.last(menu.eng.lastPromptTps, 0)
+                    progress: menu.eng.phase === "prefill" && !menu.visionActive ? menu.eng.prefillPct : -1
+                    indeterminate: menu.visionActive
                 }
             }
 

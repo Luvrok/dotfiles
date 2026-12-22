@@ -23,6 +23,10 @@ Singleton {
     property string proxy: ""
     // "starting" while the weights load
     property bool loading: false
+    // the model has an image projector; visionCpu when it runs on the cpu
+    // (--no-mmproj-offload): a slow prefill on such a model is the image
+    property bool hasVision: false
+    property bool visionCpu: false
 
     // what the model is doing: off, loading, prefill, decode, idle
     property string phase: "off"
@@ -88,6 +92,8 @@ Singleton {
         model = "";
         proxy = "";
         loading = false;
+        hasVision = false;
+        visionCpu = false;
         phase = "off";
         prefillPct = 0;
         prefillTps = 0;
@@ -125,6 +131,9 @@ Singleton {
         if (active.model !== model) {
             model = active.model;
             proxy = active.proxy ?? "";
+            const cmd = active.cmd ?? "";
+            hasVision = cmd.includes("--mmproj");
+            visionCpu = hasVision && cmd.includes("--no-mmproj-offload");
             // the speeds of the model before belong to it, not to this one
             decodeTps = 0;
             lastDecodeTps = 0;
