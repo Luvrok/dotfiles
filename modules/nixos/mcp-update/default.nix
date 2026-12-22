@@ -1,9 +1,10 @@
 # the manual notes/docs index update: two bar buttons start these units,
 # the check keeps a button orange while its index is behind. the update runs
-# on the gpu: llama-swap pauses the chat model, llama-embed-gpu loads the
-# same embeddinggemma with the same alias (the index is keyed on it), the
-# sync writes the index, then the gpu stops and llama-swap resumes.
-# searches keep the cpu embed and never wait for the update.
+# on the gpu: llama-swap pauses the chat model after the current request
+# finishes, llama-embed-gpu loads the same embeddinggemma with the same
+# alias (the index is keyed on it), the sync writes the index, then the gpu
+# stops and llama-swap resumes. searches keep the cpu embed and never wait
+# for the update.
 {
   config,
   lib,
@@ -50,9 +51,13 @@ let
     name = "mcp-update-cleanup";
     runtimeInputs = [
       pkgs.curl
+      pkgs.findutils
       pkgs.systemd
     ];
     text = ''
+      for label in notes-mcp-unit=notes-mcp-sync docs-mcp-unit=docs-mcp-refresh; do
+        ${podman} ps -q --filter "label=$label" | xargs -r ${podman} stop >/dev/null 2>&1 || true
+      done
       systemctl stop llama-embed-gpu.service >/dev/null 2>&1 || true
       curl -sf -X POST ${llamaSwap}/api/models/resume >/dev/null 2>&1 || true
     '';
@@ -62,6 +67,7 @@ let
     name = "mcp-update";
     runtimeInputs = [
       pkgs.curl
+      pkgs.jq
       pkgs.systemd
       pkgs.util-linux
       pkgs.coreutils
@@ -81,6 +87,36 @@ let
 
       trap '${lib.getExe cleanup}' EXIT
       trap 'exit 143' TERM INT
+
+      # pause cancels an in-flight generation, so wait until the chat model
+      # is idle for a few seconds before taking the gpu. tool calls leave
+      # gaps between turns; the grace period avoids pausing in one
+      idle=0
+      for _ in $(seq 1 300); do
+        busy=
+        proxies=$(curl -sf --max-time 2 "${llamaSwap}/running" |
+          jq -r '.running[]?.proxy // empty' 2>/dev/null || true)
+        while IFS= read -r proxy; do
+          [ -n "$proxy" ] || continue
+          if curl -sf --max-time 2 "$proxy/slots" 2>/dev/null |
+            jq -e 'any(.[]; .is_processing == true)' >/dev/null 2>&1; then
+            busy=1
+          fi
+        done <<< "$proxies"
+        if [ -n "$busy" ]; then
+          idle=0
+        else
+          idle=$((idle + 1))
+          if [ "$idle" -ge 3 ]; then
+            break
+          fi
+        fi
+        sleep 1
+      done
+      if [ "$idle" -lt 3 ]; then
+        echo "llama-swap is busy, not pausing" >&2
+        exit 1
+      fi
 
       # the chat model holds the vram and its reload is the slow part of the
       # next turn. pause also rejects a stray request mid-update
@@ -203,7 +239,7 @@ in
           KillMode = "mixed";
           TimeoutStartSec = "2h";
           Environment = [ "MCP_LIBRARIES_KEY=${notes.librariesKey}" ];
-          ExecStopPost = "-${podman} ps -q --filter label=notes-mcp-unit=notes-mcp-sync | xargs -r ${podman} stop; ${lib.getExe cleanup}";
+          ExecStopPost = "-${lib.getExe cleanup}";
           Nice = 10;
         };
       };
@@ -229,7 +265,7 @@ in
             "MCP_SOURCES_KEY=${docs.sourcesKey}"
           ]
           ++ lib.optional (docs.proxy != null) "https_proxy=${docs.proxy}";
-          ExecStopPost = "-${podman} ps -q --filter label=docs-mcp-unit=docs-mcp-refresh | xargs -r ${podman} stop; ${lib.getExe cleanup}";
+          ExecStopPost = "-${lib.getExe cleanup}";
           Nice = 10;
         };
       };

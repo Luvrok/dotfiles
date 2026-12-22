@@ -117,8 +117,9 @@ Other shared modules:
   `127.0.0.1:6281`; libraries `notes`, `self`, `wiki`. Refreshed by hand from
   the bar. A note just written is read by path, not search.
 - `mcp-update` — the bar's two manual index updates: a check timer marks a
-  button orange, a click refreshes notes/docs on the GPU
-  (`llama-embed-gpu` on `127.0.0.1:5801`, while llama-swap is paused).
+  button orange, a click waits for the current llama-swap request to finish,
+  then refreshes notes/docs on the GPU (`llama-embed-gpu` on
+  `127.0.0.1:5801`, while llama-swap is paused).
 - `opencode-keys` — reads `secrets/opencode.json` and creates per-provider sops
   secrets; no keys in the store.
 - `jedha-tunnel` — desktop SSH tunnel to jedha (host in git-crypt): exposes
@@ -150,10 +151,11 @@ Host-specific pieces:
 ## Gotchas
 
 - `docs-mcp`/`notes-mcp` indexes: no automatic sync. The bar's notes/docs
-  buttons start `notes-mcp-update`/`docs-mcp-update`, which pause llama-swap
-  (the chat model is unloaded), run the sync on `llama-embed-gpu` (`:5801`),
-  then resume. A check every 15 min marks a button orange. A just-written note
-  is read by path. The notes library excludes `memory/`, `_meta`, templates.
+  buttons start `notes-mcp-update`/`docs-mcp-update`, which wait for an
+  active llama-swap request to finish, pause llama-swap (the chat model is
+  unloaded), run the sync on `llama-embed-gpu` (`:5801`), then resume. A
+  check every 15 min marks a button orange. A just-written note is read by
+  path. The notes library excludes `memory/`, `_meta`, templates.
 - the shell has no theme or font menus: the look (gruvbox dark, JetBrains
   Mono Nerd Font) is fixed at build time in `modules/nixos/appearance`, with
   no state links or runtime apply scripts. the removed menu/theme code is
