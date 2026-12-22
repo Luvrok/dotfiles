@@ -212,7 +212,8 @@ Host-specific pieces:
   `color-scheme`; nothing writes them at runtime, so stale values in the user
   database do not win.
 - the llama bar glyph opens a menu under itself (`menus/LlamaStatus.qml`) with
-  the speeds, prefill, context and memory and an unload button. the glyph and
+  the speeds, prefill, context and memory and an unload button; `mod+shift+i`
+  opens the same menu in the corner. the glyph and
   the menu cover both local engines: llama-swap, whose numbers come from the
   model's `/slots` and the `llama-swap` journal (`prompt processing`,
   `print_timing`), and the rustingstrata user service, whose numbers come from
