@@ -111,9 +111,9 @@ Other shared modules:
   xray `10808`; the agent web search tool. DuckDuckGo and Wikidata are removed:
   both answer with a captcha or 403 through the proxy.
 - `docs-mcp` — docs index container, MCP on `127.0.0.1:6280`, embeddings from
-  llama-swap, sources in `sources.nix`; its library names are injected into
-  both agents' global `AGENTS.md`. Read-only for agents; refreshed by hand
-  from the bar.
+  llama-swap, sources in `sources.nix`. Both agents' global rules require
+  `list_libraries` before web search, then `search_docs` for a listed library.
+  Read-only for agents; refreshed by hand from the bar.
 - `notes-mcp` — the Obsidian vault in its own container, MCP on
   `127.0.0.1:6281`; libraries `notes`, `self`, `wiki`. Refreshed by hand from
   the bar. A note just written is read by path, not search.

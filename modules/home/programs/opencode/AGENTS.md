@@ -19,7 +19,7 @@
 ## Tools
 
 - Web search: the `searxng_web_search` MCP tool (page text via `web_url_read`), by the rules below. Never `searxng_search` or the built-in websearch.
-- Library docs: the `docs` MCP server indexes docs on this machine: @DOCS_MCP_LIBRARIES@. For anything about a listed library — API, option, flag, error, config — search it first with `docs_search_docs` (`docs_read_page` for a cut passage; skill `docs`) before `context7_*` or web search. Only a library not listed, or nothing useful in the index, goes to `context7_*`, then web search.
+- Library docs: before any web search about a tool, library, command, API, option, config or error, call `docs_list_libraries` to see what the local `docs` MCP indexes (once per session is enough; call again after an index update). If the subject is in the list, call `docs_search_docs` (`docs_read_page` for a cut passage; skill `docs`) before `context7_*` or the web. Only a library not listed, or nothing useful in the index, goes to `context7_*`, then web search. Never skip the check because you think the library is not indexed.
 - The user's Obsidian notes: the `notes` skill to find and answer from them, the `obsidian` skill to write or change them.
 - Animation in EffectCraft: the `effectcraft-motion` skill before keying anything, and the `effectcraft` MCP tools to run it.
 - Images: the `qwen-generate` skill, it runs the local Qwen model on this machine for a picture from text or from a reference photo.
@@ -48,6 +48,7 @@
 
 Searches go through a self-hosted SearXNG behind a VPN. Search engines rate-limit it: a burst of queries gets it banned for minutes and every search fails. So search like a person, not a crawler:
 
+- Docs first. A web search about a tool, library, command, API, option or error starts with `docs_list_libraries` and, if listed, `docs_search_docs`; web search comes after the local index and `context7_*`.
 - Think first. Work out exactly what you need to know and the one query most likely to answer it. Write it the way a search engine wants: key terms, not a question.
 - One search at a time, never several in parallel.
 - Read the results before searching again. Open the one or two best pages and read them: an overview page (a Wikipedia list, the official docs, a changelog) usually answers the whole question at once.

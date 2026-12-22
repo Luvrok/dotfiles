@@ -207,11 +207,6 @@ in
       default = "";
       internal = true;
     };
-    libraries = lib.mkOption {
-      type = lib.types.listOf lib.types.str;
-      default = [ ];
-      internal = true;
-    };
     filesDir = lib.mkOption {
       type = lib.types.str;
       default = "";
@@ -236,7 +231,6 @@ in
       sourcesJson = "${sourcesJson}";
       dedupe = ./dedupe.py;
       inherit proxy;
-      libraries = lib.sort builtins.lessThan (map (e: e.name) entries);
     };
 
     assertions = [

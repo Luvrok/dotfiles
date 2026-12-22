@@ -67,12 +67,14 @@ them. Never store secrets in the vault.
   `source_check` from pi-web-access. They try the local SearXNG first, then
   keyless providers. Use `provider: "searxng"` for sensitive queries. Never
   `searxng_search` or the built-in websearch.
-- Library docs: the `mcp__docs__*` tools index docs on this machine:
-  @DOCS_MCP_LIBRARIES@. For anything about a listed library — API, option,
-  flag, error, config — search it first with `mcp__docs__search_docs`
+- Library docs: before any web search about a tool, library, command, API,
+  option, config or error, call `mcp__docs__list_libraries` to see what the
+  local docs index covers (once per session is enough; call again after an
+  index update). If the subject is in the list, call `mcp__docs__search_docs`
   (`mcp__docs__read_page` for a cut passage; skill `docs`) before
-  `mcp__context7__*` or web search. Only a library not listed, or nothing
-  useful in the index, goes to `mcp__context7__*`, then web search.
+  `mcp__context7__*` or the web. Only a library not listed, or nothing useful
+  in the index, goes to `mcp__context7__*`, then web search. Never skip the
+  check because you think the library is not indexed.
 - The user's notes: the `notes` skill (`mcp__notes__*`), `obsidian` to write or
   change them. Anki cards: `mcp__anki__*` only when Anki is open and the
   `learning` skill says so.
@@ -113,6 +115,7 @@ Searches go through a self-hosted SearXNG behind a VPN. Search engines
 rate-limit it: a burst of queries gets it banned for minutes and every search
 fails. So search like a person, not a crawler:
 
+- Docs first. A web search about a tool, library, command, API, option or error starts with `mcp__docs__list_libraries` and, if listed, `mcp__docs__search_docs`; web search comes after the local index and `mcp__context7__*`.
 - Think first. Work out exactly what you need to know and the one query most
   likely to answer it. Write it the way a search engine wants: key terms, not a
   question.
