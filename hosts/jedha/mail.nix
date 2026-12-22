@@ -202,9 +202,22 @@ let
         # bin/updatedb.sh and index.php back to the main roundcube package,
         # where plugins/ident_switch does not exist. Copy the plugin into the
         # main output instead so both the web app and updatedb.sh see it.
+        # Elastic draws a status dot for every message; keep the unread,
+        # replied and forwarded markers but hide the dot on read rows.
         package = pkgs.roundcube.overrideAttrs (old: {
           installPhase = (old.installPhase or "") + ''
             cp -r ${identSwitchPlugin}/plugins/ident_switch $out/plugins/ident_switch
+            chmod u+w $out/skins/elastic/styles/styles.min.css $out/skins/elastic/styles/styles.less
+            cat >> $out/skins/elastic/styles/styles.min.css <<'EOF'
+
+            .messagelist td.subject span.msgicon.status:not(.unread):not(.unreadchildren):not(.replied):not(.forwarded):before{visibility:hidden}
+            EOF
+            cat >> $out/skins/elastic/styles/styles.less <<'EOF'
+
+            .messagelist td.subject span.msgicon.status:not(.unread):not(.unreadchildren):not(.replied):not(.forwarded):before {
+                visibility: hidden;
+            }
+            EOF
           '';
         });
         hostName = "mail.vxrnt.ru";
