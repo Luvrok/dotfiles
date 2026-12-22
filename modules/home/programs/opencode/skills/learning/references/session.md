@@ -16,14 +16,20 @@ appears mid-session, queue it and finish the current session.
 2. **Source.** Find one external source: a documentation section, an article, or
    a long-form video. Record type, link, the part to read or watch, and the date
    in `### Resources`. No source, no new topic.
-3. **Orientation when the domain is new.** Profile asks for a short explanation
-   before questions on unfamiliar material. Give 3-5 sentences that set the map,
-   using the source. Do not teach the target yet.
+3. **Orientation and material.** For a new topic or unfamiliar domain, before
+   any content question give 3-5 sentences that set the map and hand over the
+   source from `Resources`: link, the exact section or video timestamp, and one
+   line why it answers the goal. Wait for the learner to read or watch or ask
+   questions. This is the default even if `profile.md` does not repeat it. Do
+   not teach the target yet.
 4. **Probe.** Walk backwards from the goal through its dependencies. These are
-   prerequisites, not the new target. Ask 3-6 questions, one at a time. For
-   each: the answer, then "почему?". Classify each dependency as `held`,
-   `learning`, `gap`, or `new`. Stop when the level is clear; more is
-   interrogation.
+   prerequisites, not the new target. Ask 3-6 questions, one at a time, only
+   where the learner can plausibly already know the answer; say "если не
+   знаешь — скажи, это не проверка, дам материал". For each: the answer, then
+   "почему?". Classify each dependency as `held`, `learning`, `gap`, or `new`.
+   A "не знаю" ends that branch: give a short explanation and the exact source
+   for the prerequisite before any next question. Stop when the level is clear;
+   more is interrogation.
 5. **Plan.** Propose a minimal tree of 5-15 nodes, ordered by dependency, one
    sentence each. Mark every node with a state. Prune what is held and what is
    off the path; `off-path` is a decision, not a backlog. Show the coarse tree
@@ -91,8 +97,12 @@ block has its own start and end in the session file.
   not the whole tree.
 - Ask one question per message. A question is diagnostic when it requires a
   reconstruction: "почему...?", "что произойдёт, если...?", "как проверишь?".
+- Probe only dependencies the learner can plausibly hold; "не знаю" ends that
+  branch. Give the explanation and exact source (docs section, article, video
+  part) and wait before any check; that is not a hint-ladder situation.
 - If a dependency is a `gap`, either repair it now (when it is one step) or
-  change today's target to it. Never teach the target over an open gap.
+  change today's target to it. Repair starts with the material, not a cold
+  question. Never teach the target over an open gap.
 - Write the probe rows to the session file and update the states in the topic
   `Plan` table. Evidence beats a self-report: "читал" is not `held`.
 - A single probe answer is a candidate; promote it to `held` only after a
@@ -115,16 +125,23 @@ block has its own start and end in the session file.
 
 For each reasoning step:
 
-1. **Predict.** "Before I explain: what do you expect happens, and why?"
-   Wrong predictions are expected and useful.
-2. **One step.** 2-5 sentences that state one new claim and the inference from
-   a held claim. Novice: a fully worked example. Competent: a problem first.
+1. **Predict only on a held base.** "Before I explain: what do you expect
+   happens, and why?" Ask it when the step attaches to something the learner
+   holds and they can make an informed prediction. On unfamiliar material skip
+   it; do not ask the learner to guess what they have not seen.
+2. **One step with its source.** 2-5 sentences that state one new claim and the
+   inference from a held claim, plus the exact source passage or video part.
+   Wait while the learner reads or watches; answer questions. Novice: a fully
+   worked example. Competent: a problem first. The source is part of the
+   material, not just a row in `Resources`.
 3. **Check.** A free-recall or application question that requires reconstructing
    the step. No recognition-only questions, no yes/no.
 4. **Why probe.** "Почему это так?", "Что сломается, если...?", "Почему это
    работает для X, но не для Y?"
 5. **Repair or continue.** Wrong answer: find the exact broken premise, re-teach
-   that premise, re-check with a new surface story. Do not move to the next step.
+   that premise, re-check with a new surface story. A "не знаю" means missing
+   material, not a slip: give the explanation and source, wait, then re-check
+   with a simpler question. Do not move to the next step.
 6. **Fade.** Worked example, then completion problem (the user does the last
    step), then independent problem, then a transfer problem in a new context.
 

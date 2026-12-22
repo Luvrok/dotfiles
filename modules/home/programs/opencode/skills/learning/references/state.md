@@ -121,7 +121,7 @@ that scope, not a second roadmap. New files start from
 
 | Source | Type | Part | Checked |
 |---|---|---|---|
-| restic docs | docs | Removing backup data | 2026-12-10 |
+| [restic docs](https://restic.readthedocs.io/en/stable/060_forget.html) | docs | Removing backup data | 2026-12-10 |
 
 ### Anki
 
@@ -152,8 +152,8 @@ Old topic files may still have a `### Concepts` table without `Depends on`.
 When the topic next opens, migrate it: rename the section to `Plan`, add
 `Depends on`, rename `Status` to `State`, map `mastered` to `held`, `decayed` to
 `gap`, keep the rest. Old `### Resources` bullet lists remain valid; convert
-them to the table when the topic next opens. Do the migration lazily, not in
-bulk.
+them to the table with links when the topic next opens, and add the link to a
+row that has none. Do the migration lazily, not in bulk.
 
 ## sessions/YYYY-MM-DD.md
 
@@ -219,8 +219,9 @@ uses it for recovery.
 ## Update rules
 
 - Read state before the first question; write it before the session ends.
-- Every topic has at least one external source in `Resources`; a link list is
-  not a source.
+- Every topic has at least one external source in `Resources`; the Source cell
+  holds the markdown link and Part says the section, page or timestamp. A link
+  list is not a source.
 - Practice has two or three tasks per session; at least one is executed and
   checked. A topic closes only after the capstone passes.
 - Open each block with `Status: open`; change that line to `Status: closed` at

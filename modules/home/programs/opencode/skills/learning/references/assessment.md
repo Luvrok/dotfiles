@@ -41,7 +41,8 @@ What the learner says while thinking is more informative than the final answer.
 - After every substantive answer, ask "почему?" or "как ты это понял?". Do this
   on correct answers too; a lucky guess is not held.
 - Predictions before an explanation show the model the learner already has.
-  Record wrong predictions; they are the best entry point for the step.
+  Record wrong predictions; they are the best entry point for the step. Ask
+  only when the prediction rests on something held; skip it on new material.
 - Self-explanation: the learner explains the step in their own words. Missing
   links in the explanation are the gaps, even when the conclusion is right.
 - Transfer: the same claim in a new context. If only the original example works,
@@ -58,6 +59,13 @@ Confidence and reasoning together classify the answer:
 
 ## Hint ladder
 
+Never use the ladder when the material has not been studied. If the learner
+says "не знаю" on a new topic or missing prerequisite, that is not a slip:
+stop, mark the gap, give a short explanation and the exact source (docs
+section, article, long-form video part), let them read or watch, then ask a
+fresh check. The ladder is for a studied node whose recall or derivation is
+incomplete.
+
 Never jump to the answer. One rung per message:
 
 1. "Not quite. Want another try?"
@@ -71,6 +79,8 @@ continue the ladder.
 
 ## Question design
 
+- Never cold-quiz an unstudied node. Give the material and point to the source
+  before the first check.
 - Default to free recall: "Without looking, why does X happen?"
 - Use cloze or short answer for facts.
 - Use multiple choice for diagnosis, confidence checks, and discrimination,

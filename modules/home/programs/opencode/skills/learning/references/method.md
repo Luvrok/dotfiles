@@ -33,6 +33,10 @@ Levels of evidence are in `assessment.md`.
 ## Probe
 
 - Probe the dependencies of today's target, not the whole topic.
+- Probe only what the learner can plausibly already hold from earlier sessions
+  or their background. A new prerequisite is not a quiz question; for a new
+  topic open with one free question ("что уже знаешь про X?") or give the
+  material before any dependency question.
 - For each dependency ask one question that requires reconstruction, then ask
   for the reason. Examples: "почему X?", "что произойдёт, если...?", "как бы ты
   это проверил?"
@@ -44,9 +48,14 @@ Levels of evidence are in `assessment.md`.
   one. More probing is interrogation, not diagnosis.
 - Record the question, the answer and the reasoning in the session file. A wrong
   answer with a clear misconception is more useful than a bare "no".
-- For a completely unfamiliar domain, a short orientation and one primary source
-  before the probe is allowed (see `profile.md`). Orientation sets the map; it
-  does not teach the target.
+- "Не знаю" is a valid diagnostic answer. Stop that branch, classify it `gap`,
+  and give the material: 2-5 sentences of explanation plus the exact source
+  section, article or long-form video part. Wait while the learner reads or
+  watches, then ask a fresh check. Never stack another cold question.
+- For a new topic or unfamiliar domain, a short orientation and one primary
+  source shown to the learner come before the first content question.
+  Orientation sets the map; the material gives them something to study. Do not
+  teach the target yet.
 
 ## Plan
 
@@ -66,16 +75,22 @@ Levels of evidence are in `assessment.md`.
 
 ## Teaching step
 
-1. **Predict.** Ask what the learner expects before the explanation. A wrong
-   prediction exposes the model and makes the correction land.
-2. **One step.** 2-5 sentences: one claim, one inference, attached to a held
-   claim. Worked example for a new procedure, problem first for a known one. No
-   meta-narration about the method.
+1. **Predict only on a held base.** Before explaining, ask what the learner
+   expects when the claim attaches to something held and they can make an
+   informed prediction. On unfamiliar material skip it: never ask the learner
+   to guess what they have not studied.
+2. **One step with its source.** 2-5 sentences: one new claim and one inference
+   from a held claim, plus the exact source passage or video part (docs page,
+   article, long-form video with section or timestamp). Wait while the learner
+   reads or watches; answer their questions. Novice: a worked example;
+   competent: a problem first. No meta-narration about the method. The source is
+   part of the material, not only a row in `Resources`.
 3. **Check.** A free-recall or application question that requires reconstructing
    the step, not recognizing it. Then ask "почему?".
 4. **Repair or continue.** Wrong: locate the exact broken premise, re-teach that
-   premise, re-check with a new surface story. Never teach step N+1 on an unheld
-   step N.
+   premise, re-check with a new surface story. A "не знаю" means missing
+   material, not a slip: give the explanation and source, wait, then re-check
+   with a simpler question. Never teach step N+1 on an unheld step N.
 5. **Fade.** Worked example, completion problem, independent problem, transfer
    problem in a new context.
 

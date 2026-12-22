@@ -15,6 +15,22 @@ Every new topic gets at least one external source before the first explanation:
 Record the type, link, the part to read or watch, and the date checked in the
 topic `Resources`. Use it in the session; a list of links is not a source.
 
+## Material first
+
+A source in `Resources` is not yet material the learner has seen. When a node is
+new or the learner says "не знаю":
+
+1. Explain the claim in 2-5 sentences in the learner's language.
+2. Hand over the exact source: link, section/page or video timestamp, and one
+   line why it is worth reading or watching now.
+3. Wait while the learner reads or watches; answer questions. Offer the source
+   itself (docs page, article, long-form video), not a quiz.
+4. Ask the check only after the material was studied.
+
+A link without the exact part is a list, not material. A YouTube lecture or
+walkthrough is fine as the long-form video; no short overviews. Record the source
+in `Resources` when first used.
+
 ## What to prefer
 
 - Primary sources: official documentation, man pages, RFCs, source code,

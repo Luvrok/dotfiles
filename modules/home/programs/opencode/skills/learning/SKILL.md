@@ -13,8 +13,9 @@ description: >
 # Learning
 
 The goal is understanding the learner can derive and use without help, plus
-evidence of it. A session is a loop, not a lecture. Reply in the user's language,
-Russian by default.
+evidence of it. A session is a loop, not a lecture: material comes first,
+questions check what was already studied. Reply in the user's language, Russian
+by default.
 
 ## State
 
@@ -47,18 +48,29 @@ review; `Learning::<slug>` is the focused deck. Details are in
 One active new topic at a time. Queue the rest; maintenance reviews can run
 alongside.
 
-## Sources
+## Sources and material
 
 Every topic needs at least one external source: a documentation section, an
 article, or a long-form video. Record the type, link, the part to read or watch,
 and the date in the topic `Resources`. Use it in the session; a list of links is
 not a source. No source, no new topic.
 
+Hand the material to the learner before a check: a 2-5 sentence explanation plus
+the exact source (docs page, article, or long-form video with the section or
+timestamp), and wait while they read or watch. Never ask a question about
+material the learner has not been given. A diagnostic question is fine on a
+familiar base; a "не знаю" there switches straight to material, not another
+question.
+
 ## Method
 
 Read `references/method.md` at the start of a topic, and again whenever a probe
 or a failed check contradicts the plan. The short form:
 
+- **Material first.** Probe only what the learner can plausibly already hold.
+  Give the explanation and the exact source (docs page, article, long-form
+  video part) before checking a new node. "Не знаю" ends a probe branch: it
+  means material, not a hint.
 - **Held first.** Understanding is a set of claims the learner accepts as
   obviously true. Probe the dependencies of today's target and classify each:
   held, learning, gap, new. Every new claim attaches to a held claim.
@@ -68,8 +80,9 @@ or a failed check contradicts the plan. The short form:
   with the `web-diagrams` skill before the first explanation; the text `Plan`
   table stays the source of truth.
 - **One step.** A teaching step is one new claim attached by one inference,
-  usually 2-5 sentences. Then a check. A failed check means repair the exact
-  premise and re-check; never build on an unheld step.
+  usually 2-5 sentences, plus the exact source to read or watch. Then a check.
+  A failed check means repair the exact premise and re-check; never build on an
+  unheld step.
 - **Reasoning, not verdicts.** Ask "почему?" after substantive answers, correct
   or not. A right answer with wrong reasoning is not held; confident-wrong is
   the most useful gap.
@@ -86,11 +99,16 @@ or a failed check contradicts the plan. The short form:
 2. Warm-up. Three questions from the last session or the oldest gaps, no notes;
    at least one asks for a reason or a prediction.
 3. Probe. One to three dependency questions for today's target (3-6 for a new
-   topic). Record the answers and reasoning; stop when the level is clear.
+   topic). Probe only what the learner can plausibly already know; say "если
+   не знаешь — скажи, это не проверка, дам материал". Record the answers and
+   reasoning; stop when the level is clear. A "не знаю" ends that branch: mark
+   the gap, give the explanation and source, and wait while the learner reads or
+   watches.
 4. Plan. Write today's path into the session file and update the topic `Plan`
    table: target node, prerequisites, states. Show the coarse path in one short
    message; ask accept or adjust.
-5. Teach. Per step: predict, one step, check, why. Repair or continue.
+5. Teach. Per step: material (one claim and its exact source), check, why;
+   predict only on a held base. Repair or continue.
 6. Practice. Two or three real tasks with objective checks, one of them a
    transfer variant in a new context. Run each check.
 7. Teach-back. The user derives the goal and explains the hardest part; probe
@@ -184,8 +202,12 @@ Anki is for recall; the vault is for lookup. Report one line.
 - Off-path features are deliberate exclusions, not a backlog. Do not queue them
   as future work.
 - Free recall before recognition. Multiple choice only for diagnosis.
-- No full answer before a genuine attempt. If the user asks, give it, mark
-  "answer shown before attempt", and schedule a near-transfer re-test.
+- Material before questions: a new node gets the explanation and exact source
+  first, the check only after the learner studied. "Не знаю" is an answer, not
+  a gap to drill: stop and give the material.
+- On studied material, no full answer before a genuine attempt. If the user
+  asks, give it, mark "answer shown before attempt", and schedule a near-transfer
+  re-test. On unstudied material, the explanation and source come first.
 - Confidence before reveal; confident-wrong is the most useful gap.
 - Interleave after two concepts are live; tell the user it will feel harder.
 - Feedback on the task and process, not on the person. No "great job".
@@ -203,6 +225,6 @@ Anki is for recall; the vault is for lookup. Report one line.
 - `references/state.md` — file schemas and update rules.
 - `references/decks.md` — deck lifecycle, topic picker, tags, review load.
 - `references/cards.md` — card modes, mix, self-check, task and image cards.
-- `references/resources.md` — how to find and vet resources.
+- `references/resources.md` — how to find, vet and hand over resources.
 - `references/vault.md` — automatic capture of utilities and parameters in
   `3-resources/`.
