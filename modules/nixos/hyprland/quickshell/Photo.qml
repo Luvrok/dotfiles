@@ -67,7 +67,7 @@ Scope {
                 source: root.src
                 sourceSize: Qt.size(width, height)
                 fillMode: Image.PreserveAspectCrop
-                asynchronous: false
+                asynchronous: true
                 cache: false
                 // the still stays under it until the full picture is decoded
                 opacity: status === Image.Ready ? 1 : 0

@@ -16,11 +16,15 @@ Menu {
     // [char, name, group] by row
     property var items: []
     property var recent: []
+    property string emojiData: ""
+    property bool emojiLoaded: false
 
-    function build(text) {
+    function rebuild() {
+        if (!emojiLoaded)
+            return;
         const all = symbols.map(s => [s[0], s[1], "symbol"]);
         let group = "";
-        for (const line of text.split("\n")) {
+        for (const line of emojiData.split("\n")) {
             const g = line.match(/^# group: (.*)$/);
             if (g) {
                 group = g[1].toLowerCase();
@@ -35,7 +39,8 @@ Menu {
         const known = new Map(all.map(i => [i[0], i]));
         const first = recent.filter(c => known.has(c)).map(c => known.get(c));
         items = [...first, ...all.filter(i => !recent.includes(i[0]))];
-        show(items.map(i => `${i[0]}  ${i[1]}\t${recent.includes(i[0]) ? "recent" : i[2]}`));
+        if (visible)
+            update(items.map(i => `${i[0]}  ${i[1]}\t${recent.includes(i[0]) ? "recent" : i[2]}`));
     }
 
     // 30 at most, the newest first
@@ -83,17 +88,27 @@ Menu {
         printErrors: false
         onLoaded: {
             menu.recent = text().split("\n").filter(l => l !== "");
-            if (emojiFile.loaded)
-                menu.build(emojiFile.text());
+            menu.rebuild();
         }
     }
 
     FileView {
         id: emojiFile
         path: "/run/current-system/sw/share/unicode/emoji/emoji-test.txt"
-        onLoaded: menu.build(text())
-        onLoadFailed: menu.build("")
+        onLoaded: {
+            menu.emojiData = text();
+            menu.emojiLoaded = true;
+            menu.rebuild();
+        }
+        onLoadFailed: {
+            menu.emojiData = "";
+            menu.emojiLoaded = true;
+            menu.rebuild();
+        }
     }
 
-    Component.onCompleted: show([])
+    Component.onCompleted: {
+        show([]);
+        rebuild();
+    }
 }

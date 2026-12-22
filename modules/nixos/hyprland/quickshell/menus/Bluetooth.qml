@@ -54,6 +54,7 @@ Menu {
     function refresh() {
         asking = false;
         input = false;
+        password = false;
         prompt = "";
         const rows = build();
         show(rows, Math.max(0, devices.indexOf(device)));
@@ -69,42 +70,49 @@ Menu {
             update(rows, devices.indexOf(keep));
     }
 
-    // the menu pulses while it waits
+    // the menu pulses while it waits; then gets ok = false on a timeout or
+    // a vanished adapter/device, instead of reporting a false success
     function waitFor(cond, then, ms, label) {
         wait(label);
         poll.cond = cond;
         poll.then = then;
-        poll.left = (ms ?? 5000) / poll.interval;
+        poll.left = Math.max(1, Math.ceil((ms ?? 5000) / poll.interval));
         poll.start();
     }
 
     function powerOn() {
+        if (!adapter)
+            return;
         notify("Включаю Bluetooth...");
         adapter.enabled = true;
-        waitFor(() => adapter.enabled, () => {
-            notify("Bluetooth включён");
+        waitFor(() => !!adapter && adapter.enabled, ok => {
+            notify(ok ? "Bluetooth включён" : "Не удалось включить Bluetooth", ok ? "normal" : "critical");
             refresh();
         }, 5000, "powering on");
     }
 
     function togglePower() {
+        if (!adapter)
+            return;
         if (adapter.enabled) {
             notify("Выключаю Bluetooth...");
             adapter.enabled = false;
-            waitFor(() => !adapter.enabled, () => {
-                notify("Bluetooth выключен");
+            waitFor(() => !!adapter && !adapter.enabled, ok => {
+                notify(ok ? "Bluetooth выключен" : "Не удалось выключить Bluetooth", ok ? "normal" : "critical");
                 refresh();
             }, 5000, "powering off");
         } else if (adapter.state === BluetoothAdapterState.Blocked) {
             notify("Снимаю блокировку rfkill...");
             Quickshell.execDetached(["rfkill", "unblock", "bluetooth"]);
-            waitFor(() => false, powerOn, 3000, "unblocking");
+            waitFor(() => false, () => powerOn(), 3000, "unblocking");
         } else
             powerOn();
     }
 
     // the keys keep working while it scans, devices show up as they come
     function toggleScan() {
+        if (!adapter)
+            return;
         if (adapter.discovering) {
             adapter.discovering = false;
             scanning = false;
@@ -120,27 +128,42 @@ Menu {
 
     // pairable or discoverable
     function toggleAdapter(prop, name) {
+        if (!adapter)
+            return;
         const on = !adapter[prop];
         adapter[prop] = on;
-        waitFor(() => adapter[prop] === on, () => {
-            notify(`${name}: ${on ? "включено" : "выключено"}`);
+        waitFor(() => !!adapter && adapter[prop] === on, ok => {
+            notify(ok ? `${name}: ${on ? "включено" : "выключено"}` : `Не удалось переключить ${name}`, ok ? "normal" : "critical");
             refresh();
         }, 5000, name.toLowerCase());
     }
 
     // bluez says when it's done: the state leaves connecting or
-    // disconnecting
+    // disconnecting. wait briefly for connecting to appear so the old state
+    // right after the call is not taken as the result
     function toggleConnection(d) {
+        if (!d)
+            return;
         device = d;
         const name = alias(d);
         const connect = !d.connected;
+        let seen = false;
+        const start = Date.now();
         notify(connect ? `Подключаю ${name}...` : `Отключаю ${name}...`);
         if (connect)
             d.connect();
         else
             d.disconnect();
-        waitFor(() => d.state !== BluetoothDeviceState.Connecting && d.state !== BluetoothDeviceState.Disconnecting, () => {
-            if (d.connected === connect)
+        waitFor(() => {
+            if (!d)
+                return true;
+            if (d.state === BluetoothDeviceState.Connecting || d.state === BluetoothDeviceState.Disconnecting) {
+                seen = true;
+                return false;
+            }
+            return seen || Date.now() - start > 500;
+        }, () => {
+            if (d && d.connected === connect)
                 notify(connect ? `${name} подключён` : `${name} отключён`);
             else
                 notify(connect ? `Не удалось подключить ${name}` : `Не удалось отключить ${name}`, "critical");
@@ -149,12 +172,14 @@ Menu {
     }
 
     function togglePaired(d) {
+        if (!d)
+            return;
         device = d;
         if (d.paired) {
             d.forget();
             notify("Сопряжение удалено");
             // the device is gone from bluez now
-            waitFor(() => false, refresh, 500, "forgetting");
+            waitFor(() => false, () => refresh(), 500, "forgetting");
         } else {
             notify("Начинаю сопряжение...");
             wait("pairing");
@@ -163,11 +188,14 @@ Menu {
     }
 
     function toggleTrust(d) {
+        if (!d)
+            return;
         device = d;
         const trust = !d.trusted;
+        const name = alias(d);
         d.trusted = trust;
-        waitFor(() => d.trusted === trust, () => {
-            notify(trust ? "Устройство добавлено в доверенные" : "Доверие снято");
+        waitFor(() => !!d && d.trusted === trust, ok => {
+            notify(ok ? (trust ? "Устройство добавлено в доверенные" : "Доверие снято") : `Не удалось переключить доверие ${name}`, ok ? "normal" : "critical");
             refresh();
         }, 5000, "trusting");
     }
@@ -176,6 +204,7 @@ Menu {
     function askCode(kind) {
         asking = true;
         input = true;
+        password = true;
         active = [];
         lines = 0;
         prompt = kind === "pin" ? "pin" : "passkey";
@@ -218,7 +247,7 @@ Menu {
 
     // the scan would run on with no one to stop it
     onCancelled: {
-        if (scanning)
+        if (scanning && adapter)
             adapter.discovering = false;
     }
 
@@ -226,6 +255,11 @@ Menu {
         if (asking) {
             wait("pairing");
             pair.write(text + "\n");
+            // hide the typed pin/passkey while pairing waits for the device
+            input = false;
+            password = false;
+            prompt = "";
+            takeKeys();
         } else if (index >= 0)
             toggleConnection(devices[index]);
     }
@@ -258,7 +292,8 @@ Menu {
         id: scanEnd
         interval: 12000
         onTriggered: {
-            menu.adapter.discovering = false;
+            if (menu.adapter)
+                menu.adapter.discovering = false;
             menu.scanning = false;
             menu.notify("Поиск завершён");
         }
@@ -274,9 +309,24 @@ Menu {
         interval: 100
         repeat: true
         onTriggered: {
-            if (cond() || --left <= 0) {
-                stop();
-                then();
+            let ok = false;
+            try {
+                ok = poll.cond ? !!poll.cond() : false;
+            } catch (e) {
+                console.warn(`bluetooth wait: ${e}`);
+            }
+            if (ok || --poll.left <= 0) {
+                const fn = poll.then;
+                poll.stop();
+                poll.cond = null;
+                poll.then = null;
+                try {
+                    if (fn)
+                        fn(ok);
+                } catch (e) {
+                    console.warn(`bluetooth wait: ${e}`);
+                    menu.refresh();
+                }
             }
         }
     }
@@ -288,6 +338,15 @@ Menu {
             onRead: line => menu.askCode(line)
         }
         onExited: menu.refresh()
+    }
+
+    // toggling the menu with its key or opening another one destroys the
+    // loader without cancel(): stop our scan with it
+    Component.onDestruction: {
+        scanEnd.stop();
+        poll.stop();
+        if (scanning && adapter)
+            adapter.discovering = false;
     }
 
     Component.onCompleted: refresh()

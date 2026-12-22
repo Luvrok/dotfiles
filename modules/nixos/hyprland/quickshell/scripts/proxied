@@ -29,10 +29,90 @@ export http_proxy=$http https_proxy=$http HTTP_PROXY=$http HTTPS_PROXY=$http
 export all_proxy=socks5://127.0.0.1:$port ALL_PROXY=socks5://127.0.0.1:$port
 
 flag=--proxy-server=socks5://127.0.0.1:$port
-# a typed command comes as sh -c, its first word counts
-if [ "$1" = sh ] && [ "${2:-}" = -c ] && chromish "${3%% *}"; then
-  exec sh -c "$3 $flag"
+
+# one command line a shell would just split on spaces, with no quotes, globs
+# or metacharacters: its words can be passed to exec as they are
+simple_args=()
+split_simple() {
+  local cmd=$1
+  simple_args=()
+  case $cmd in
+    ''|*[!A-Za-z0-9_./@%+=:,\ -]*) return 1 ;;
+  esac
+  read -r -a simple_args <<<"$cmd"
+  [ ${#simple_args[@]} -gt 0 ] || return 1
+  chromish "${simple_args[0]}"
+}
+
+# one shell command with quotes but no unquoted control operators, comment
+# or line continuation: the flag can still go after it as one more argument
+sh_plain() {
+  local s=$1 c q="" i=0 n=${#1}
+  while [ "$i" -lt "$n" ]; do
+    c=${s:i:1}
+    if [ -n "$q" ]; then
+      if [ "$q" = "'" ]; then
+        [ "$c" = "'" ] && q=""
+      elif [ "$c" = "\\" ]; then
+        i=$((i + 1))
+        [ "$i" -lt "$n" ] || return 1
+      elif [ "$c" = '"' ]; then
+        q=""
+      fi
+    else
+      case $c in
+        "'" | '"') q=$c ;;
+        "\\")
+          i=$((i + 1))
+          [ "$i" -lt "$n" ] || return 1
+          ;;
+        ';' | '|' | '&' | '<' | '>' | '(' | ')' | '`' | $'\n' | '#') return 1 ;;
+      esac
+    fi
+    i=$((i + 1))
+  done
+  [ -z "$q" ]
+}
+
+# a typed command comes as sh -c: when it is one chromium/electron command,
+# with plain words or quoted arguments, put the flag in its argv instead of
+# appending to the shell text. pipelines, lists and the like stay with sh
+if [ "$1" = sh ] && [ "${2:-}" = -c ] && [ $# -eq 3 ] && split_simple "$3"; then
+  exe=${simple_args[0]}
+  exec "$exe" "$flag" "${simple_args[@]:1}"
 fi
+if [ "$1" = sh ] && [ "${2:-}" = -c ] && [ $# -eq 3 ] && sh_plain "$3"; then
+  read -r exe _ <<<"$3"
+  if chromish "$exe"; then
+    exec sh -c "$3 $flag"
+  fi
+fi
+
+# terminal wrapper (run menu's ';' commands, entries run in a terminal):
+# kitty -e sh -c 'chromium ...' or kitty -e chromium ...
+case ${1##*/} in
+  kitty | alacritty | foot | wezterm | ghostty)
+    if [ "${2:-}" = -e ]; then
+      term=$1
+      if [ "${3:-}" = sh ] && [ "${4:-}" = -c ] && [ $# -eq 5 ] && split_simple "$5"; then
+        exe=${simple_args[0]}
+        exec "$term" -e "$exe" "$flag" "${simple_args[@]:1}"
+      fi
+      if [ "${3:-}" = sh ] && [ "${4:-}" = -c ] && [ $# -eq 5 ] && sh_plain "$5"; then
+        read -r exe _ <<<"$5"
+        if chromish "$exe"; then
+          exec "$term" -e sh -c "$5 $flag"
+        fi
+      fi
+      if [ $# -ge 3 ] && chromish "$3"; then
+        exe=$3
+        shift 3
+        exec "$term" -e "$exe" "$flag" "$@"
+      fi
+    fi
+    ;;
+esac
+
 if chromish "$1"; then
   exe=$1
   shift

@@ -117,6 +117,8 @@ Singleton {
     function targetOf(r) {
         if (r.kind === "sink")
             return nodes.find(n => isSink(n) && nodeName(n) === r.node) ?? null;
+        if (r.app === "")
+            return null;
         return nodes.find(n => recApp(n) === r.app) ?? null;
     }
 
@@ -186,13 +188,25 @@ Singleton {
         save(next);
     }
 
+    // 40 ms debounce: rapid toggles fold into one write with the latest
+    // rules, so two detached writers never race the same file
+    property string savePending: ""
+    Timer {
+        id: saveTimer
+        interval: 40
+        onTriggered: {
+            Quickshell.execDetached([
+                "sh", "-c",
+                'mkdir -p "$(dirname "$2")" && printf "%s\\n" "$1" > "$2.$$" && mv -f "$2.$$" "$2"',
+                "sh", root.savePending, root.path
+            ]);
+        }
+    }
+
     function save(next) {
         rules = next;
-        Quickshell.execDetached([
-            "sh", "-c",
-            'mkdir -p "$(dirname "$2")" && printf "%s\\n" "$1" > "$2.$$" && mv "$2.$$" "$2"',
-            "sh", JSON.stringify(next), path
-        ]);
+        savePending = JSON.stringify(next);
+        saveTimer.restart();
     }
 
     // the wires the rules ask for, for the streams that are here now
@@ -249,15 +263,28 @@ Singleton {
         onExited: code => {
             const w = route.what;
             route.what = null;
-            if (code !== 0 && w && w[3]) {
+            if (w && w[3]) {
                 const k = w[3];
-                const t = Object.assign({}, root.tries);
-                t[k] = (t[k] ?? 0) + 1;
-                root.tries = t;
-                const wr = Object.assign({}, root.wired);
-                delete wr[k];
-                root.wired = wr;
-                retry.restart();
+                if (code === 0) {
+                    // linked: drop the in-flight mark so a later rewire is
+                    // not mistaken for one still on its way
+                    const wr = Object.assign({}, root.wired);
+                    delete wr[k];
+                    root.wired = wr;
+                    const tr = Object.assign({}, root.tries);
+                    delete tr[k];
+                    root.tries = tr;
+                    // let apply run once after the link model catches up
+                    retry.restart();
+                } else {
+                    const t = Object.assign({}, root.tries);
+                    t[k] = (t[k] ?? 0) + 1;
+                    root.tries = t;
+                    const wr = Object.assign({}, root.wired);
+                    delete wr[k];
+                    root.wired = wr;
+                    retry.restart();
+                }
             }
             root.busy = false;
             root.pump();

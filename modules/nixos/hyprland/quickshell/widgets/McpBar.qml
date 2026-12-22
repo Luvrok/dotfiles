@@ -21,28 +21,18 @@ Item {
         spacing: 6
 
         Repeater {
-            model: [
-                {
-                    key: "notes",
-                    icon: "\u{f040}",
-                    dirty: Mcp.notesDirty,
-                    run: Mcp.notesRun
-                },
-                {
-                    key: "docs",
-                    icon: "\u{f02d}",
-                    dirty: Mcp.docsDirty,
-                    run: Mcp.docsRun
-                }
-            ]
+            model: ["notes", "docs"]
 
             delegate: Text {
                 id: label
 
-                required property var modelData
+                required property string modelData
+                readonly property string key: modelData
+                readonly property bool dirty: key === "notes" ? Mcp.notesDirty : Mcp.docsDirty
+                readonly property bool active: key === "notes" ? Mcp.notesRun : Mcp.docsRun
 
-                text: modelData.icon
-                color: modelData.dirty || modelData.run ? Theme.selBg : Theme.dim
+                text: key === "notes" ? "\u{f040}" : "\u{f02d}"
+                color: dirty || active ? Theme.selBg : Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.barIconSize
                 verticalAlignment: Text.AlignVCenter
@@ -56,7 +46,7 @@ Item {
                 // a slow bounce and pulse, not a linear spin. two pixels
                 // vanished against a 24 px bar, this is the minimum that reads
                 SequentialAnimation {
-                    running: modelData.run
+                    running: label.active
                     loops: Animation.Infinite
                     onRunningChanged: if (!running)
                         shift.y = 0
@@ -77,7 +67,7 @@ Item {
                 }
 
                 SequentialAnimation on opacity {
-                    running: modelData.run
+                    running: label.active
                     loops: Animation.Infinite
                     onRunningChanged: if (!running)
                         label.opacity = 1
@@ -96,7 +86,7 @@ Item {
                 MouseArea {
                     anchors.fill: parent
                     cursorShape: Mcp.notesRun || Mcp.docsRun ? Qt.ArrowCursor : Qt.PointingHandCursor
-                    onClicked: Mcp.start(modelData.key)
+                    onClicked: Mcp.start(label.key)
                 }
             }
         }

@@ -164,6 +164,15 @@ Host-specific pieces:
   Mono Nerd Font) is fixed at build time in `modules/nixos/appearance`, with
   no state links or runtime apply scripts. the removed menu/theme code is
   archived outside git under `archive/theme-font-menus/`.
+- askpass/pinentry/dmenu serialize concurrent callers with flock in a
+  private runtime dir (`$XDG_RUNTIME_DIR`, else `/run/user/$(id -u)`)
+  because the QML IPC signals carry no request id; a killed
+  askpass/pinentry calls `askpass cancel` so its prompt closes. pass copies
+  write the secret to a private runtime file and a detached helper
+  reads/deletes it (no secret in argv); the wifi password connect goes over
+  stdin to `scripts/wifi-connect` (expect driving iwctl's connect command),
+  not `iwctl --passphrase` argv. record keeps pid/mode and its fifo under
+  the runtime dir's `hypr-record-$(id -u)` with flock and a private fifo dir.
 - sddm checks `display-manager.preStart` three times (0.2 s apart) for
   `/dev/input/by-path/*-event-kbd` with `ID_INPUT_KEYBOARD=1` in udev's
   database, then starts anyway if none is found; `usbhid` and `hid_generic`

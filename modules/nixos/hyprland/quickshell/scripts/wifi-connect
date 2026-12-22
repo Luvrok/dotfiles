@@ -1,0 +1,28 @@
+#!/usr/bin/env expect
+# connect iwctl to a wifi network with the passphrase on stdin, so it is not
+# in iwctl's argv (/proc). iwctl asks over the pty only when the network
+# needs it; the exit status is iwctl's and the wait below is the command's
+#   wifi-connect <dev> <ssid>   (passphrase line on stdin)
+
+set dev [lindex $argv 0]
+set ssid [lindex $argv 1]
+if {[gets stdin pass] < 0} {
+    exit 2
+}
+set timeout 45
+log_user 0
+spawn iwctl station $dev connect $ssid
+set prompted 0
+expect {
+    -re {[Tt]ype the network (passphrase|password)|[Pp]ass(phrase|word):} {
+        if {!$prompted} {
+            set prompted 1
+            send -- "$pass\r"
+        }
+        exp_continue
+    }
+    eof {}
+    timeout { exit 4 }
+}
+set result [wait]
+exit [lindex $result 3]

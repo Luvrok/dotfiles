@@ -5,12 +5,82 @@
 
 prompt=${1:-sudo password:}
 
+runtime=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+if [ ! -d "$runtime" ] || [ ! -O "$runtime" ] || [ -L "$runtime" ]; then
+  runtime=${TMPDIR:-/tmp}/hypr-ipc-$(id -u)
+  if [ ! -d "$runtime" ]; then
+    (umask 077; mkdir "$runtime") 2>/dev/null || true
+  fi
+fi
+if [ ! -d "$runtime" ] || [ ! -O "$runtime" ] || [ -L "$runtime" ]; then
+  echo "hypr-askpass: no private runtime directory" >&2
+  exit 1
+fi
+
+callpid=""
+waitpid=""
+lockpid=""
+ansfile=""
+waiting=0
+cleanup() {
+  if [ -n "${lockpid:-}" ]; then
+    kill "$lockpid" 2>/dev/null || true
+    lockpid=""
+  fi
+  if [ -n "${callpid:-}" ]; then
+    kill "$callpid" 2>/dev/null || true
+    callpid=""
+  fi
+  if [ -n "${waitpid:-}" ]; then
+    kill "$waitpid" 2>/dev/null || true
+    waitpid=""
+  fi
+  if [ "${waiting:-0}" = 1 ]; then
+    waiting=0
+    qs -c hyprland ipc call askpass cancel >/dev/null 2>&1 || true
+  fi
+  if [ -n "${ansfile:-}" ]; then
+    rm -f "$ansfile"
+    ansfile=""
+  fi
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+# one askpass/pinentry prompt at a time: the QML signal has no request id.
+# wait in the background: bash runs the traps on a signal only while its own
+# wait is interrupted, not while it sits in a foreground command
+exec 9>"$runtime/hypr-askpass.lock"
+if ! flock -n 9 2>/dev/null; then
+  flock 9 &
+  lockpid=$!
+  if ! wait "$lockpid"; then
+    exit 1
+  fi
+  lockpid=""
+fi
+
+ansfile=$(mktemp "$runtime/hypr-askpass.XXXXXX")
 # the wait is up before the menu can answer
 {
   sleep 0.2
-  qs -c hyprland ipc call askpass ask "$prompt" >/dev/null
-} &
-pw=$(qs -c hyprland ipc wait askpass answered)
+  exec qs -c hyprland ipc call askpass ask "$prompt" >/dev/null
+} 9>&- &
+callpid=$!
+waiting=1
+qs -c hyprland ipc wait askpass answered >"$ansfile" 9>&- &
+waitpid=$!
+if ! wait "$waitpid"; then
+  exit 1
+fi
+waitpid=""
+waiting=0
+kill "$callpid" 2>/dev/null || true
+callpid=""
+pw=$(cat "$ansfile")
+rm -f "$ansfile"
+ansfile=""
 
 [ -n "$pw" ] || exit 1
 printf '%s\n' "$pw"

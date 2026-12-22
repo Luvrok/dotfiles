@@ -8,28 +8,59 @@
 set -euo pipefail
 
 DIR="$HOME/HOME/screen_recordings"
-PIDFILE=/tmp/recpid
-MODEFILE=/tmp/recmode
+runtime=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+if [ ! -d "$runtime" ] || [ ! -O "$runtime" ] || [ -L "$runtime" ]; then
+  echo "record: no private runtime directory" >&2
+  exit 1
+fi
+STATE_DIR=$runtime/hypr-record-$(id -u)
+PIDFILE=$STATE_DIR/recpid
+MODEFILE=$STATE_DIR/recmode
+LOCK=$STATE_DIR/lock
 VAAPI_DEVICE=/dev/dri/renderD128
 # auto, vaapi, nvenc or software
 ENCODER_BACKEND=${ENCODER_BACKEND:-auto}
 OUTPUT_VOLUME=0.35
 MIC_VOLUME=3.0
 
+(umask 077; mkdir -p "$STATE_DIR")
+# one action at a time: concurrent starts would race the state files and the
+# fifo, and stop would not know which recorder it ends
+exec 9>"$LOCK"
+if ! flock -w 5 9; then
+  notify-send "Screen recorder" "Another recording action is running"
+  exit 1
+fi
+
 notify() {
   notify-send "Screen recorder" "$1"
 }
 
 is_recording() {
-  [[ -f $PIDFILE ]] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null
+  local pid cmd
+  [[ -r $PIDFILE ]] || return 1
+  read -r pid <"$PIDFILE" || return 1
+  [[ $pid =~ ^[0-9]+$ ]] || return 1
+  kill -0 "$pid" 2>/dev/null || return 1
+  cmd=$(tr '\0' ' ' <"/proc/$pid/cmdline" 2>/dev/null) || return 1
+  [[ $cmd == *wf-recorder* ]]
 }
 
 stop() {
   if is_recording; then
+    local pid
+    read -r pid <"$PIDFILE"
     # wf-recorder finishes the video, then ffmpeg the file
-    kill -INT "$(cat "$PIDFILE")" 2>/dev/null || true
+    kill -INT "$pid" 2>/dev/null || true
     rm -f "$PIDFILE" "$MODEFILE"
-    sleep 1
+    # a new start must not overlap the old recorder
+    for _ in $(seq 1 20); do
+      kill -0 "$pid" 2>/dev/null || break
+      sleep 0.25
+    done
+    if kill -0 "$pid" 2>/dev/null; then
+      kill -TERM "$pid" 2>/dev/null || true
+    fi
     notify "Recording ended"
   else
     rm -f "$PIDFILE" "$MODEFILE"
@@ -76,7 +107,7 @@ window_geometry() {
 
 start() {
   local mode=$1 quality=$2 fps=$3 target=$4 monitor=${5:-}
-  local out geo fifo recpid
+  local out geo tmpdir="" fifo="" ffpid="" recpid=""
   local video=() enc=() audio=() filter=() maps=() acodec=(-c:a aac -b:a 192k)
 
   if is_recording; then
@@ -128,33 +159,68 @@ start() {
 
   mkdir -p "$DIR"
   out="$DIR/recording_$(date '+%Y-%m-%d_%H-%M-%S').mkv"
+  if [[ -e $out ]]; then
+    out="${out%.mkv}_$$.mkv"
+  fi
 
   if [[ $mode == screen_only ]]; then
-    wf-recorder -D "${video[@]}" "${enc[@]}" -r "$fps" -y -f "$out" >/dev/null 2>&1 &
+    wf-recorder -D "${video[@]}" "${enc[@]}" -r "$fps" -y -f "$out" >/dev/null 2>&1 9>&- &
     recpid=$!
   else
-    # wf-recorder -> fifo -> ffmpeg, which ends with the video (-shortest)
-    fifo=$(mktemp -u /tmp/recfifo.XXXXXX)
-    mkfifo "$fifo"
+    # wf-recorder -> fifo -> ffmpeg, which ends with the video (-shortest).
+    # the fifo and the state live in a private dir under the runtime dir
+    tmpdir=$(mktemp -d "$STATE_DIR/rec.XXXXXX")
+    fifo=$tmpdir/audio.fifo
+    mkfifo -m 600 "$fifo"
     ffmpeg -nostdin -loglevel error -thread_queue_size 1024 -i "$fifo" "${audio[@]}" "${filter[@]}" \
-      -map 0:v:0 "${maps[@]}" -c:v copy "${acodec[@]}" -shortest "$out" >/dev/null 2>&1 &
-    wf-recorder -D "${video[@]}" "${enc[@]}" -r "$fps" -m matroska -y -f "$fifo" >/dev/null 2>&1 &
+      -map 0:v:0 "${maps[@]}" -c:v copy "${acodec[@]}" -shortest "$out" >/dev/null 2>&1 9>&- &
+    ffpid=$!
+    wf-recorder -D "${video[@]}" "${enc[@]}" -r "$fps" -m matroska -y -f "$fifo" >/dev/null 2>&1 9>&- &
     recpid=$!
   fi
 
-  echo "$recpid" >"$PIDFILE"
-  echo "$mode:$target:$quality:$fps" >"$MODEFILE"
+  # both sides have to be alive after opening the fifo; otherwise one stays
+  # blocked in open() forever and the menu would still say started
+  sleep 0.7
+  if ! kill -0 "$recpid" 2>/dev/null || { [[ -n $ffpid ]] && ! kill -0 "$ffpid" 2>/dev/null; }; then
+    kill -TERM "$recpid" 2>/dev/null || true
+    [[ -n $ffpid ]] && kill -TERM "$ffpid" 2>/dev/null || true
+    sleep 0.2
+    kill -KILL "$recpid" 2>/dev/null || true
+    [[ -n $ffpid ]] && kill -KILL "$ffpid" 2>/dev/null || true
+    [[ -n $tmpdir ]] && rm -rf "$tmpdir"
+    notify "Recording failed to start"
+    exit 1
+  fi
 
-  # clean up when it ends on its own
+  printf '%s\n' "$recpid" >"$PIDFILE"
+  printf '%s:%s:%s:%s\n' "$mode" "$target" "$quality" "$fps" >"$MODEFILE"
+
+  # clean up when it ends on its own; keep the lock fd closed in the monitor
+  # and the children so stop can take it
   (
-    while kill -0 "$recpid" 2>/dev/null; do sleep 1; done
-    if [[ -n ${fifo:-} ]]; then rm -f "$fifo"; fi
-    if [[ $(cat "$PIDFILE" 2>/dev/null) == "$recpid" ]]; then
+    exec 9>&-
+    while kill -0 "$recpid" 2>/dev/null && { [[ -z $ffpid ]] || kill -0 "$ffpid" 2>/dev/null; }; do sleep 1; done
+    if [[ -n $ffpid ]] && kill -0 "$ffpid" 2>/dev/null; then
+      # wf-recorder ended; ffmpeg finishes writing the file and exits itself
+      for _ in $(seq 1 10); do
+        kill -0 "$ffpid" 2>/dev/null || break
+        sleep 0.5
+      done
+    fi
+    if kill -0 "$recpid" 2>/dev/null; then
+      # ffmpeg went first or the flush is stuck; stop the recorder
+      kill -TERM "$recpid" 2>/dev/null || true
+      sleep 0.3
+    fi
+    kill -KILL "$recpid" 2>/dev/null || true
+    [[ -n $ffpid ]] && kill -KILL "$ffpid" 2>/dev/null || true
+    [[ -n $tmpdir ]] && rm -rf "$tmpdir"
+    if [[ $(cat "$PIDFILE" 2>/dev/null || true) == "$recpid" ]]; then
       rm -f "$PIDFILE" "$MODEFILE"
-      sleep 1
       notify "Recording ended"
     fi
-  ) >/dev/null 2>&1 &
+  ) 9>&- >/dev/null 2>&1 &
 
   notify "Recording started: $out"
 }

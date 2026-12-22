@@ -26,9 +26,17 @@ Singleton {
     }
 
     function parseRun(text) {
-        const lines = text.trim().split("\n");
-        notesRun = lines[0] === "1";
-        docsRun = lines[1] === "1";
+        const active = {};
+        let unit = "";
+        for (const line of text.split("\n")) {
+            if (line.startsWith("Id="))
+                unit = line.slice(3).trim();
+            else if (line.startsWith("ActiveState="))
+                active[unit] = line.slice(12).trim();
+        }
+        const running = u => ["active", "activating", "reloading"].includes(active[u] ?? "");
+        notesRun = running("notes-mcp-update.service");
+        docsRun = running("docs-mcp-update.service");
     }
 
     function start(what) {
@@ -43,38 +51,36 @@ Singleton {
         Quickshell.execDetached(["systemctl", "start", "--no-block", `${what}-mcp-update.service`]);
     }
 
+    // 2 s is plenty for a manual update button; one systemctl call and a
+    // FileView instead of cat + bash + two systemctl processes every second
     Timer {
-        interval: 1000
+        interval: 2000
         running: true
         repeat: true
         triggeredOnStart: true
         onTriggered: {
-            if (!state.running)
-                state.running = true;
+            state.reload();
             if (!run.running)
                 run.running = true;
         }
     }
 
-    Process {
+    FileView {
         id: state
-        command: ["cat", root.statePath]
-        stdout: StdioCollector {
-            id: stateOut
-        }
-        stderr: StdioCollector { }
-        onExited: code => {
-            if (code === 0)
-                root.parseState(stateOut.text);
-        }
+        path: root.statePath
+        printErrors: false
+        onLoaded: root.parseState(text())
     }
 
     Process {
         id: run
         command: [
-            "bash",
-            "-c",
-            "for u in notes docs; do s=$(systemctl show -p ActiveState --value \"$u-mcp-update.service\"); case \"$s\" in active|activating|reloading) echo 1;; *) echo 0;; esac; done"
+            "systemctl",
+            "show",
+            "-p", "Id",
+            "-p", "ActiveState",
+            "notes-mcp-update.service",
+            "docs-mcp-update.service"
         ]
         stdout: StdioCollector {
             id: runOut

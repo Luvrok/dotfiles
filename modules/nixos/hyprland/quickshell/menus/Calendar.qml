@@ -154,7 +154,8 @@ Menu {
                     rowSpacing: 8
 
                     Repeater {
-                        model: 12
+                        // only while the year view is on: 12 x 42 delegates
+                        model: menu.year ? 12 : 0
 
                         delegate: MonthGrid {
                             required property int index

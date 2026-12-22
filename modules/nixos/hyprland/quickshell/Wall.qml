@@ -158,13 +158,28 @@ Singleton {
         }
     }
 
-    // write a pick to its state file, so it survives a restart
+    // write picks to their state files, so they survive a restart. 30 ms
+    // debounce folds rapid key steps into one write per file, so two
+    // detached shells never race the same temp file
+    property var statePending: ({})
+    Timer {
+        id: stateWrite
+        interval: 30
+        onTriggered: {
+            const pending = root.statePending;
+            root.statePending = ({});
+            for (const path in pending)
+                Quickshell.execDetached([
+                    "sh", "-c",
+                    'mkdir -p "$(dirname "$2")" && printf "%s\\n" "$1" > "$2.tmp.$$" && mv -f "$2.tmp.$$" "$2"',
+                    "sh", pending[path], path
+                ]);
+        }
+    }
+
     function writeState(path, value) {
-        Quickshell.execDetached([
-            "sh", "-c",
-            'mkdir -p "$(dirname "$2")" && printf "%s\\n" "$1" > "$2.tmp" && mv "$2.tmp" "$2"',
-            "sh", value, path
-        ]);
+        statePending[path] = value;
+        stateWrite.restart();
     }
 
     function save(name) {
@@ -202,6 +217,8 @@ Singleton {
             return;
         Quickshell.execDetached(["rm", "-f", path]);
         Quickshell.execDetached(["rm", "-f", thumb(path)]);
+        delete made[path];
+        queue = queue.filter(f => f !== path);
         if (photos) {
             const rest = photoFiles.filter(f => f !== path);
             photoFiles = rest;

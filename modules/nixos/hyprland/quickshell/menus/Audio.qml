@@ -244,7 +244,7 @@ Menu {
         sendInput = kind === "in";
         relistTargets();
         lines = Math.max(1, Math.min(targets.length, 10));
-        show(targets.map(t => `${label(t)}${kindOf(t) === "rec" && detail(t) !== "" ? ` · ${detail(t)}` : ""}\t${kindOf(t) === "rec" ? "records" : "output"}`));
+        show(targetRows());
     }
 
     function relistTargets() {
@@ -252,6 +252,10 @@ Menu {
         // there: enter on it would take the usual one away
         const usual = sendApp !== "";
         targets = listed.filter(t => (t.kind === "rec" || t.kind === "out") && !(usual && t.node === Pipewire.defaultAudioSink));
+    }
+
+    function targetRows() {
+        return targets.map(t => `${label(t)}${kindOf(t) === "rec" && detail(t) !== "" ? ` · ${detail(t)}` : ""}\t${kindOf(t) === "rec" ? "records" : "output"}`);
     }
 
     function closeSend() {
@@ -266,6 +270,8 @@ Menu {
 
     // a wire there or none, remembered for an app
     function toggleSend(to) {
+        if (!to || !to.node)
+            return;
         AudioSends.toggle(sending ? nodesOf(sending) : [], to.node, sendApp);
     }
 
@@ -340,6 +346,8 @@ Menu {
     note: sendingPage ? (sendInput ? "also goes here; apps record from the default input (orange)" : "also plays here; the default output stays, the wire sticks") : ""
     lines: 0
     menuWidth: ch(88)
+    // the send page goes back to the mixer, not to tools
+    atTop: !sendingPage
     hints: sendingPage ? [["j/k", "move"], ["enter", "wire / unwire"], ["h", "back"], ...upHint, ["esc", "close"]] : [["j/k", "move"], ["h/l", "volume"], ["0-9", "level"], ["m", "mute"], ["enter", kindOf(picked ?? {}) === "app" || kindOf(picked ?? {}) === "rec" ? "mute" : "default"], ...(kindOf(picked ?? {}) === "app" || kindOf(picked ?? {}) === "in" ? [["s", "send"]] : []), ["p", "player"], ...upHint, ["esc", "close"]]
     // the targets it goes to, a remembered one too
     active: sendingPage ? targets.map((t, i) => AudioSends.isOn(sending ? nodesOf(sending) : [], t.node, sendApp) ? i : -1).filter(i => i >= 0) : []
@@ -398,10 +406,22 @@ Menu {
             const found = key !== "" ? listed.find(r => rowKey(r) === key) : null;
             if (found)
                 sending = found;
-            else if (sendApp === "")
+            else if (sendApp === "") {
                 closeSend();
-            else
+                return;
+            } else
                 sending = null;
+            // devices and recorders come and go while the page is up: keep
+            // its rows in step with targets, cursor on the same target
+            const keepKey = current >= 0 && targets[current] ? rowKey(targets[current]) : "";
+            relistTargets();
+            const rows = targetRows();
+            lines = Math.max(1, Math.min(targets.length, 10));
+            const at = keepKey !== "" ? targets.findIndex(t => rowKey(t) === keepKey) : -1;
+            if (menu.rows.length === 0)
+                show(rows, Math.max(0, at));
+            else
+                update(rows, at >= 0 ? at : undefined);
         }
         // the row is made again when one of its streams comes or goes:
         // keep the cursor on the fresh one, not on the old list

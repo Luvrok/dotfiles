@@ -74,7 +74,8 @@ PanelWindow {
     function stamp() {
         const d = new Date();
         const p = n => String(n).padStart(2, "0");
-        return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}-${p(d.getMinutes())}-${p(d.getSeconds())}`;
+        const ms = String(d.getMilliseconds()).padStart(3, "0");
+        return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}-${p(d.getMinutes())}-${p(d.getSeconds())}-${ms}`;
     }
 
     // the selection as a png: copied ("copy"), saved and its path copied
@@ -83,18 +84,25 @@ PanelWindow {
         if (sel.width < 2 || sel.height < 2)
             return;
         commitText();
-        // the screenshots folder
+        // the screenshots folder, and the runtime dir grim already made
         const shots = `${Quickshell.env("HOME")}/HOME/wizzard/media/screenshot`;
         const run = `${Quickshell.env("XDG_RUNTIME_DIR")}/hypr-shot`;
-        const file = how === "save" ? `${shots}/${stamp()}.png` : how === "ask" ? `${run}/${stamp()}.png` : `${run}/shot.png`;
-        Quickshell.execDetached(["mkdir", "-p", shots, run]);
+        const name = `${stamp()}.png`;
+        const tmp = `${run}/${name}`;
+        const final = `${shots}/${name}`;
+        const file = how === "save" ? tmp : how === "ask" ? tmp : `${run}/shot.png`;
         crop.grabToImage(r => {
-            r.saveToFile(file);
+            const ok = r.saveToFile(file);
+            if (!ok) {
+                Quickshell.execDetached(["notify-send", "-a", "screenshot", "screenshot", "не удалось сохранить"]);
+                shot.done();
+                return;
+            }
             if (how === "save")
-                Quickshell.execDetached(["sh", "-c", 'printf %s "$1" | wl-copy; notify-send -a screenshot "saved" "$1"', "sh", file]);
+                Quickshell.execDetached(["sh", "-c", 'mkdir -p "$2" && mv -f "$1" "$3" && printf %s "$3" | wl-copy && notify-send -a screenshot "saved" "$3"', "sh", tmp, shots, final]);
             else if (how === "ask")
                 // the chooser opens once this layer is gone
-                Quickshell.execDetached(["sh", "-c", 'to=$(hypr-savefile "$(basename "$1")" "$2" "save screenshot") && mv "$1" "$to" && printf %s "$to" | wl-copy && notify-send -a screenshot "saved" "$to"; rm -f "$1"', "sh", file, shots]);
+                Quickshell.execDetached(["sh", "-c", 'to=$(hypr-savefile "$(basename "$1")" "$2" "save screenshot") && mv "$1" "$to" && printf %s "$to" | wl-copy && notify-send -a screenshot "saved" "$to"; rm -f "$1"', "sh", tmp, shots]);
             else
                 Quickshell.execDetached(["sh", "-c", 'wl-copy --type image/png < "$1"; notify-send -a screenshot "copied" "$2"', "sh", file, `${Math.round(sel.width)}×${Math.round(sel.height)}`]);
             shot.done();

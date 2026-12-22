@@ -17,6 +17,10 @@
 #                 menu's last list is stale after a switch
 set -u
 
+warn() {
+  notify-send -a WiFi "WiFi" "$1" 2>/dev/null || printf 'wifi: %s\n' "$1" >&2
+}
+
 objects() {
   busctl --json=short call net.connman.iwd / org.freedesktop.DBus.ObjectManager GetManagedObjects 2>/dev/null
 }
@@ -135,7 +139,7 @@ case ${1:-} in
     # moment, while the wire is already down for a switch
     name=$(eth_iface)
     if [ -n "$name" ] && eth_up "$name" && [ "$(eth_active)" = "$name" ]; then
-      iwctl device "${dev:-wlan0}" set-property Powered off >/dev/null 2>&1 || true
+      iwctl device "${dev:-wlan0}" set-property Powered off >/dev/null 2>&1 || warn "Не удалось выключить Wi-Fi"
     fi
     exit
     ;;
@@ -143,7 +147,10 @@ case ${1:-} in
     # the menu keeps the radio off while the cable is the link: wake it for
     # the list and wait for iwd to create the station, a few seconds at most
     if [ -z "$st" ] && [ -n "$dev" ]; then
-      iwctl device "$dev" set-property Powered on >/dev/null 2>&1 || true
+      if ! iwctl device "$dev" set-property Powered on >/dev/null 2>&1; then
+        warn "Не удалось включить Wi-Fi"
+        exit 1
+      fi
       for _ in $(seq 10); do
         read -r st _ < <(station)
         [ -n "$st" ] && break
@@ -154,7 +161,8 @@ case ${1:-} in
     # drops an idle station with power save on (deauth reason 4). iw wants
     # root; network.nix allows this one call without a password prompt
     if [ -n "$dev" ]; then
-      sudo -n /run/current-system/sw/bin/iw dev "$dev" set power_save off >/dev/null 2>&1 || true
+      sudo -n /run/current-system/sw/bin/iw dev "$dev" set power_save off >/dev/null 2>&1 \
+        || warn "Не удалось отключить power save на $dev"
     fi
     ;;
   *)

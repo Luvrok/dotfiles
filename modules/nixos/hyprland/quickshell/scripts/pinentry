@@ -28,14 +28,100 @@ escape() {
   printf '%s' "${s//$'\n'/%0A}"
 }
 
-# kind: pin, confirm or message. prints the answer, "" for esc. the wait
-# is up before the menu can answer
+runtime=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+if [ ! -d "$runtime" ] || [ ! -O "$runtime" ] || [ -L "$runtime" ]; then
+  runtime=${TMPDIR:-/tmp}/hypr-ipc-$(id -u)
+  if [ ! -d "$runtime" ]; then
+    (umask 077; mkdir "$runtime") 2>/dev/null || true
+  fi
+fi
+if [ ! -d "$runtime" ] || [ ! -O "$runtime" ] || [ -L "$runtime" ]; then
+  echo "hypr-pinentry: no private runtime directory" >&2
+  exit 1
+fi
+
+ANS=""
+askpid=""
+waitpid=""
+lockpid=""
+ansfile=""
+waiting=0
+cleanup() {
+  if [ -n "${lockpid:-}" ]; then
+    kill "$lockpid" 2>/dev/null || true
+    lockpid=""
+  fi
+  if [ -n "${askpid:-}" ]; then
+    kill "$askpid" 2>/dev/null || true
+    askpid=""
+  fi
+  if [ -n "${waitpid:-}" ]; then
+    kill "$waitpid" 2>/dev/null || true
+    waitpid=""
+  fi
+  if [ "${waiting:-0}" = 1 ]; then
+    waiting=0
+    qs -c hyprland ipc call askpass cancel >/dev/null 2>&1 || true
+  fi
+  if [ -n "${ansfile:-}" ]; then
+    rm -f "$ansfile"
+    ansfile=""
+  fi
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+# kind: pin, confirm or message. sets ANS, "" for esc. the wait is up before
+# the menu can answer. one askpass/pinentry prompt at a time, the QML
+# signal has no request id. no command substitution around the wait: bash
+# only interrupts its own wait for a trap, not a subshell it is waiting on
 ask() {
+  local pw=""
+  ANS=""
+  exec 9>"$runtime/hypr-askpass.lock" || return 1
+  if ! flock -n 9 2>/dev/null; then
+    flock 9 &
+    lockpid=$!
+    if ! wait "$lockpid"; then
+      lockpid=""
+      exec 9>&- 2>/dev/null || true
+      return 1
+    fi
+    lockpid=""
+  fi
+  ansfile=$(mktemp "$runtime/hypr-askpass.XXXXXX") || {
+    exec 9>&- 2>/dev/null || true
+    return 1
+  }
+  waiting=1
   {
     sleep 0.2
-    qs -c hyprland ipc call askpass query "$1" "$prompt" "$desc" "$error"
-  } >/dev/null &
-  qs -c hyprland ipc wait askpass answered
+    exec qs -c hyprland ipc call askpass query "$1" "$prompt" "$desc" "$error"
+  } 9>&- >/dev/null &
+  askpid=$!
+  qs -c hyprland ipc wait askpass answered >"$ansfile" 9>&- &
+  waitpid=$!
+  if ! wait "$waitpid"; then
+    waitpid=""
+    waiting=0
+    kill "$askpid" 2>/dev/null || true
+    askpid=""
+    rm -f "$ansfile"
+    ansfile=""
+    exec 9>&- 2>/dev/null || true
+    return 1
+  fi
+  waitpid=""
+  waiting=0
+  kill "$askpid" 2>/dev/null || true
+  askpid=""
+  pw=$(cat "$ansfile")
+  rm -f "$ansfile"
+  ansfile=""
+  exec 9>&- 2>/dev/null || true
+  ANS=$pw
+  return 0
 }
 
 echo "OK Pleased to meet you"
@@ -49,10 +135,10 @@ while IFS= read -r line; do
     SETERROR) error=$(unescape "$arg") ;;
     RESET) desc="" prompt="" error="" ;;
     GETPIN)
-      pin=$(ask pin)
+      ask pin || true
       error=""
-      if [ -n "$pin" ]; then
-        printf 'D %s\n' "$(escape "$pin")"
+      if [ -n "$ANS" ]; then
+        printf 'D %s\n' "$(escape "$ANS")"
       else
         echo "ERR 83886179 Operation cancelled <Pinentry>"
         continue
@@ -60,13 +146,16 @@ while IFS= read -r line; do
       ;;
     CONFIRM)
       if [ "$arg" = --one-button ]; then
-        ask message >/dev/null
-      elif [ -z "$(ask confirm)" ]; then
-        echo "ERR 83886194 Not confirmed <Pinentry>"
-        continue
+        ask message >/dev/null 2>&1 || true
+      else
+        ask confirm || true
+        if [ -z "$ANS" ]; then
+          echo "ERR 83886194 Not confirmed <Pinentry>"
+          continue
+        fi
       fi
       ;;
-    MESSAGE) ask message >/dev/null ;;
+    MESSAGE) ask message >/dev/null 2>&1 || true ;;
     GETINFO)
       case $arg in
         pid) echo "D $$" ;;

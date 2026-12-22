@@ -78,10 +78,27 @@ Singleton {
         command: ["hyprctl", "-j", "workspacerules"]
         stdout: StdioCollector {
             onStreamFinished: {
-                const rule = root.parse(text, []).find(r => r.workspaceString === "1" && r.monitor);
+                const list = root.parse(text, null);
+                if (!Array.isArray(list)) {
+                    rulesRetry.restart();
+                    return;
+                }
+                const rule = list.find(r => r.workspaceString === "1" && r.monitor);
                 root.pinned = rule ? rule.monitor : "";
             }
         }
+        onExited: code => {
+            if (code !== 0)
+                rulesRetry.restart();
+        }
+    }
+
+    // a failed initial fetch must not leave the tags mapped to the wrong
+    // monitor until the next config reload
+    Timer {
+        id: rulesRetry
+        interval: 2000
+        onTriggered: rules.running = true
     }
 
     Process {

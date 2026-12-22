@@ -10,6 +10,7 @@ Menu {
 
     property string kind: "pin"
     property string error: ""
+    property int cancelSerial: 0
     // this is the prompt other menus wait for, it never suspends itself
     isAskpass: true
 
@@ -30,8 +31,11 @@ Menu {
     lines: 0
     hints: kind === "pin" ? [["enter", "send"], ["esc", "cancel"]] : kind === "confirm" ? [["enter", "yes"], ["esc", "no"]] : [["enter", "ok"]]
 
-    // confirm and message have no text line, enter comes here
+    // confirm and message have no text line, enter comes here; a modified
+    // enter must not answer as "ok" while typing a pin
     keys: e => {
+        if (kind === "pin" || (e.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)))
+            return false;
         if (e.key !== Qt.Key_Return && e.key !== Qt.Key_Enter)
             return false;
         finish(kind === "confirm" ? "yes" : "ok");
@@ -40,6 +44,12 @@ Menu {
 
     onAccepted: (index, text) => finish(text)
     onCancelled: answered(kind === "message" ? "ok" : "")
+
+    // the asking process went away (killed, sudo timeout): drop the prompt
+    onCancelSerialChanged: {
+        if (visible)
+            finish(kind === "message" ? "ok" : "");
+    }
 
     Component.onCompleted: show([])
 }

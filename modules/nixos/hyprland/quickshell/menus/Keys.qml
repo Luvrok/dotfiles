@@ -42,6 +42,7 @@ Menu {
     // keys.conf, the format is in its head
     function parse(conf) {
         const out = [];
+        let lastRow = null;
         for (const raw of conf.split("\n")) {
             const l = raw.trim();
             if (l === "" || l.startsWith("#"))
@@ -55,25 +56,38 @@ Menu {
                     titles: w.filter(x => x.startsWith("~")).map(x => x.slice(1)),
                     secs: []
                 });
+                lastRow = null;
                 continue;
             }
             // a row or a section before any page still goes somewhere
-            if (out.length === 0)
+            if (out.length === 0) {
                 out.push({ name: "keys", classes: [], titles: [], secs: [] });
+                lastRow = null;
+            }
             const p = out[out.length - 1];
             const row = l.match(/^(.*?\S)(?:\s{2,}|\t)\s*(.*)$/);
             if (row) {
                 if (p.secs.length === 0)
                     p.secs.push({ name: "", rows: [] });
                 const sec = p.secs[p.secs.length - 1];
-                sec.rows.push({
+                const item = {
                     keys: keycaps(row[1]),
                     what: row[2],
                     text: `${sec.name} ${row[1]} ${row[2]}`.toLowerCase()
-                });
-            } else if (l.endsWith(":"))
+                };
+                sec.rows.push(item);
+                lastRow = item;
+            } else if (l.endsWith(":")) {
                 p.secs.push({ name: l.slice(0, -1), rows: [] });
+                lastRow = null;
+            } else if (lastRow)
+                // a continuation line wraps under the row above it
+                lastRow.what += ` ${l}`;
         }
+        for (const p of out)
+            for (const s of p.secs)
+                for (const r of s.rows)
+                    r.text += ` ${r.what.toLowerCase()}`;
         return out;
     }
 

@@ -17,20 +17,29 @@ Menu {
         return t.lastIpcObject?.class ?? t.wayland?.appId ?? "";
     }
 
+    // rebuild while open keeps the typed filter and the cursor on the same
+    // window; only a fresh open picks the previous window like alt-tab
     function build() {
+        const keep = current >= 0 ? wins[current]?.address ?? "" : "";
         // most recently focused first: hyprland counts focus in focusHistoryID
-        const list = Hyprland.toplevels.values.filter(t => t.workspace).slice();
+        const list = Hyprland.toplevels.values.filter(t => t.workspace && t.address).slice();
         const hist = t => t.lastIpcObject?.focusHistoryID ?? 999;
         list.sort((a, b) => hist(a) - hist(b) || a.address.localeCompare(b.address));
         wins = list;
         const focused = Hyprland.activeToplevel;
         active = list.map((t, i) => t === focused ? i : -1).filter(i => i >= 0);
         lines = Math.max(1, Math.min(list.length, 14));
-        show(list.map(t => `${cls(t) !== "" ? cls(t) + "  " : ""}${t.title}\t${Hypr.tagName(t.workspace)}`), list.length > 1 ? 1 : 0);
+        const rows = list.map(t => `${cls(t) !== "" ? cls(t) + "  " : ""}${t.title}\t${Hypr.tagName(t.workspace)}`);
+        if (!visible)
+            show(rows, list.length > 1 ? 1 : 0);
+        else {
+            const at = keep !== "" ? list.findIndex(t => t.address === keep) : -1;
+            update(rows, at >= 0 ? at : undefined);
+        }
     }
 
     function addr(t) {
-        return `0x${t.address.replace(/^0x/, "")}`;
+        return `0x${(t?.address ?? "").replace(/^0x/, "")}`;
     }
 
     title: "windows"
@@ -46,15 +55,18 @@ Menu {
     keys: e => {
         if (!key(e, "x", Qt.AltModifier) || current < 0)
             return false;
-        Hyprland.dispatch(`hl.dsp.window.close({ window = "address:${addr(wins[current])}" })`);
-        refresh.restart();
+        const t = wins[current];
+        if (t && t.address) {
+            Hyprland.dispatch(`hl.dsp.window.close({ window = "address:${addr(t)}" })`);
+            refresh.restart();
+        }
         return true;
     }
 
     onAccepted: index => {
         const t = wins[index];
         hide();
-        if (t)
+        if (t && t.address)
             Hypr.dispatchLater(`hl.dsp.focus({ window = "address:${addr(t)}" })`);
         done();
     }
@@ -66,6 +78,15 @@ Menu {
         onTriggered: {
             Hyprland.refreshToplevels();
             menu.build();
+        }
+    }
+
+    // toplevels refresh is async: rebuild when the model actually changes
+    Connections {
+        target: Hyprland.toplevels
+        function onValuesChanged() {
+            if (menu.visible)
+                menu.build();
         }
     }
 

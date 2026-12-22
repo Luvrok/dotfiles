@@ -107,7 +107,11 @@ in
       # askpass for sudo -A and ssh, the quickshell menu answers it
       (writeShellApplication {
         name = "hypr-askpass";
-        runtimeInputs = [ quickshell ];
+        runtimeInputs = [
+          quickshell
+          coreutils
+          util-linux
+        ];
         text = builtins.readFile ./quickshell/scripts/askpass;
       })
       # rofi -dmenu for scripts, the librewolf tab switcher's host uses it
@@ -118,6 +122,7 @@ in
           quickshell
           coreutils
           gnused
+          util-linux
         ];
         text = builtins.readFile ./quickshell/scripts/dmenu;
       })
@@ -134,6 +139,7 @@ in
         runtimeInputs = [
           quickshell
           coreutils
+          util-linux
         ];
         text = builtins.readFile ./quickshell/scripts/pinentry;
       })

@@ -19,18 +19,76 @@ while [ $# -gt 0 ]; do
   shift
 done
 
-dir=${XDG_RUNTIME_DIR:-/tmp}/hypr-dmenu
-mkdir -p "$dir"
-rows=$dir/$$
-trap 'rm -f "$rows"' EXIT
+runtime=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+if [ ! -d "$runtime" ] || [ ! -O "$runtime" ] || [ -L "$runtime" ]; then
+  runtime=${TMPDIR:-/tmp}/hypr-ipc-$(id -u)
+  if [ ! -d "$runtime" ]; then
+    (umask 077; mkdir "$runtime") 2>/dev/null || true
+  fi
+fi
+if [ ! -d "$runtime" ] || [ ! -O "$runtime" ] || [ -L "$runtime" ]; then
+  echo "hypr-dmenu: no private runtime directory" >&2
+  exit 1
+fi
+
+callpid=""
+waitpid=""
+lockpid=""
+tmpdir=""
+cleanup() {
+  if [ -n "${lockpid:-}" ]; then
+    kill "$lockpid" 2>/dev/null || true
+    lockpid=""
+  fi
+  if [ -n "${callpid:-}" ]; then
+    kill "$callpid" 2>/dev/null || true
+    callpid=""
+  fi
+  if [ -n "${waitpid:-}" ]; then
+    kill "$waitpid" 2>/dev/null || true
+    waitpid=""
+  fi
+  if [ -n "${tmpdir:-}" ]; then
+    rm -rf "$tmpdir"
+    tmpdir=""
+  fi
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+# one dmenu at a time: the QML signal has no request id. wait in the
+# background so a signal interrupts the lock wait
+exec 9>"$runtime/hypr-dmenu.lock"
+if ! flock -n 9 2>/dev/null; then
+  flock 9 &
+  lockpid=$!
+  if ! wait "$lockpid"; then
+    exit 1
+  fi
+  lockpid=""
+fi
+
+tmpdir=$(mktemp -d "$runtime/hypr-dmenu.XXXXXX")
+rows=$tmpdir/rows
+ans=$tmpdir/answer
 cat >"$rows"
 
 # the wait is up before the menu can answer
 {
   sleep 0.2
-  qs -c hyprland ipc call dmenu ask "$rows" "$prompt" "$selected" "$markup" >/dev/null
-} &
-i=$(qs -c hyprland ipc wait dmenu answered)
+  exec qs -c hyprland ipc call dmenu ask "$rows" "$prompt" "$selected" "$markup" >/dev/null
+} 9>&- &
+callpid=$!
+qs -c hyprland ipc wait dmenu answered >"$ans" 9>&- &
+waitpid=$!
+if ! wait "$waitpid"; then
+  exit 1
+fi
+waitpid=""
+kill "$callpid" 2>/dev/null || true
+callpid=""
+i=$(cat "$ans")
 
 case $i in "" | *[!0-9]*) exit 1 ;; esac
 if [ "$format" = i ]; then

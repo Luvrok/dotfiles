@@ -174,7 +174,7 @@ Menu {
                     labelWidth: page.labelWidth
                     barWidth: page.barWidth
                     label: "swap"
-                    value: page.s ? page.s.swap / page.s.swaptotal : 0
+                    value: page.s && page.s.swaptotal > 0 ? page.s.swap / page.s.swaptotal : -1
                     text: page.s ? `${menu.size(page.s.swap)} / ${menu.size(page.s.swaptotal)}` : ""
                 }
                 // a count, not the array: the bars stay and glide

@@ -13,14 +13,14 @@ Item {
     property string count: ""
     property bool password: false
     property font font
-    readonly property alias input: input
-    readonly property alias text: input.text
+    readonly property alias input: textInput
+    readonly property alias text: textInput.text
 
     signal edited
     signal pressed(var event)
 
     clip: true
-    implicitHeight: open ? input.implicitHeight + 11 : 0
+    implicitHeight: open ? textInput.implicitHeight + 11 : 0
     opacity: open ? 1 : 0
     Behavior on implicitHeight {
         NumberAnimation {
@@ -38,13 +38,13 @@ Item {
         x: 12
         y: 3
         width: field.width - 24
-        height: input.implicitHeight
+        height: textInput.implicitHeight
 
         Text {
             id: glyph
             anchors.verticalCenter: parent.verticalCenter
             text: field.icon
-            color: input.activeFocus ? Theme.selBg : Theme.dim
+            color: textInput.activeFocus ? Theme.selBg : Theme.dim
             font.family: Theme.font
             font.pointSize: field.font.pointSize
             Behavior on color {
@@ -55,10 +55,10 @@ Item {
         }
 
         Text {
-            x: input.x
-            width: input.width
+            x: textInput.x
+            width: textInput.width
             anchors.verticalCenter: parent.verticalCenter
-            visible: input.text === ""
+            visible: textInput.text === ""
             text: field.placeholder
             textFormat: Text.PlainText
             elide: Text.ElideRight
@@ -67,7 +67,7 @@ Item {
         }
 
         TextInput {
-            id: input
+            id: textInput
             x: glyph.width + 8
             width: parent.width - x - (countText.text !== "" ? countText.width + 8 : 0)
             anchors.verticalCenter: parent.verticalCenter
@@ -101,7 +101,7 @@ Item {
 
     Rectangle {
         anchors.bottom: parent.bottom
-        width: input.activeFocus ? parent.width : 0
+        width: textInput.activeFocus ? parent.width : 0
         height: 1
         color: Theme.selBg
         Behavior on width {

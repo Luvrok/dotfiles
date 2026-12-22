@@ -31,6 +31,10 @@ Menu {
         reader.exec(["cat", "/var/lib/xray/profile"]);
     }
 
+    function notify(text) {
+        Quickshell.execDetached(["notify-send", "-a", "VPN", "VPN", text]);
+    }
+
     function pick(id) {
         if (id === activeProfile)
             return;
@@ -73,9 +77,15 @@ Menu {
     Process {
         id: switcher
         property string profile
-        onExited: {
+        onExited: code => {
+            if (code !== 0) {
+                menu.busy = "";
+                menu.notify(`Не удалось переключить VPN на ${menu.profiles.find(p => p.id === switcher.profile)?.name ?? switcher.profile}`);
+                return;
+            }
+            const at = menu.profiles.findIndex(p => p.id === switcher.profile);
+            menu.show(menu.profileRows(), Math.max(0, at));
             menu.refresh();
-            menu.show(menu.profileRows());
         }
     }
 }

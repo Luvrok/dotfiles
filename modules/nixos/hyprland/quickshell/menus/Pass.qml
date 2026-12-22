@@ -30,19 +30,42 @@ Menu {
         show(rows);
     }
 
+    property string secretPath: ""
+    property int copySeq: 0
+
     function copy(value) {
+        if (value === "")
+            return;
+        // write the secret to a private runtime file (the runtime dir is
+        // 0700 and home is 0700), then a detached helper reads and deletes
+        // it before copying: no secret in argv, env or ps
+        const dir = Quickshell.env("XDG_RUNTIME_DIR") || Quickshell.env("HOME") + "/.cache";
+        secretPath = `${dir}/hypr-pass-${Date.now()}-${++copySeq}`;
+        secretFile.setText(value);
         Quickshell.execDetached(["sh", "-c", `
-            printf '%s' "$1" | wl-copy
-            notify-send rofi-pass "Copied
+            secret=$(cat -- "$1") || { rm -f "$1"; exit 1; }
+            rm -f "$1"
+            printf '%s' "$secret" | wl-copy || exit 1
+            notify-send -a rofi-pass "Copied
 Clearing in 45 seconds"
             sleep 45
-            wl-copy --clear
-            wl-copy --primary --clear`, "sh", value]);
+            now=$(wl-paste --no-newline --type 'text/plain;charset=utf-8' 2>/dev/null) || now=""
+            if [ "$now" = "$secret" ]; then
+                wl-copy --clear
+            fi`, "sh", secretPath]);
+    }
+
+    FileView {
+        id: secretFile
+        path: menu.secretPath
+        blockWrites: true
+        printErrors: false
     }
 
     // a field by name, any case
     function field(name) {
-        const key = Object.keys(fields).find(k => k.toLowerCase() === name);
+        const want = name.toLowerCase();
+        const key = Object.keys(fields).find(k => k.toLowerCase() === want);
         return key !== undefined ? fields[key] : undefined;
     }
 
@@ -73,6 +96,8 @@ Clearing in 45 seconds"
 
     title: entry === "" ? "pass" : entry
     icon: "\u{f0306}"
+    // the fields page goes back to the entries, not straight to tools
+    atTop: entry === ""
     prompt: "search"
     input: true
     startInSearch: true

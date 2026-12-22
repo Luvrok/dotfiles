@@ -92,6 +92,7 @@ Scope {
             }
             if (ipc.running)
                 return;
+            ipc.sent = root.want;
             ipc.running = true;
         }
     }
@@ -99,11 +100,17 @@ Scope {
     Process {
         id: ipc
         running: false
+        property bool sent: false
         command: ["wall-ipc", root.sock, "set pause", root.want ? "no" : "yes"]
         onExited: code => {
-            // 24 tries is about 6 s, then the socket is not coming
-            if (code === 0 || ++tune.tries >= 24)
+            if (code === 0) {
                 tune.stop();
+                // want may have flipped while the old command was in flight
+                if (root.on && ipc.sent !== root.want)
+                    root.sync();
+            } else if (++tune.tries >= 24)
+                tune.stop();
+            // 24 tries is about 6 s, then the socket is not coming
         }
     }
 

@@ -15,18 +15,25 @@ if [[ -s ${out} && ${out} -nt ${src} ]]; then
 fi
 
 mkdir -p "$(dirname "${out}")"
+tmp="${out}.tmp.$$"
+trap 'rm -f "$tmp"' EXIT
 seek=(-ss 1)
 case ${src,,} in
   *.jpg|*.jpeg|*.png|*.webp|*.avif|*.bmp)
     seek=()
     ;;
 esac
-ffmpeg -nostdin -loglevel error -y "${seek[@]}" -i "${src}" -frames:v 1 -vf 'scale=480:-2' -q:v 4 -f image2 "${out}.tmp" 2>/dev/null \
-  || ffmpeg -nostdin -loglevel error -y -i "${src}" -frames:v 1 -vf 'scale=480:-2' -q:v 4 -f image2 "${out}.tmp" 2>/dev/null \
-  || true
-if [[ -s ${out}.tmp ]]; then
-  mv -f "${out}.tmp" "${out}"
+# videos shorter than a second have no frame at -ss 1; take what exists
+if [[ ${#seek[@]} -gt 0 ]]; then
+  ffmpeg -nostdin -loglevel error -y "${seek[@]}" -i "${src}" -frames:v 1 -vf 'scale=480:-2' -q:v 4 -f image2 "$tmp" 2>/dev/null || true
+fi
+if [[ ! -s $tmp ]]; then
+  rm -f "$tmp"
+  ffmpeg -nostdin -loglevel error -y -i "${src}" -frames:v 1 -vf 'scale=480:-2' -q:v 4 -f image2 "$tmp" 2>/dev/null || true
+fi
+if [[ -s $tmp ]]; then
+  mv -f "$tmp" "${out}"
 else
-  rm -f "${out}.tmp"
+  rm -f "$tmp"
   exit 1
 fi

@@ -33,7 +33,7 @@ Menu {
             key: "o",
             name: "ocr",
             icon: "\u{f113a}",
-            run: 'g=$(slurp) && grim -g "$g" - | tesseract -l eng+rus stdin stdout 2>/dev/null | wl-copy && notify-send OCR "Text copied"'
+            run: 'g=$(slurp) || exit 1; t=$(grim -g "$g" - | tesseract -l eng+rus stdin stdout 2>/dev/null); if [ -z "$t" ]; then notify-send -u critical -a OCR "OCR" "текст не распознан"; exit 1; fi; printf %s "$t" | wl-copy && notify-send -a OCR "Text copied"'
         },
         {
             key: "t",

@@ -68,6 +68,9 @@ Singleton {
     property bool unloading: false
 
     property int runFails: 0
+    // bumps when the model goes away or changes: late /slots replies of the
+    // previous one are dropped
+    property int generation: 0
     // the decode samples of the last five seconds, for the live rate
     property var samples: []
 
@@ -89,6 +92,8 @@ Singleton {
     }
 
     function reset() {
+        generation++;
+        slotProc.running = false;
         model = "";
         proxy = "";
         loading = false;
@@ -128,7 +133,10 @@ Singleton {
             reset();
             return;
         }
-        if (active.model !== model) {
+        const changed = active.model !== model;
+        if (changed) {
+            generation++;
+            slotProc.running = false;
             model = active.model;
             proxy = active.proxy ?? "";
             const cmd = active.cmd ?? "";
@@ -141,14 +149,21 @@ Singleton {
             ctxUsed = 0;
             ctxSize = 0;
         }
+        const wasLoading = loading;
         loading = active.state !== "ready";
-        if (loading)
+        if (loading) {
+            if (!wasLoading) {
+                generation++;
+                slotProc.running = false;
+            }
             phase = "loading";
-        else if (phase === "loading" || phase === "off")
+        } else if (changed || phase === "loading" || phase === "off")
             phase = "idle";
     }
 
-    function parseSlots(text) {
+    function parseSlots(text, gen) {
+        if (gen !== generation)
+            return;
         let list;
         try {
             list = JSON.parse(text);
@@ -300,18 +315,24 @@ Singleton {
         interval: 1000
         running: root.model !== "" && !root.loading && root.proxy !== ""
         repeat: true
-        onTriggered: slotProc.running = true
+        onTriggered: {
+            if (!slotProc.running) {
+                slotProc.gen = root.generation;
+                slotProc.running = true;
+            }
+        }
     }
 
     Process {
         id: slotProc
+        property int gen: 0
         command: ["curl", "-sf", "--max-time", "2", `${root.proxy}/slots`]
         stdout: StdioCollector {
             id: slotOut
         }
         onExited: code => {
             if (code === 0)
-                root.parseSlots(slotOut.text);
+                root.parseSlots(slotOut.text, slotProc.gen);
         }
     }
 

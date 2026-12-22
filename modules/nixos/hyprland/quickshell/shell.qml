@@ -32,6 +32,9 @@ ShellRoot {
     // the password prompt, it opens over a menu that waits for it (pass
     // runs gpg, gpg asks)
     property bool asking: false
+    // bumped by hypr-askpass/hypr-pinentry when the caller goes away, so a
+    // prompt whose waiter died does not stay on screen
+    property int askCancel: 0
     // a script's rofi -dmenu (hypr-dmenu): its rows file, prompt, row,
     // markup. its own loader too, a menu may be open
     property bool picking: false
@@ -56,6 +59,40 @@ ShellRoot {
 
     // the x of the bar item that opened an anchored menu, -1 for the corner
     property int menuAnchor: -1
+    readonly property var menuNames: ({
+        wall: true,
+        run: true,
+        clip: true,
+        librewolf: true,
+        nix: true,
+        power: true,
+        bluetooth: true,
+        pass: true,
+        kill: true,
+        processes: true,
+        audio: true,
+        translate: true,
+        wifi: true,
+        llama: true,
+        system: true,
+        calendar: true,
+        notifications: true,
+        tools: true,
+        emoji: true,
+        calc: true,
+        record: true,
+        player: true,
+        units: true,
+        switches: true,
+        vpn: true,
+        windows: true,
+        jarvis: true,
+        keys: true
+    })
+
+    function known(name) {
+        return menuNames[name] === true;
+    }
 
     Timer {
         id: pendingOpen
@@ -88,6 +125,10 @@ ShellRoot {
         // a menu of something the host has off doesn't open
         if (name === "jarvis" && !Features.jarvis)
             return;
+        if (!known(name)) {
+            console.warn(`menu: unknown menu "${name}"`);
+            return;
+        }
         const same = menu === name;
         if (same) {
             pendingMenu = "";
@@ -112,8 +153,12 @@ ShellRoot {
     // another menu on the same monitor, later: the one asking is unloaded.
     // parent: the menu its q goes back to, tools when none is named
     function swap(name, parent) {
+        if (!known(name))
+            return;
         const p = (parent ?? "") !== "" ? parent : name === "tools" ? "" : "tools";
-        switchTo(name, p, menuScreen, menuAnchor);
+        // only the llama menu hangs under a bar item; any other menu opens
+        // in its normal corner after leaving it
+        switchTo(name, p, menuScreen, name === "llama" ? menuAnchor : -1);
     }
 
     // later: a menu may give up while it's being created
@@ -252,6 +297,9 @@ ShellRoot {
         signal answered(text: string)
         function ask(prompt: string): void {
             query("pin", prompt, "", "");
+        }
+        function cancel(): void {
+            shell.askCancel++;
         }
         // kind: pin, confirm or message
         function query(kind: string, prompt: string, desc: string, error: string): void {
@@ -548,6 +596,7 @@ ShellRoot {
             prompt: shell.askPrompt
             note: shell.askNote
             error: shell.askError
+            cancelSerial: shell.askCancel
             onAnswered: text => askpass.answered(text)
             onDone: Qt.callLater(() => {
                 shell.asking = false;

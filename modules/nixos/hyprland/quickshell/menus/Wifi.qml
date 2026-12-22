@@ -37,7 +37,8 @@ Menu {
     }
 
     function scan() {
-        scanner.running = true;
+        if (!scanner.running)
+            scanner.running = true;
     }
 
     // ssid, then security and signal in the dim column, like eww but with
@@ -88,10 +89,13 @@ Menu {
     function connect(ssid, password) {
         wait("connecting");
         connector.ssid = ssid;
-        if (password === undefined)
-            connector.exec(["iwctl", "station", dev, "connect", ssid]);
+        connector.pass = password ?? "";
+        connector.usePass = password !== undefined && password !== "";
+        connector.stdinEnabled = connector.usePass;
+        if (connector.usePass)
+            connector.exec(["expect", "-f", Quickshell.shellPath("scripts/wifi-connect"), dev, ssid]);
         else
-            connector.exec(["iwctl", "--passphrase", password, "station", dev, "connect", ssid]);
+            connector.exec(["iwctl", "station", dev, "connect", ssid]);
     }
 
     function disconnect() {
@@ -221,8 +225,20 @@ Menu {
         id: connector
 
         property string ssid
+        property string pass: ""
+        property bool usePass: false
+
+        // the passphrase goes to expect over stdin, not iwctl's argv
+        onStarted: {
+            if (!usePass)
+                return;
+            connector.write(connector.pass + "\n");
+            connector.pass = "";
+            connector.stdinEnabled = false;
+        }
 
         onExited: code => {
+            menu.asking = false;
             if (code === 0) {
                 // the cable wins by metric: joining wifi takes it down
                 if (menu.ethUp) {
@@ -231,8 +247,8 @@ Menu {
                 }
                 menu.notify(`Подключено: ${ssid}`);
                 menu.done();
-            } else if (!menu.asking && menu.networks.find(n => n.ssid === ssid)?.type !== "open") {
-                // iwd forgot it or the password changed, ask
+            } else if (menu.networks.find(n => n.ssid === ssid)?.type !== "open") {
+                // iwd forgot it or the password changed, ask again
                 menu.askPassword(ssid);
             } else {
                 menu.notify(`Ошибка подключения к ${ssid}`);
@@ -245,7 +261,10 @@ Menu {
     // off, and after every done. settle reads the live route and sleeps the
     // radio only while the cable is still the link, so a finished switch
     // is left alone
-    Component.onDestruction: Quickshell.execDetached(["bash", Quickshell.shellPath("scripts/wifi"), "settle"])
+    Component.onDestruction: {
+        scanner.running = false;
+        Quickshell.execDetached(["bash", Quickshell.shellPath("scripts/wifi"), "settle"]);
+    }
 
     Component.onCompleted: {
         lines = 1;

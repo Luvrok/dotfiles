@@ -146,23 +146,29 @@ PanelWindow {
         if (count === 0)
             return "";
         if (grid)
-            return gridView.currentIndex >= 0 ? Wall.files[gridView.currentIndex] : "";
-        return Wall.files[current];
+            return gridView.currentIndex >= 0 ? (Wall.files[gridView.currentIndex] ?? "") : "";
+        return Wall.files[current] ?? "";
     }
 
     function askDelete() {
-        if (selected() === "")
+        if (fadeAction !== 0)
             return;
+        const p = selected();
+        if (p === "")
+            return;
+        deletePath = p;
         confirming = true;
     }
 
     function cancelDelete() {
         confirming = false;
+        deletePath = "";
     }
 
     // fade the active view out, run the queued action, fade back in. a jump
     // in the strip and a delete hide behind it, so nothing snaps
     property int fadeAction: 0 // 0 none, 1 jump, 2 delete
+    property bool fadeGrid: false
     property int jumpTarget: 0
     property string deletePath: ""
 
@@ -170,7 +176,8 @@ PanelWindow {
         if (fadeAction !== 0)
             return;
         fadeAction = action;
-        if (grid)
+        fadeGrid = grid;
+        if (fadeGrid)
             gridView.opacity = 0;
         else
             strip.opacity = 0;
@@ -178,9 +185,9 @@ PanelWindow {
     }
 
     function doDelete() {
-        const p = selected();
+        if (deletePath === "")
+            return;
         confirming = false;
-        deletePath = p;
         crossfade(2);
     }
 
@@ -516,12 +523,17 @@ PanelWindow {
                             }
 
                             WheelHandler {
-                                onWheel: e => root.step(e.angleDelta.y > 0 ? -1 : 1)
+                                onWheel: e => {
+                                    if (!root.confirming)
+                                        root.step(e.angleDelta.y > 0 ? -1 : 1);
+                                }
                             }
 
                             MouseArea {
                                 anchors.fill: parent
                                 onClicked: {
+                                    if (root.confirming)
+                                        return;
                                     if (slot.offset === 0)
                                         root.take();
                                     else if (slot.fileIndex >= 0)
@@ -685,7 +697,7 @@ PanelWindow {
                     MouseArea {
                         anchors.fill: parent
                         onClicked: {
-                            if (tile.index >= 0)
+                            if (!root.confirming && tile.index >= 0 && tile.name !== "")
                                 Wall.set(tile.name);
                         }
                     }
@@ -759,7 +771,8 @@ PanelWindow {
         interval: 120
         onTriggered: {
             if (root.fadeAction === 1) {
-                if (root.grid) {
+                // act on the view that faded out; tab may have changed since
+                if (root.fadeGrid) {
                     gridView.currentIndex = root.jumpTarget;
                     gridView.positionViewAtIndex(root.jumpTarget, GridView.Contain);
                 } else {
@@ -770,13 +783,13 @@ PanelWindow {
                     root.queued = 0;
                 }
             } else if (root.fadeAction === 2) {
-                Wall.remove(root.deletePath);
+                if (root.deletePath !== "")
+                    Wall.remove(root.deletePath);
+                root.deletePath = "";
             }
             root.fadeAction = 0;
-            if (root.grid)
-                gridView.opacity = 1;
-            else
-                strip.opacity = 1;
+            gridView.opacity = 1;
+            strip.opacity = 1;
         }
     }
 }

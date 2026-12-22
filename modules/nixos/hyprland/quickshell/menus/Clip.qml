@@ -38,6 +38,8 @@ Menu {
             return;
         }
         picture = "";
+        if (decoder.running)
+            return;
         decoder.entryId = id;
         decoder.file = file;
         decoder.exec(["sh", "-c", 'mkdir -p "$(dirname "$2")" && printf "%s\\n" "$1" | cliphist decode > "$2"', "sh", entry, file]);
@@ -93,6 +95,7 @@ Menu {
             if (code !== 0)
                 return;
             menu.decoded[entryId] = true;
+            // the cursor may have moved to another image while this ran
             menu.preview();
         }
     }

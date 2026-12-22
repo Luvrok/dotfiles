@@ -28,8 +28,14 @@ Singleton {
     // away and new ones wait in the menu, never two things in that corner
     property bool blocked: false
     onBlockedChanged: {
-        if (blocked && current !== null)
+        if (blocked && current !== null) {
+            const n = current;
             current = null;
+            // passing ones only exist for the popup: expire instead of
+            // leaving them tracked and filtered out of the list forever
+            if (passing(n))
+                n.expire();
+        }
     }
     // when each came or changed, by id
     property var times: ({})
@@ -58,20 +64,24 @@ Singleton {
     function add(n) {
         n.tracked = true;
         const t = tag(n);
-        const older = t === "" ? [] : server.trackedNotifications.values.filter(o => o.appName === n.appName && tag(o) === t);
+        const older = t === "" ? [] : server.trackedNotifications.values.filter(o => o !== n && o.appName === n.appName && tag(o) === t);
         // the popup moves on to it before the old one goes, so it stays up
         const same = older.includes(current);
         if (same)
             current = n;
         for (const o of older)
             o.dismiss();
-        // the menu keeps 50
+        // the menu keeps 50: the new one joins after this, while it is
+        // not in trackedNotifications yet
         for (const o of list.slice(49))
             o.expire();
         // carried over from before a reload, no popup
-        if (n.lastGeneration)
-            note(n);
-        else
+        if (n.lastGeneration) {
+            if (passing(n))
+                n.expire();
+            else
+                note(n);
+        } else
             raise(n, same);
     }
 
@@ -82,9 +92,13 @@ Singleton {
 
     function raise(n, same) {
         note(n);
-        // a menu is open: it stays in the menu, no popup under or over it
-        if (blocked)
+        // a menu is open: normal ones stay in the menu, no popup under or
+        // over it; passing ones have no row and expire at once
+        if (blocked) {
+            if (passing(n))
+                n.expire();
             return;
+        }
         if (quiet && n.urgency !== NotificationUrgency.Critical) {
             if (passing(n))
                 n.expire();

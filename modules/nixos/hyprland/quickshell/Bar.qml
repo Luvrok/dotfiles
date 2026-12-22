@@ -159,7 +159,7 @@ PanelWindow {
                 if (!ws)
                     return [];
                 const key = t => {
-                    const o = t.lastIpcObject;
+                    const o = t.lastIpcObject ?? {};
                     return [o.floating ? 1 : 0, o.at?.[0] ?? 0, o.at?.[1] ?? 0];
                 };
                 // a total order, sort() isn't stable here
@@ -168,7 +168,7 @@ PanelWindow {
                     return ka[0] - kb[0] || ka[1] - kb[1] || ka[2] - kb[2] || a.address.localeCompare(b.address);
                 }).slice(0, 30);
             }
-            readonly property string last: (bar.ws?.lastIpcObject.lastwindow ?? "").replace(/^0x/, "")
+            readonly property string last: (bar.ws?.lastIpcObject?.lastwindow ?? "").replace(/^0x/, "")
 
             function address(t) {
                 return t.address.replace(/^0x/, "");

@@ -44,7 +44,7 @@ Menu {
             menu.lines = Math.max(1, Math.min(rows.length, 14));
             menu.show(rows, Math.max(0, Math.min(menu.selected, rows.length - 1)));
         }
-        onLoadFailed: menu.answered("")
+        onLoadFailed: menu.cancel()
     }
 
     Component.onCompleted: show([])

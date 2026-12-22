@@ -138,11 +138,11 @@ Menu {
         return true;
     }
 
-    // no cursor: the first match of what's typed
+    // no cursor: the first match of what's typed; blanks are not a query
     onAccepted: index => {
         if (index >= 0)
             end(procs[index]);
-        else if (menu.text !== "" && shown.length > 0)
+        else if (menu.text.trim() !== "" && shown.length > 0)
             end(procs[shown[0]]);
     }
 

@@ -250,6 +250,9 @@ Menu {
             });
         home();
     }
+    // subpages go back to the main page, not straight to tools
+    atTop: page === "main"
+
     onBack: {
         if (page !== "main")
             home();
@@ -450,7 +453,7 @@ Menu {
                 FadeText {
                     visible: menu.errorText !== "" || menu.jarvis === "off"
                     width: parent.width - parent.label - 8
-                    text: menu.jarvis === "off" ? (menu.starting ? "starting" : "not running, r starts it") : menu.errorText
+                    text: menu.errorText !== "" ? menu.errorText : menu.jarvis === "off" ? (menu.starting ? "starting" : "not running, r starts it") : ""
                     color: Theme.urgent
                     font: menu.rowFont
                 }

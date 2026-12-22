@@ -11,19 +11,42 @@ Menu {
     id: menu
 
     property string answer: ""
-    // "expression = answer", this session's
+    // "expression = answer", this session's; {expr, answer}
     property var history: []
+    property var job: null
+    property int queryId: 0
+
+    function stopJob() {
+        if (!job)
+            return;
+        const old = job;
+        job = null;
+        old.running = false;
+    }
 
     function ask(text) {
-        if (text.trim() === "") {
+        const expr = text.trim();
+        queryId++;
+        stopJob();
+        if (expr === "") {
             answer = "";
             return;
         }
-        qalc.exec(["qalc", "-t", text]);
+        const req = queryId;
+        const p = qalcJob.createObject(menu, {
+            reqId: req,
+            expr: expr
+        });
+        job = p;
+        p.exec(["qalc", "-t", expr]);
     }
 
     function copy(text) {
         Quickshell.execDetached(["sh", "-c", 'printf %s "$1" | wl-copy', "sh", text]);
+    }
+
+    function historyRows() {
+        return history.map(h => `${h.expr} = ${h.answer}`);
     }
 
     title: "calc"
@@ -39,13 +62,21 @@ Menu {
     empty: "nothing yet"
     menuWidth: ch(64)
 
-    onTextChanged: debounce.restart()
+    onTextChanged: {
+        // a previous result is not the answer to the new text
+        answer = "";
+        queryId++;
+        stopJob();
+        debounce.restart();
+    }
 
     onAccepted: (index, text) => {
         // a line from before
         if (index >= 0) {
-            const line = history[index];
-            copy(line.slice(line.lastIndexOf("= ") + 2));
+            const h = history[index];
+            if (!h)
+                return;
+            copy(h.answer);
             hide();
             done();
             return;
@@ -53,9 +84,12 @@ Menu {
         if (answer === "")
             return;
         copy(answer);
-        history = [`${text} = ${answer}`, ...history];
+        history = [{
+                expr: text.trim(),
+                answer: answer
+            }, ...history];
         answer = "";
-        show(history);
+        show(historyRows());
     }
 
     Timer {
@@ -64,13 +98,28 @@ Menu {
         onTriggered: menu.ask(menu.text)
     }
 
-    Process {
-        id: qalc
-        environment: ({
-                LC_ALL: "C"
-            })
-        stdout: StdioCollector {
-            onStreamFinished: menu.answer = text.trim().split("\n").pop() ?? ""
+    Component {
+        id: qalcJob
+
+        Process {
+            id: jobProcess
+            property int reqId: 0
+            property string expr: ""
+            environment: ({
+                    LC_ALL: "C"
+                })
+            stdout: StdioCollector {
+                onStreamFinished: {
+                    if (jobProcess.reqId !== menu.queryId)
+                        return;
+                    menu.answer = text.trim().split("\n").pop() ?? "";
+                }
+            }
+            onExited: {
+                if (menu.job === jobProcess)
+                    menu.job = null;
+                jobProcess.destroy();
+            }
         }
     }
 

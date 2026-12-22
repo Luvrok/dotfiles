@@ -23,8 +23,12 @@ ports() {
 
 case $1 in
   link)
-    mapfile -t outs < <(ports "$from" output)
-    mapfile -t ins < <(ports "$to" input)
+    outs_raw=$(ports "$from" output) || exit 1
+    ins_raw=$(ports "$to" input) || exit 1
+    outs=()
+    ins=()
+    [ -z "$outs_raw" ] || mapfile -t outs <<<"$outs_raw"
+    [ -z "$ins_raw" ] || mapfile -t ins <<<"$ins_raw"
     [ ${#outs[@]} -gt 0 ] && [ ${#ins[@]} -gt 0 ] || exit 1
     i=0
     for o in "${outs[@]}"; do
@@ -37,19 +41,26 @@ case $1 in
       if [ -z "$target" ]; then
         read -r target _ <<<"${ins[$((i % ${#ins[@]}))]}"
       fi
-      # already there is fine
-      pw-link "$oid" "$target" 2>/dev/null || true
+      if ! pw-link "$oid" "$target"; then
+        echo "route: cannot link $oid to $target" >&2
+        exit 1
+      fi
       i=$((i + 1))
     done
     ;;
   unlink)
-    jq -r --arg a "$from" --arg b "$to" '.[]
+    links=$(jq -r --arg a "$from" --arg b "$to" '.[]
       | select(.type == "PipeWire:Interface:Link"
         and (.info["output-node-id"] | tostring) == $a
         and (.info["input-node-id"] | tostring) == $b)
-      | .id' <<<"$dump" | while read -r link; do
-      pw-link -d "$link"
-    done
+      | .id' <<<"$dump") || exit 1
+    while read -r link; do
+      [ -n "$link" ] || continue
+      if ! pw-link -d "$link"; then
+        echo "route: cannot unlink $link" >&2
+        exit 1
+      fi
+    done <<<"$links"
     ;;
   *) exit 2 ;;
 esac

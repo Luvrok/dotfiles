@@ -75,6 +75,11 @@ Menu {
         return out.map(i => i.n ? line(i.n, true) : `${i.app}  ${i.list.length} · ${Notifs.plain(i.list[0].summary)}\t${ago(Notifs.times[i.list[0].id])}`);
     }
 
+    // the row holds that notification or app, directly or in its group
+    function holds(i, keep) {
+        return keep && (i.n === keep || i.app === keep || (i.list && i.list.includes(keep)));
+    }
+
     function go(to, keep) {
         page = to;
         if (to === "list")
@@ -95,7 +100,7 @@ Menu {
         } else {
             const rows = build();
             lines = Math.max(1, Math.min(rows.length, 12));
-            show(rows, Math.max(0, items.findIndex(i => keep && (i.n === keep || i.app === keep))));
+            show(rows, Math.max(0, items.findIndex(i => holds(i, keep))));
         }
     }
 
@@ -110,7 +115,7 @@ Menu {
         const was = current >= 0 ? items[current] : null;
         const rows = build();
         lines = Math.max(1, Math.min(rows.length, 12));
-        update(rows, was ? items.findIndex(i => (was.n && i.n === was.n) || (was.app && i.app === was.app)) : undefined);
+        update(rows, was ? items.findIndex(i => holds(i, was.n ?? was.app ?? was)) : undefined);
     }
 
     title: page === "app" ? app : page === "reply" ? "reply" : "notifications"
