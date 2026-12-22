@@ -295,6 +295,28 @@ models:
       reasoning_efforts: [low, medium, high, xhigh]
     <<: *muse-filters
 
+  # ISTA-DASLab GSQ-RCO IQ3_XXS (12.6 GB file; 9.94 GB of weights on the
+  # gpu, 2.69 GB bf16 token embedding kept in system memory by llama.cpp).
+  # non-uniform per-tensor search; 99.7% of BF16 on the card's AIME25 /
+  # GPQA-D / LCB v6 average. at 512k with the swa cache the 13 full layers
+  # take ~3.5 GiB of q8_0 kv (39 window layers stay at ~2560 cells):
+  # ~13.3 GiB on the device; with ~1 GiB desktop vram ~1.7 GiB free, with
+  # 2 GiB ~0.7 GiB. --fit-target 256 is the existing muse-args margin; if
+  # --fit moves a layer, lower the context or mix -ctv q4_0 (~0.5 GiB less).
+  #   hfget -d /var/lib/models/muse-glimmer-1.5-30b \
+  #     ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF \
+  #     Muse-Glimmer-1.5-30B-GSQ-RCO-IQ3_XXS.gguf
+  "glimmer-gsq":
+    description: "Muse Glimmer 1.5 30B dense, GSQ-RCO IQ3_XXS, Vulkan, 512K. Coding and agents, vision."
+    cmd: |
+      ${muse-args}
+      -m ${models}/muse-glimmer-1.5-30b/Muse-Glimmer-1.5-30B-GSQ-RCO-IQ3_XXS.gguf
+      --ctx-size 524288
+    capabilities:
+      reasoning: true
+      reasoning_efforts: [low, medium, high, xhigh]
+    <<: *muse-filters
+
   # qwen4: 35B total, 3B active, hybrid attention (10 of 40 layers keep kv),
   # so 131k in q4_0 is about 0.7 GiB, 0.88 with the mtp head. vulkan beats
   # rocm on this card (102 vs 66 t/s on qwen4-fast), and mtp drafts add about
@@ -656,6 +678,7 @@ routing:
             - inkling-uncensored-coding
             - glimmer-small
             - glimmer-big
+            - glimmer-gsq
             - gemma-26b
             - gemma-12b
             - jarvis

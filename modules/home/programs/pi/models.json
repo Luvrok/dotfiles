@@ -568,6 +568,33 @@
           }
         },
         {
+          "id": "glimmer-gsq",
+          "name": "Muse Glimmer 1.5 30B GSQ-RCO",
+          "input": ["text", "image"],
+          "contextWindow": 524288,
+          "maxTokens": 32768,
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "off": "low",
+            "minimal": "low",
+            "low": "low",
+            "medium": "medium",
+            "high": "high",
+            "xhigh": "xhigh"
+          },
+          "compat": {
+            "chatTemplateKwargs": {
+              "reasoning_effort": { "$var": "thinking.effort" }
+            }
+          },
+          "samplingParams": {
+            "temperature": 1.0,
+            "top_p": 0.95,
+            "top_k": 64,
+            "min_p": 0.0
+          }
+        },
+        {
           "id": "gpt-oss",
           "name": "gpt-oss 20B",
           "input": ["text"],

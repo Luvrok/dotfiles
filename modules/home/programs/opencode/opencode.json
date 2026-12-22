@@ -496,6 +496,28 @@
             { "id": "high", "body": { "reasoning_effort": "high" } },
             { "id": "xhigh", "body": { "reasoning_effort": "xhigh" } }
           ]
+        },
+        "glimmer-gsq": {
+          "name": "Muse Glimmer 1.5 30B GSQ-RCO",
+          "capabilities": {
+            "tools": true,
+            "input": ["text", "image"],
+            "output": ["text"],
+            "reasoning": {
+              "supported": true,
+              "effort": ["low", "medium", "high", "xhigh"]
+            }
+          },
+          "limit": {
+            "context": 524288,
+            "output": 65536
+          },
+          "variants": [
+            { "id": "low", "body": { "reasoning_effort": "low" } },
+            { "id": "medium", "body": { "reasoning_effort": "medium" } },
+            { "id": "high", "body": { "reasoning_effort": "high" } },
+            { "id": "xhigh", "body": { "reasoning_effort": "xhigh" } }
+          ]
         }
       }
     },
