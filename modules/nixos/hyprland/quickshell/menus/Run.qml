@@ -1,15 +1,17 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 import qs
 
 // rofi -show drun: the apps from their desktop entries (not every command
 // in PATH like rofi-menu, that's thousands on nixos), the ones run before
 // on top, most used first. ~/.local/share/hypr-run holds "count<tab>id".
 // enter with no match runs the typed text as a command, one that ends
-// with ; runs in a terminal. an app that lives on in the background without
-// a window and ignores a second start (element) is ended and started again
-// (scripts/revive). tab turns on xray: the app or the command runs
+// with ; runs in a terminal. an app whose window is on another tag or a
+// hidden tag brings that window back; otherwise the command runs detached,
+// and a background single-instance app (element, steam) restores its window
+// on that second start. tab turns on xray: the app or the command runs
 // through it (scripts/proxied: --proxy-server for chromium and electron,
 // proxychains-ng and the *_proxy vars for the rest)
 Menu {
@@ -53,11 +55,30 @@ Menu {
         return xray ? ["bash", Quickshell.shellPath("scripts/proxied"), ...command] : command;
     }
 
-    // an app that lives on without a window (element) gets ended and runs
-    // again (scripts/revive)
+    // the entry's window on another tag or a hidden tag, most recently
+    // focused first. the desktop entry id or startup class is the app
+    // window class, or hyprland's heuristic resolves it
+    function background(entry) {
+        const ids = [entry.id.replace(/\.desktop$/, ""), entry.startupClass].filter(s => s !== "").map(s => s.toLowerCase());
+        const cls = t => String(t.lastIpcObject?.class ?? t.wayland?.appId ?? "");
+        const own = t => {
+            const c = cls(t);
+            return c !== "" && (ids.includes(c.toLowerCase()) || DesktopEntries.heuristicLookup(c)?.id === entry.id);
+        };
+        const focused = Hyprland.focusedWorkspace?.id;
+        const list = Hyprland.toplevels.values.filter(t => t.workspace && t.workspace.id !== focused && own(t));
+        list.sort((a, b) => (a.lastIpcObject?.focusHistoryID ?? 999) - (b.lastIpcObject?.focusHistoryID ?? 999));
+        return list[0] ?? null;
+    }
+
     function launch(entry) {
         bump(entry.id);
-        const command = entry.runInTerminal ? wrap(terminal(entry.command)) : ["bash", Quickshell.shellPath("scripts/revive"), entry.command[0], "--", ...wrap(entry.command)];
+        const t = background(entry);
+        if (t) {
+            Hypr.dispatchLater(`hl.dsp.focus({ window = "address:0x${t.address.replace(/^0x/, "")}" })`);
+            return;
+        }
+        const command = entry.runInTerminal ? wrap(terminal(entry.command)) : wrap(entry.command);
         Quickshell.execDetached({
             command: command,
             workingDirectory: entry.workingDirectory
@@ -114,6 +135,7 @@ Menu {
     }
 
     Component.onCompleted: {
+        Hyprland.refreshToplevels();
         cache = cacheFile.text().split("\n").filter(l => l.includes("\t")).map(l => {
             const tab = l.indexOf("\t");
             return [parseInt(l.slice(0, tab)) || 0, l.slice(tab + 1)];
