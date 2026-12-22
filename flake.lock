@@ -7,11 +7,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797725513,
-        "narHash": "sha256-byR44QKsQyuksDlyyw3CEtKL4B8nzNT/CG27iemWuGw=",
+        "lastModified": 1797957960,
+        "narHash": "sha256-AJeNLhwBZwtWiCTpXFnDTdWdGHphUb3MEIeB3qRanVw=",
         "owner": "Luvrok",
         "repo": "ccusage-dashboard",
-        "rev": "cb84625a8801ec674427d43cfe7a5114081feec2",
+        "rev": "12b843e619f682fb403247a9a5206790b2bfc10a",
         "type": "github"
       },
       "original": {
