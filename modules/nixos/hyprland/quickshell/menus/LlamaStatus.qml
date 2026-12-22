@@ -82,11 +82,12 @@ Menu {
     readonly property bool working: eng.phase === "prefill" || eng.phase === "decode" || eng.phase === "loading"
 
     // a vision model whose projector runs on the cpu (--no-mmproj-offload)
-    // spends a slow prefill (~7 t/s) encoding the image; text prefill on its
-    // target stays fast. the first log line waits for the first chunk, so a
-    // tps-less prefill is called the image only after a few seconds. a gpu
-    // projector is too fast to tell from text prefill without a patch
-    readonly property bool visionCandidate: eng.phase === "prefill" && !!eng.visionCpu && eng.prefillTps < 30
+    // spends a slow prefill (~7 t/s) encoding the image while the gpu stays
+    // idle; text prefill on its target is fast and keeps the gpu busy. the
+    // first log line waits for the first chunk, so a tps-less prefill is
+    // called the image only after a couple of seconds. a gpu projector is
+    // too fast to tell from text prefill without a patch
+    readonly property bool visionCandidate: eng.phase === "prefill" && !!eng.visionCpu && eng.prefillTps < 30 && eng.gpuBusy < 30
     property bool visionSettled: false
     readonly property bool visionActive: visionCandidate && (eng.prefillTps > 0 || visionSettled)
 
@@ -94,7 +95,7 @@ Menu {
         visionSettled = false
 
     Timer {
-        interval: 3500
+        interval: 2000
         repeat: false
         running: menu.visionCandidate && menu.eng.prefillTps <= 0
         onTriggered: menu.visionSettled = true
@@ -190,6 +191,7 @@ Menu {
         property bool indeterminate: false
 
         implicitHeight: 68
+        clip: true
         color: live ? Qt.rgba(Theme.selBg.r, Theme.selBg.g, Theme.selBg.b, 0.06) : "transparent"
         border.width: 1
         border.color: live ? Theme.border : Theme.line
@@ -293,8 +295,8 @@ Menu {
                 loops: Animation.Infinite
                 from: -runner.width
                 to: tile.width
-                duration: 1300
-                easing.type: Easing.InOutSine
+                duration: 1500
+                easing.type: Easing.Linear
             }
         }
     }
@@ -367,9 +369,8 @@ Menu {
                     width: (parent.width - parent.spacing) / 2
                     label: menu.visionActive ? "vision" : "prefill"
                     live: menu.eng.phase === "prefill"
-                    value: menu.visionActive ? "cpu" : `${Math.round(menu.eng.prefillTps)}`
-                    unit: menu.visionActive ? "" : "t/s"
-                    sub: menu.visionActive ? (menu.eng.prefillTps > 0 ? `${Math.round(menu.eng.prefillTps)} t/s` : "analyzing") : menu.eng.phase === "prefill" ? `${Math.round(menu.eng.prefillPct * 100)}%` : menu.last(menu.eng.lastPromptTps, 0)
+                    value: `${Math.round(menu.eng.prefillTps)}`
+                    sub: menu.visionActive ? "cpu" : menu.eng.phase === "prefill" ? `${Math.round(menu.eng.prefillPct * 100)}%` : menu.last(menu.eng.lastPromptTps, 0)
                     progress: menu.eng.phase === "prefill" && !menu.visionActive ? menu.eng.prefillPct : -1
                     indeterminate: menu.visionActive
                 }
