@@ -101,7 +101,7 @@ shell, lock and idle. `Features.qml` is generated at build time (jarvis off) and
 `proxychains-xray` config. The desktop overlay pins `mpv-config` (and
 `lazygit`, currently off until the flake's go catches up) and adds the
 `ssh`/`ocr` wrappers from `desktop/overlays`. The run menu (`Run.qml`) focuses
-the app's window when it is on another tag or a hidden tag, and starts the
+the app's window when it has one, on any tag or a hidden tag, and starts the
 command detached otherwise; background apps whose desktop entry re-activates
 them (`element`, `steam`) open their window on that second start.
 

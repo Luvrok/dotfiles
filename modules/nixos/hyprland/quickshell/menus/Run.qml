@@ -8,10 +8,10 @@ import qs
 // in PATH like rofi-menu, that's thousands on nixos), the ones run before
 // on top, most used first. ~/.local/share/hypr-run holds "count<tab>id".
 // enter with no match runs the typed text as a command, one that ends
-// with ; runs in a terminal. an app whose window is on another tag or a
-// hidden tag brings that window back; otherwise the command runs detached,
-// and a background single-instance app (element, steam) restores its window
-// on that second start. tab turns on xray: the app or the command runs
+// with ; runs in a terminal. an app with a window brings it forward, on any
+// tag or a hidden tag; otherwise the command runs detached, and a background
+// single-instance app (element, steam) restores its window on that second
+// start. tab turns on xray: the app or the command runs
 // through it (scripts/proxied: --proxy-server for chromium and electron,
 // proxychains-ng and the *_proxy vars for the rest)
 Menu {
@@ -55,9 +55,9 @@ Menu {
         return xray ? ["bash", Quickshell.shellPath("scripts/proxied"), ...command] : command;
     }
 
-    // the entry's window on another tag or a hidden tag, most recently
-    // focused first. the desktop entry id or startup class is the app
-    // window class, or hyprland's heuristic resolves it
+    // the entry's most recently focused window, on any tag or a hidden tag.
+    // the desktop entry id or startup class is the app window class, or
+    // hyprland's heuristic resolves it
     function background(entry) {
         const ids = [entry.id.replace(/\.desktop$/, ""), entry.startupClass].filter(s => s !== "").map(s => s.toLowerCase());
         const cls = t => String(t.lastIpcObject?.class ?? t.wayland?.appId ?? "");
@@ -65,8 +65,7 @@ Menu {
             const c = cls(t);
             return c !== "" && (ids.includes(c.toLowerCase()) || DesktopEntries.heuristicLookup(c)?.id === entry.id);
         };
-        const focused = Hyprland.focusedWorkspace?.id;
-        const list = Hyprland.toplevels.values.filter(t => t.workspace && t.workspace.id !== focused && own(t));
+        const list = Hyprland.toplevels.values.filter(t => t.workspace && own(t));
         list.sort((a, b) => (a.lastIpcObject?.focusHistoryID ?? 999) - (b.lastIpcObject?.focusHistoryID ?? 999));
         return list[0] ?? null;
     }
