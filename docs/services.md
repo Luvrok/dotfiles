@@ -162,8 +162,10 @@ filter include and bind-mounted into the container with `des_key`.
   PHP `realpath()` resolves `index.php` and `updatedb.sh` back to the main
   package without the plugin); the same override appends a small CSS rule to
   the Elastic skin (`styles.min.css` and `styles.less`) that hides the status
-  dot on read messages, keeping it for unread, replied and forwarded rows.
-  `roundcube-setup` runs the plugin setup in
+  dot on read messages, keeping it for unread, replied and forwarded rows, and
+  replaces Roundcube's `filemtime` asset cache buster with `sha1_file` because
+  Nix store mtimes are always 1 (`?s=1` would stay cached for a week across
+  rebuilds). `roundcube-setup` runs the plugin setup in
   `ExecStartPost`: `psql` applies `postgres.initial.sql` when table
   `ident_switch` is absent, then `updatedb.sh --package=ident_switch` runs
   migrations. Dovecot listens only on loopback port 1143 so it bypasses the

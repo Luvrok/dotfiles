@@ -204,6 +204,8 @@ let
         # main output instead so both the web app and updatedb.sh see it.
         # Elastic draws a status dot for every message; keep the unread,
         # replied and forwarded markers but hide the dot on read rows.
+        # Nix store mtimes are all 1, so Roundcube's ?s=mtime cache buster
+        # never changes; use content hashes so browser caches update.
         package = pkgs.roundcube.overrideAttrs (old: {
           installPhase = (old.installPhase or "") + ''
             cp -r ${identSwitchPlugin}/plugins/ident_switch $out/plugins/ident_switch
@@ -218,6 +220,10 @@ let
                 visibility: hidden;
             }
             EOF
+            chmod u+w $out/program/include/rcmail_output_html.php
+            substituteInPlace $out/program/include/rcmail_output_html.php \
+              --replace-fail '@filemtime(RCUBE_INSTALL_PATH . $minified_file)' '@sha1_file(RCUBE_INSTALL_PATH . $minified_file)' \
+              --replace-fail '@filemtime(RCUBE_INSTALL_PATH . $file)' '@sha1_file(RCUBE_INSTALL_PATH . $file)'
           '';
         });
         hostName = "mail.vxrnt.ru";
