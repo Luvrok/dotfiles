@@ -67,8 +67,12 @@ them. Never store secrets in the vault.
   `source_check` from pi-web-access. They try the local SearXNG first, then
   keyless providers. Use `provider: "searxng"` for sensitive queries. Never
   `searxng_search` or the built-in websearch.
-- Library docs: the `docs` skill first (`mcp__docs__*`, then
-  `mcp__context7__*`), web search after.
+- Library docs: the `mcp__docs__*` tools index docs on this machine:
+  @DOCS_MCP_LIBRARIES@. For anything about a listed library — API, option,
+  flag, error, config — search it first with `mcp__docs__search_docs`
+  (`mcp__docs__read_page` for a cut passage; skill `docs`) before
+  `mcp__context7__*` or web search. Only a library not listed, or nothing
+  useful in the index, goes to `mcp__context7__*`, then web search.
 - The user's notes: the `notes` skill (`mcp__notes__*`), `obsidian` to write or
   change them. Anki cards: `mcp__anki__*` only when Anki is open and the
   `learning` skill says so.

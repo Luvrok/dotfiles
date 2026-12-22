@@ -1,5 +1,6 @@
 {
   config,
+  osConfig,
   pkgs,
   lib,
   ...
@@ -9,6 +10,18 @@ let
   # xray; loopback stays direct
   proxy = "http://127.0.0.1:10808";
   noProxy = "localhost,127.0.0.1,::1";
+
+  # the local docs-mcp libraries, generated from sources.nix so every session
+  # knows what the docs index covers before it reaches for web search
+  docsLibraries = osConfig.dotfiles.docs-mcp.libraries or [ ];
+  agentsMd = pkgs.writeText "pi-AGENTS.md" (
+    lib.replaceStrings
+      [ "@DOCS_MCP_LIBRARIES@" ]
+      [
+        (if docsLibraries == [ ] then "none on this host" else lib.concatStringsSep ", " docsLibraries)
+      ]
+      (builtins.readFile ./AGENTS.md)
+  );
 
   # npm prefix outside the read-only store and node for packages, no overlay so useGlobalPkgs works
   pi = pkgs.symlinkJoin {
@@ -48,7 +61,7 @@ in
   # settings.json are pinned: extensions run with the user's rights
   home.file = {
     ".pi/agent/models.json".source = ./models.json;
-    ".pi/agent/AGENTS.md".source = ./AGENTS.md;
+    ".pi/agent/AGENTS.md".source = agentsMd;
     ".pi/web-search.json".source = ./web-search.json;
     ".pi/agent/extensions/pi-permission-system/config.json".source =
       ./extensions/pi-permission-system/config.json;

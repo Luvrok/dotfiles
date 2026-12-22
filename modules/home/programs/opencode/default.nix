@@ -70,6 +70,18 @@ let
     context7.headers.CONTEXT7_API_KEY = "{file:${keys."opencode/context7".path}}";
   };
 
+  # the local docs-mcp libraries, generated from sources.nix so every session
+  # knows what the docs index covers before it reaches for web search
+  docsLibraries = osConfig.dotfiles.docs-mcp.libraries or [ ];
+  agentsMd = pkgs.writeText "opencode-AGENTS.md" (
+    lib.replaceStrings
+      [ "@DOCS_MCP_LIBRARIES@" ]
+      [
+        (if docsLibraries == [ ] then "none on this host" else lib.concatStringsSep ", " docsLibraries)
+      ]
+      (builtins.readFile ./AGENTS.md)
+  );
+
   # jq, not toJSON: nix sorts the keys, the permission rules are last-match-wins.
   # the keys go next to the provider opencode.json has (llama-swap), a
   # provider in both gets both
@@ -116,7 +128,7 @@ in
     "opencode/skills/electron-app".source = ./skills/electron-app;
     "opencode/skills/web-diagrams".source = ./skills/web-diagrams;
     "opencode/skills/impeccable".source = ./skills/impeccable;
-    "opencode/AGENTS.md".source = ./AGENTS.md;
+    "opencode/AGENTS.md".source = agentsMd;
     "opencode/commands".source = ./commands;
     # a notification when a permission rule says "ask"
     "opencode/plugins/notify.js".source = ./notify.js;

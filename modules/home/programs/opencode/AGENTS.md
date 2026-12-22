@@ -19,7 +19,7 @@
 ## Tools
 
 - Web search: the `searxng_web_search` MCP tool (page text via `web_url_read`), by the rules below. Never `searxng_search` or the built-in websearch.
-- Library docs: the `docs` skill first (the local index, then the `context7_*` tools), web search after.
+- Library docs: the `docs` MCP server indexes docs on this machine: @DOCS_MCP_LIBRARIES@. For anything about a listed library — API, option, flag, error, config — search it first with `docs_search_docs` (`docs_read_page` for a cut passage; skill `docs`) before `context7_*` or web search. Only a library not listed, or nothing useful in the index, goes to `context7_*`, then web search.
 - The user's Obsidian notes: the `notes` skill to find and answer from them, the `obsidian` skill to write or change them.
 - Animation in EffectCraft: the `effectcraft-motion` skill before keying anything, and the `effectcraft` MCP tools to run it.
 - Images: the `qwen-generate` skill, it runs the local Qwen model on this machine for a picture from text or from a reference photo.

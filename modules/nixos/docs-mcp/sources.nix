@@ -1,8 +1,9 @@
 # docs that nix keeps in the docs-mcp index, by where they come from. no
 # crawl patterns: each kind is a page list someone already made. a changed
 # entry is scraped again from scratch, a removed one leaves the index,
-# libraries added by hand stay. the docs skill (modules/home/programs/pi) lists these
-# names, so a model knows what's there
+# libraries added by hand stay. the names are injected into the global
+# AGENTS.md of opencode and pi (modules/home/programs), so a model knows
+# what's there before it searches the web
 { pkgs, config }:
 {
   # curated pages from devdocs.io, slug as in https://devdocs.io/docs.json

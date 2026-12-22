@@ -61,8 +61,11 @@ require using it for Nix lookups and option/package verification. Opencode
 keeps the `searxng` MCP server; pi uses the configured pi-web-access tools,
 which try the local SearXNG first. `mcp-searxng` reads blocked pages through
 the local FlareSolverr; the search engines themselves still go through the
-proxy. `anki` is the AnkiMCP addon's local HTTP server; Anki must be open. The
-opencode config is a store file, read-only: edit
+proxy. `anki` is the AnkiMCP addon's local HTTP server; Anki must be open.
+The `docs-mcp` library names are generated from
+`modules/nixos/docs-mcp/sources.nix` into both agents' global `AGENTS.md`, so
+every session sees what the local docs index covers before it searches the
+web. The opencode config is a store file, read-only: edit
 `modules/home/programs/opencode/opencode.json` and the module, never the
 installed copy. Its permission table denies reading `~/.ssh`, `~/.gnupg`, sops
 paths and `/run/secrets`; external paths are denied except the allow list
