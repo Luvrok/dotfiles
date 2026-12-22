@@ -72,6 +72,7 @@
       # chunked-reference is the per-topic source, bundled copies repeat it
       include = [ "**/chunked-reference/*.md" ];
     };
+    anki = "https://github.com/ankitects/anki-manual/tree/main/src";
     llama-swap = {
       url = "https://github.com/mostlygeek/llama-swap/tree/main/docs";
       # the whole config reference is this one file
