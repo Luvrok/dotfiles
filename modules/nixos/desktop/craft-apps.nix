@@ -63,20 +63,20 @@ in
 {
   photocraft = craftApp {
     pname = "photocraft";
-    version = "0.23.1";
-    hash = "sha256-BXR7PlJ+HgoMHeOZcDYc84yPyn6NPjYB7yCC+w5t0X8=";
+    version = "0.24.6";
+    hash = "sha256-mXFV5sDu7IS5ABH10uQJQU1zC55i3BeyA/+xjty4mfo=";
   };
 
   vectorcraft = craftApp {
     pname = "vectorcraft";
-    version = "0.25.2";
-    hash = "sha256-KiDo2H95zOlrJtHt7z5e70Sq+lpoe120KXXdRGXc5Tk=";
+    version = "0.27.0";
+    hash = "sha256-H5nN5jWGRkmxZkAFke9amK8WF6h5ZmtahfNZsJD8XyU=";
   };
 
   wordcraft = craftApp {
     pname = "wordcraft";
-    version = "0.20.0";
-    hash = "sha256-wcf4dK1rTNz/xiAU6vRPfwtYKWPZamzcNYhsxFzCB0E=";
+    version = "0.21.0";
+    hash = "sha256-yu6rLrOOsom1VmcMVl95K62Y/+WH26BF96fCgeEH+GM=";
   };
 
   gridcraft = craftApp {
@@ -105,19 +105,19 @@ in
 
   effectcraft = craftApp {
     pname = "effectcraft";
-    version = "0.26.0";
-    hash = "sha256-NLs6oo4HrZEGUTN7VkiNjyMeXo/GQ9pmeCeeZgeyXos=";
+    version = "0.27.0";
+    hash = "sha256-ajPzkvx0x/f+nGyUNvZ3PGAr/P0fnZdBHaKllKYesBc=";
   };
 
   figcraft = craftApp {
     pname = "figcraft";
-    version = "0.19.0";
-    hash = "sha256-O/VnzbN2zKAq2BP+ewu3Vk4tFOuU/6n4f+1YjnkdW1E=";
+    version = "0.21.0";
+    hash = "sha256-y7pC5vkXPGjnbbv7weoI4L6XNhkbh2NTrjnpbg5EHic=";
   };
 
   filmcraft = craftApp {
     pname = "filmcraft";
-    version = "0.21.0";
-    hash = "sha256-NHm1QTJfDOtjU6gyKvhbbk8U/gNfMiGQkG+NPPijuaU=";
+    version = "0.21.1";
+    hash = "sha256-AuSsC2PWfKqpQb3rrGlAhjnc0kiZXxoZ1SW2u8kMkcg=";
   };
 }
