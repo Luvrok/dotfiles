@@ -92,8 +92,8 @@ them. Never store secrets in the vault.
 - Exact facts in notes (dates, places, numbers, names): the `facts` skill;
   run its script, never answer from memory.
 - Mental health terms and emotional support: the `psychologist` skill;
-  run its `psy_facts.py` lookup before explaining a term, never diagnose or
-  save the talk to memory.
+  run its `psy_facts.py` lookup before explaining a term, never diagnose;
+  keep the talk only in `memory/psychologist/`.
 
 ## Safety
 

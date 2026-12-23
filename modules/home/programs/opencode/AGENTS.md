@@ -29,7 +29,7 @@
 - Any other visual (screen, slide, poster, logo, mockup): the `craft-design` skill before the first shape.
 - Thorough research with a cited report: the `deep-research` skill, only when the user asks for it.
 - Exact facts in notes (dates, places, numbers, names): the `facts` skill; run its script, never answer from memory.
-- Mental health terms and emotional support: the `psychologist` skill; run its `psy_facts.py` lookup before explaining a term, never diagnose or save the talk to memory.
+- Mental health terms and emotional support: the `psychologist` skill; run its `psy_facts.py` lookup before explaining a term, never diagnose; keep the talk only in `memory/psychologist/`.
 - Something is broken and the cause is not obvious: the `debugging` skill before any fix.
 - Before saying something is done, fixed or working: the `verify` skill.
 - A new feature or a change across several files: the `plan` skill first.
