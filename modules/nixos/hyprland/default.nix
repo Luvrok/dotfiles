@@ -131,6 +131,21 @@ in
       (writers.writePython3Bin "hypr-savefile" {
         libraries = [ python3Packages.jeepney ];
       } (builtins.readFile ./quickshell/scripts/savefile))
+      # the keymap menu's legends (Keymap.qml): the iris via keymap over raw
+      # hid, and xkb keysyms from hyprland's current layouts
+      (writeShellApplication {
+        name = "hypr-keymap";
+        runtimeInputs = [
+          (python3.withPackages (ps: [
+            ps.hid
+            ps.xkbcommon
+          ]))
+          config.programs.hyprland.package
+        ];
+        text = ''
+          exec python3 ${./quickshell/scripts/keymap} "$@"
+        '';
+      })
       # pinentry for gpg-agent, the same menu. modules/home/programs/gpg.nix picks it
       # while quickshell runs
       (writeShellApplication {

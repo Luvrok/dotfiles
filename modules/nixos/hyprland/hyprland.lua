@@ -508,6 +508,8 @@ hl.bind(mod .. " + a", qs("menu open tools"))
 hl.bind(mod .. " + x", qs("menu open windows"))
 -- the keys of hyprland, librewolf and nvim (quickshell/keys.conf)
 hl.bind(mod .. " + slash", qs("menu open keys"))
+-- the split keyboard's via keymap in the current layouts (quickshell/Keymap.qml)
+hl.bind(mod .. " + apostrophe", qs("menu open keymap"))
 -- jarvis, the voice assistant: the menu doesn't listen until r
 hl.bind(mod .. " + CTRL + j", qs("menu open jarvis"))
 hl.bind(mod .. " + SHIFT + n", qs("notifications close"))

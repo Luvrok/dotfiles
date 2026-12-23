@@ -87,7 +87,8 @@ ShellRoot {
         vpn: true,
         windows: true,
         jarvis: true,
-        keys: true
+        keys: true,
+        keymap: true
     })
 
     function known(name) {
@@ -565,6 +566,15 @@ ShellRoot {
             screen: shell.menuScreen
             parentMenu: shell.menuParent
             onDone: shell.close("keys")
+            onGoTo: name => shell.swap(name)
+        }
+    }
+    LazyLoader {
+        active: shell.menu === "keymap"
+        Keymap {
+            screen: shell.menuScreen
+            parentMenu: shell.menuParent
+            onDone: shell.close("keymap")
             onGoTo: name => shell.swap(name)
         }
     }

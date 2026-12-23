@@ -274,13 +274,21 @@ PanelWindow {
             }
             Sep {}
 
-            // keyboard: left click switches. no leading space: the sep before
-            // it already pads, and the row has its own left padding
+            // keyboard: left click switches, right click opens the keymap.
+            // no leading space: the sep before it already pads, and the row
+            // has its own left padding
             Label {
                 text: `[${Hypr.layout}]`
                 MouseArea {
                     anchors.fill: parent
-                    onClicked: Quickshell.execDetached(["hyprctl", "switchxkblayout", "current", "next"])
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: e => {
+                        if (e.button === Qt.RightButton)
+                            bar.openMenu("keymap");
+                        else
+                            Quickshell.execDetached(["hyprctl", "switchxkblayout", "current", "next"]);
+                    }
                 }
             }
             Sep {}

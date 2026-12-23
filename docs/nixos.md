@@ -97,8 +97,9 @@ QML shell/menus/widgets in `quickshell/`, helper scripts in
 `quickshell/scripts/`, keybind pages in `keys.conf`. `hyprland.lua` starts the
 shell, lock and idle. `Features.qml` is generated at build time (jarvis off) and
 `keys.conf` has jarvis's line removed. The desktop has `hypr-askpass`,
-`hypr-dmenu`, `hypr-pinentry`, `wall-*`, screenshot/record and the
-`proxychains-xray` config. The desktop overlay pins `mpv-config` (and
+`hypr-dmenu`, `hypr-pinentry`, `hypr-keymap` (the keymap menu's VIA raw HID
+and XKB legends), `wall-*`, screenshot/record and the `proxychains-xray`
+config. The desktop overlay pins `mpv-config` (and
 `lazygit`, currently off until the flake's go catches up) and adds the
 `ssh`/`ocr` wrappers from `desktop/overlays`. The run menu (`Run.qml`) focuses
 the app's window when it has one, on any tag or a hidden tag, and starts the
@@ -172,6 +173,15 @@ Host-specific pieces:
   Mono Nerd Font) is fixed at build time in `modules/nixos/appearance`, with
   no state links or runtime apply scripts. the removed menu/theme code is
   archived outside git under `archive/theme-font-menus/`.
+- the keymap menu (`mod+apostrophe`, right click on the bar's `[EN]`/`[RU]`):
+  `Keymap.qml` runs `hypr-keymap` once on open. the helper reads the dynamic
+  VIA keymap over raw HID (`usage_page 0xFF60`) for the 56
+  `keebio/iris_ce/rev1` matrix positions and compiles the main keyboard's
+  `hyprctl -j devices` RMLVO (`us,ru`) with libxkbcommon for the EN/RU
+  legends. all-transparent layers are skipped. `SP_1`/`SP_2` are
+  `QK_TRI_LAYER_LOWER`/`QK_TRI_LAYER_UPPER` (`0x7C77`/`0x7C78`); where they
+  are `KC_TRNS` on another layer the base layer's layer key stays visible.
+  the YAMLs in `modules/nixos/qmk/` are only for keymap-drawer, not this menu.
 - askpass/pinentry/dmenu serialize concurrent callers with flock in a
   private runtime dir (`$XDG_RUNTIME_DIR`, else `/run/user/$(id -u)`)
   because the QML IPC signals carry no request id; a killed

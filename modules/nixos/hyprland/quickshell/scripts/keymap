@@ -1,0 +1,230 @@
+#!/usr/bin/env python3
+# read the iris ce via keymap over raw hid and print the legends for the
+# keymap menu (Keymap.qml): one key list per layer and xkb layout group
+import json
+import subprocess
+import sys
+
+import hid
+from xkbcommon import xkb
+
+# matrix (row, col) of the 56 keys in qmk info.json layout order
+MATRIX = [
+    (0, 0), (0, 1), (0, 2), (0, 3), (0, 4), (0, 5),
+    (5, 5), (5, 4), (5, 3), (5, 2), (5, 1), (5, 0),
+    (1, 0), (1, 1), (1, 2), (1, 3), (1, 4), (1, 5),
+    (6, 5), (6, 4), (6, 3), (6, 2), (6, 1), (6, 0),
+    (2, 0), (2, 1), (2, 2), (2, 3), (2, 4), (2, 5),
+    (7, 5), (7, 4), (7, 3), (7, 2), (7, 1), (7, 0),
+    (3, 0), (3, 1), (3, 2), (3, 3), (3, 4), (3, 5),
+    (4, 5), (9, 5),
+    (8, 5), (8, 4), (8, 3), (8, 2), (8, 1), (8, 0),
+    (4, 2), (4, 3), (4, 4), (9, 4), (9, 3), (9, 2),
+]
+
+# qmk basic keycodes that xkb prints as characters: qmk -> xkb keycode
+LETTERS = [38, 56, 54, 40, 26, 41, 42, 43, 31, 44, 45, 46,
+           32, 57, 47, 33, 24, 27, 39, 28, 30, 55, 25, 53, 29, 52]
+XKB_CODES = {0x04 + i: k for i, k in enumerate(LETTERS)}
+XKB_CODES.update({0x1E + i: 10 + i for i in range(10)})
+XKB_CODES.update({
+    0x2D: 20, 0x2E: 21, 0x2F: 34, 0x30: 35, 0x31: 51, 0x32: 94,
+    0x33: 47, 0x34: 48, 0x35: 49, 0x36: 59, 0x37: 60, 0x38: 61,
+    0x64: 94,
+})
+
+ARROWS = {0x4F: "→", 0x50: "←", 0x51: "↓", 0x52: "↑"}
+
+NAMES = {
+    0x28: "ENTER", 0x29: "ESC", 0x2A: "BACK SPACE", 0x2B: "TAB",
+    0x2C: "SPACE", 0x39: "CAPS", 0x46: "PSCR", 0x47: "SCRL",
+    0x48: "PAUSE", 0x49: "INS", 0x4A: "HOME", 0x4B: "PGUP",
+    0x4C: "DEL", 0x4D: "END", 0x4E: "PGDN", 0x53: "NUM",
+    0x54: "P/", 0x55: "P*", 0x56: "P-", 0x57: "P+", 0x58: "PENT",
+    0x62: "P0", 0x63: "P.", 0x65: "MENU", 0x66: "PWR", 0x67: "P=",
+    0x7F: "MUTE", 0x80: "VOLU", 0x81: "VOLD",
+    0xA5: "PWR", 0xA6: "SLEEP", 0xA7: "WAKE", 0xA8: "MUTE",
+    0xA9: "VOLU", 0xAA: "VOLD", 0xAB: "NEXT", 0xAC: "PREV",
+    0xAD: "STOP", 0xAE: "PLAY", 0xAF: "MEDIA", 0xB0: "EJECT",
+    0xBD: "BRIU", 0xBE: "BRD",
+}
+NAMES.update({0x3A + i: f"F{i + 1}" for i in range(12)})
+NAMES.update({0x59 + i: f"P{i + 1}" for i in range(9)})
+NAMES.update({0x68 + i: f"F{i + 13}" for i in range(12)})
+NAMES.update({0xE0 + i: n for i, n in enumerate([
+    "LEFT CTRL", "LEFT SHIFT", "LEFT ALT", "WIN",
+    "RIGHT CTRL", "RIGHT SHIFT", "RIGHT ALT", "RIGHT WIN",
+])})
+
+
+def layer_name(i):
+    return {0: "base", 1: "sp_1", 2: "sp_2"}.get(i, f"l{i}")
+
+
+def keymap_text(keymap, keycode, group, level):
+    if not (keymap.min_keycode() <= keycode <= keymap.max_keycode()):
+        return ""
+    if level >= keymap.num_levels_for_key(keycode, group):
+        return ""
+    syms = keymap.key_get_syms_by_level(keycode, group, level)
+    return (xkb.keysym_to_string(syms[0]) if syms else None) or ""
+
+
+def basic(code, group, keymap):
+    if code in ARROWS:
+        return {"kind": "char", "main": ARROWS[code]}
+    if code in NAMES:
+        return {"kind": "mod", "main": NAMES[code]}
+    if code in XKB_CODES:
+        kc = XKB_CODES[code]
+        main = keymap_text(keymap, kc, group, 0)
+        if main:
+            out = {"kind": "char", "main": main}
+            shift = keymap_text(keymap, kc, group, 1)
+            if shift and shift != main:
+                out["shift"] = shift
+            return out
+    return None
+
+
+def hex_key(code):
+    return {"kind": "mod", "main": f"0x{code:04X}"}
+
+
+def layer_key(label, target, available):
+    out = {"kind": "layer", "main": label}
+    if target in available:
+        out["target"] = available[target]
+    return out
+
+
+def decode(code, group, keymap, available):
+    if code == 0x0000:
+        return {"kind": "blank", "main": ""}
+    if code == 0x0001:
+        return {"kind": "trans", "main": "▽"}
+    if code <= 0x00FF:
+        return basic(code, group, keymap) or hex_key(code)
+    if code == 0x7C77:
+        return layer_key("SP_1", 1, available)
+    if code == 0x7C78:
+        return layer_key("SP_2", 2, available)
+    if 0x7700 <= code <= 0x777F:
+        return {"kind": "mod", "main": f"M({code - 0x7700})"}
+    # mods (0x01xx) and mod-tap (0x2xxx): mods in bits 8..12, key in bits 0..7
+    if 0x0100 <= code <= 0x3FFF:
+        mods = (code >> 8) & 0x1F
+        key = basic(code & 0xFF, group, keymap)
+        if key is None:
+            return hex_key(code)
+        if mods & 0x02 and key["kind"] == "char":
+            return {"kind": "char", "main": key.get("shift") or key["main"]}
+        return key
+    if 0x4000 <= code <= 0x4FFF:
+        layer = (code >> 8) & 0x0F
+        tap = basic(code & 0xFF, group, keymap) or hex_key(code)
+        return {"kind": tap["kind"], "main": tap["main"], "shift": layer_name(layer)}
+    if 0x5000 <= code <= 0x51FF:
+        return layer_key(f"LM{(code >> 5) & 0x0F}", (code >> 5) & 0x0F, available)
+    if 0x5200 <= code <= 0x52FF:
+        for start, op in ((0x5200, "TO"), (0x5220, "MO"), (0x5240, "DF"),
+                          (0x5260, "TG"), (0x5280, "OSL"), (0x52C0, "TT"),
+                          (0x52E0, "PDF")):
+            if start <= code <= start + 0x1F:
+                return layer_key(f"{op}{code & 0x1F}", code & 0x1F, available)
+        return hex_key(code)
+    if code == 0x7C79:
+        return {"kind": "mod", "main": "REPEAT"}
+    if code == 0x7C7A:
+        return {"kind": "mod", "main": "ALT REPEAT"}
+    return hex_key(code)
+
+
+def rmlvo():
+    kb = {}
+    try:
+        out = subprocess.check_output(
+            ["hyprctl", "-j", "devices"], text=True, stderr=subprocess.DEVNULL, timeout=3
+        )
+        kbs = json.loads(out).get("keyboards") or []
+        kb = next((k for k in kbs if k.get("main")), None) or (kbs[0] if kbs else {})
+    except Exception:
+        pass
+    names = {k: kb.get(k) or "" for k in ("rules", "model", "layout", "variant", "options")}
+    if not names["layout"]:
+        names["layout"] = "us"
+    return names
+
+
+def via_cmd(dev, *args):
+    packet = bytes([0x00, *args]).ljust(33, b"\x00")
+    dev.write(packet)
+    reply = dev.read(32, timeout=1000)
+    if len(reply) < 6:
+        raise RuntimeError("short via reply")
+    return reply
+
+
+def read_layers():
+    for info in hid.enumerate():
+        if info.get("usage_page") != 0xFF60:
+            continue
+        try:
+            dev = hid.Device(path=info["path"])
+        except OSError:
+            continue
+        try:
+            count = via_cmd(dev, 0x11)[1]
+            if count < 1 or count > 32:
+                raise RuntimeError(f"bad layer count {count}")
+            raw = []
+            for layer in range(count):
+                raw.append([
+                    (r[4] << 8) | r[5]
+                    for r in (via_cmd(dev, 0x04, layer, row, col) for row, col in MATRIX)
+                ])
+            return raw
+        finally:
+            dev.close()
+    raise RuntimeError("no via raw hid interface")
+
+
+def main():
+    try:
+        raw = read_layers()
+        names = rmlvo()
+        ctx = xkb.Context(no_environment_names=True)
+        keymap = ctx.keymap_new_from_names(**names)
+        num_layouts = keymap.num_layouts()
+        codes = [c.strip() for c in names["layout"].split(",") if c.strip()]
+        labels = []
+        for g in range(num_layouts):
+            code = codes[g].lower() if g < len(codes) else ""
+            labels.append({"us": "EN", "ru": "RU"}.get(code, code.upper() or f"G{g + 1}"))
+        available = {
+            i: layer_name(i) for i in range(len(raw))
+            if any(k != 0x0001 for k in raw[i])
+        }
+        base = raw[0]
+        layers = []
+        for i in available:
+            groups = []
+            for g in range(num_layouts):
+                keys = []
+                for pos in range(len(MATRIX)):
+                    code = raw[i][pos]
+                    # transparency on the tri-layer keys keeps SP_1/SP_2 visible
+                    if code == 0x0001 and base[pos] in (0x7C77, 0x7C78):
+                        code = base[pos]
+                    keys.append(decode(code, g, keymap, available))
+                groups.append(keys)
+            layers.append({"name": available[i], "groups": groups})
+        print(json.dumps({"layouts": labels, "layers": layers}, ensure_ascii=False, separators=(",", ":")))
+        return 0
+    except Exception as e:
+        print(f"hypr-keymap: {e}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
