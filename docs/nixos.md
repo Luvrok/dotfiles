@@ -111,8 +111,9 @@ Other shared modules:
   validated at build time from `config.yaml`; models/aliases/contexts live
   there. ROCm/Vulkan choice and the iGPU hiding are in `default.nix`.
 - `llama-swap/searxng.nix` — SearXNG on `127.0.0.1:11433`, outgoing through
-  xray `10808`; the agent web search tool. DuckDuckGo and Wikidata are removed:
-  both answer with a captcha or 403 through the proxy.
+  xray `10808`; the agent web search tool. Google CSE is the main engine;
+  Mwmbl, Mojeek and Seznam are enabled as fallbacks, while Brave, DuckDuckGo,
+  Wikidata and Wikipedia are removed (see Gotchas).
 - `docs-mcp` — docs index container, MCP on `127.0.0.1:6280`, embeddings from
   llama-swap, sources in `sources.nix`. Both agents' global rules require
   `list_libraries` before web search, then `search_docs` for a listed library.
@@ -160,6 +161,13 @@ Host-specific pieces:
   unloaded), run the sync on `llama-embed-gpu` (`:5801`), then resume. A
   check every 15 min marks a button orange. A just-written note is read by
   path. The notes library excludes `memory/`, `_meta`, templates.
+- SearXNG engines: `outgoing.request_timeout = 8.0`, since the default 3 s
+  leaves too little for the xray hop (`extra_proxy_timeout` only applies to
+  Tor). Brave is removed because it answers 429 through the exit and now wraps
+  each result url in a `/go/v1` token only its own frontend resolves;
+  DuckDuckGo variants, Wikidata and Wikipedia are removed (captcha, 403, 429).
+  Mwmbl, Mojeek and Seznam ship disabled or inactive and are enabled so a
+  Google CSE 429 on the exit still leaves real results.
 - the shell has no theme or font menus: the look (gruvbox dark, JetBrains
   Mono Nerd Font) is fixed at build time in `modules/nixos/appearance`, with
   no state links or runtime apply scripts. the removed menu/theme code is
