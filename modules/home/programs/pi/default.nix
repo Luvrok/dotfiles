@@ -75,6 +75,7 @@ in
     ".pi/agent/skills/memory".source = ../opencode/skills/memory;
     ".pi/agent/skills/plan".source = ../opencode/skills/plan;
     ".pi/agent/skills/facts".source = ../opencode/skills/facts;
+    ".pi/agent/skills/psychologist".source = ../opencode/skills/psychologist;
     ".pi/agent/skills/verify".source = ../opencode/skills/verify;
     ".pi/agent/skills/wiki".source = ../opencode/skills/wiki;
   };

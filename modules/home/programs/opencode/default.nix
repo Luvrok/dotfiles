@@ -104,6 +104,7 @@ in
     "opencode/skills/debugging".source = ./skills/debugging;
     "opencode/skills/verify".source = ./skills/verify;
     "opencode/skills/facts".source = ./skills/facts;
+    "opencode/skills/psychologist".source = ./skills/psychologist;
     "opencode/skills/effectcraft-motion".source = ./skills/effectcraft-motion;
     "opencode/skills/craft-design".source = ./skills/craft-design;
     "opencode/skills/figcraft-design".source = ./skills/figcraft-design;

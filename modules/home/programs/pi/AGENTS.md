@@ -91,6 +91,9 @@ them. Never store secrets in the vault.
   wording: `letterboxd`.
 - Exact facts in notes (dates, places, numbers, names): the `facts` skill;
   run its script, never answer from memory.
+- Mental health terms and emotional support: the `psychologist` skill;
+  run its `psy_facts.py` lookup before explaining a term, never diagnose or
+  save the talk to memory.
 
 ## Safety
 
