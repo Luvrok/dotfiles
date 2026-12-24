@@ -453,16 +453,16 @@
     },
     "opencode": {
       "locked": {
-        "lastModified": 1797460341,
-        "narHash": "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=",
+        "lastModified": 1798109203,
+        "narHash": "sha256-mQwrjYPZ9j8FVUCOwfc7J0aiVSVoXGaLGx5T0ePzWtU=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
+        "rev": "fa018aba818b6cea21ee672720cce1fcb5156456",
         "type": "github"
       },
       "original": {
         "owner": "nixos",
-        "ref": "nixos-unstable",
+        "ref": "master",
         "repo": "nixpkgs",
         "type": "github"
       }

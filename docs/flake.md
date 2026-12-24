@@ -21,8 +21,9 @@ inputs, pins, overlays, package sets or upgrade commands.
   source's own `Cargo.lock` (no cargo hash to bump). Bump with
   `nix flake update rustingstrata-src`.
 - `opencode` — a separate nixpkgs snapshot for `opencode` and
-  `opencode-desktop`, overlaid as `pkgs.opencode*`. Bump with
-  `nix flake update opencode`.
+  `opencode-desktop`, overlaid as `pkgs.opencode*`. Follows `master`, not
+  `nixos-unstable`, because only those two packages come from it and the
+  channel lags behind merged PRs. Bump with `nix flake update opencode`.
 - `home-manager`, `disko`, `sops-nix`, `zapret-discord-youtube`, `textfoxy`,
   `voidsddm`, `lazygit`, `kodi`, `dispatch` (off), `chair-rental-bot`,
   `ccusage-dashboard` (its home-manager module runs the token dashboard user

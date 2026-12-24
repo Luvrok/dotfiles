@@ -74,8 +74,9 @@
 
     # opencode is the local agent zone. opencode gets its own nixpkgs
     # snapshot so it does not wait for the system nixpkgs; bump it with
-    # `nix flake update opencode`
-    opencode.url = "github:nixos/nixpkgs/nixos-unstable";
+    # `nix flake update opencode`. master, not nixos-unstable: only opencode
+    # and opencode-desktop are taken from it and the channel lags behind merges
+    opencode.url = "github:nixos/nixpkgs/master";
 
     # the token usage dashboard for opencode and pi (Luvrok/ccusage-dashboard).
     # its home-manager module is a user service in modules/home/services
