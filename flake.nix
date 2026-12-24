@@ -179,7 +179,17 @@
                 filmcraft
                 ;
               inherit (xrayPkgs) xray;
-              inherit (opencodePkgs) opencode opencode-desktop;
+              inherit (opencodePkgs) opencode;
+              # nixpkgs builds opencode-desktop without the browser engine
+              # sha256 trust pins (option_env! in browser-pane), so on linux
+              # configured() is false and the browser stays unsupported.
+              # hashes are engine 158.0.7-76; bump them with the opencode version
+              opencode-desktop = opencodePkgs.opencode-desktop.overrideAttrs (old: {
+                env = old.env // {
+                  OPENCODE_BROWSER_ENGINE_TRUST = "sha256:6105ec8794f4f1d6c1646642d737b054f9a3b420ad5b4ca73c4c6e343fa4ef6d";
+                  OPENCODE_BROWSER_CEF_TRUST = "sha256:ee19d19d4f5c6d23def5fd7f10172f4717e8cbbd84196ebdc5eaba1ddf1af5b1";
+                };
+              });
               inherit llama-cpp-vulkan llama-cpp-rocm;
               inherit (llamaPkgs) llama-swap;
               stable-diffusion-cpp = sdPkgs.stable-diffusion-cpp.override { vulkanSupport = true; };
