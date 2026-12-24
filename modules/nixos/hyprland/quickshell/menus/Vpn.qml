@@ -19,6 +19,11 @@ Menu {
             id: "finland",
             name: "finland",
             country: "finland"
+        },
+        {
+            id: "finland-hysteria",
+            name: "finland-hysteria",
+            country: "finland hy2"
         }
     ]
     property string activeProfile: ""

@@ -15,6 +15,10 @@ Both VPS run `services.xray` with `DynamicUser`, credentials via
 
 - Inbound `xhttp-in`: VLESS + REALITY + xhttp, listens `127.0.0.1:10443`.
   The public listener is nginx stream on `443`.
+- Mos-eisley only: inbound `hy2-in`, hysteria2 + TLS (self-signed cert,
+  pinned by the client) on UDP `39281` — a personal test exit for barnard's
+  `finland-hysteria` profile, one test user. The subscription module does
+  not read it (it renders only `xhttp-in` clients).
 - nginx stream reads SNI: the REALITY SNI goes to xray `10443`; every other SNI
   goes to the local TLS vhosts on `127.0.0.1:8443`. Unknown SNI goes to web, not
   xray: sending it to xray makes REALITY close the handshake, which is an
@@ -32,7 +36,9 @@ Both VPS run `services.xray` with `DynamicUser`, credentials via
 
 ## Routing and security invariants
 
-On `xhttp-in` (not on the jedha tunnel inbounds):
+On `xhttp-in` and mos-eisley `hy2-in` (not on the jedha tunnel inbounds):
+the `hy2-in` rules mirror the `xhttp-in` ones, so the test exit has the
+same DNS/block/direct behavior and cannot reach private destinations.
 
 - DNS (port 53) goes to `dns-out` (`127.0.0.1:5053`, dnscrypt).
 - Private/loopback/link-local/cloud-metadata destinations are blocked:
@@ -55,12 +61,14 @@ On `xhttp-in` (not on the jedha tunnel inbounds):
 
 ## Clients
 
-- Barnard: `hosts/barnard/xray.nix` has two conflicting services,
-  `xray-kessel` and `xray-finland`, each loading a full config from
+- Barnard: `hosts/barnard/xray.nix` has three conflicting services,
+  `xray-kessel`, `xray-finland` and the test `xray-finland-hysteria` (the
+  finland exit over hysteria2), each loading a full config from
   `secrets/barnard-xray.yaml`. The selected profile is in
   `/var/lib/xray/profile` (default `kessel`). Switch with
-  `systemctl start xray-profile@finland` (polkit allows barnard; no sudo);
-  the unit stops both and starts the chosen one. The mixed proxy is
+  `systemctl start xray-profile@finland` (polkit allows barnard; no sudo),
+  or pick a profile in the quickshell VPN menu; the unit stops the others
+  and starts the chosen one. The mixed proxy is
   `127.0.0.1:10808`; `xray-selected-restart` restarts the selected profile when
   its secret changes.
 - Jedha: `services.xray` loads `secrets/jedha.yaml`; its local mixed inbound on

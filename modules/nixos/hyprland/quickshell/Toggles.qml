@@ -5,7 +5,8 @@ import Quickshell
 import Quickshell.Io
 
 // what the switches menu turns on and off, and the bar shows while it's
-// on: vpn (xray-kessel/xray-finland, hosts/barnard/xray.nix), zapret,
+// on: vpn (xray-kessel/xray-finland/xray-finland-hysteria,
+// hosts/barnard/xray.nix), zapret,
 // dnscrypt-proxy, rutracker-proxy. a check says if it's on, on and off do
 // it. the vpn profile is picked in the vpn menu (menus/Vpn.qml), the toggle
 // uses the selected one. xray has a polkit rule, so plain systemctl, the
@@ -22,10 +23,10 @@ Singleton {
             id: "vpn",
             name: "vpn",
             icon: "\u{f0582}",
-            check: "systemctl is-active -q xray-kessel || systemctl is-active -q xray-finland",
+            check: "systemctl is-active -q xray-kessel || systemctl is-active -q xray-finland || systemctl is-active -q xray-finland-hysteria",
             on: "systemctl start xray-$(cat /var/lib/xray/profile 2>/dev/null || echo kessel)",
             // two calls: systemctl denies EnqueueUnitJobMany to a plain user
-            off: "systemctl stop xray-kessel; systemctl stop xray-finland",
+            off: "systemctl stop xray-kessel; systemctl stop xray-finland; systemctl stop xray-finland-hysteria",
             restart: "systemctl restart xray-$(cat /var/lib/xray/profile 2>/dev/null || echo kessel)"
         },
         {

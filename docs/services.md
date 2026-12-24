@@ -15,6 +15,7 @@ LAN-only; the firewalls are in Networking and DNS below.
 | kessel/mos | nginx TLS vhosts | 127.0.0.1:8443 | ACME certs |
 | kessel/mos | xray `xhttp-in` | 127.0.0.1:10443 | REALITY/xhttp |
 | kessel/mos | xray stats API | 127.0.0.1:10085 | local only |
+| mos-eisley | xray `hy2-in` | UDP 39281 | hysteria2 test inbound, one test user (docs/xray.md) |
 | kessel/mos | dnscrypt | 127.0.0.1:5053 | DoH |
 | mos-eisley | kt-adapter | 127.0.0.1:5391 | kiss-translator Custom spec -> LibreTranslate; `location /kt` on lt.vxrnt.ru |
 | mos-eisley | xray `in-mail`, `in-mail-acme` | 127.0.0.1:8444/8445 | tunnel inbounds to jedha for Roundcube TLS and ACME HTTP |

@@ -24,7 +24,7 @@ path. `.gitattributes` marks the git-crypt files:
 | file | used by | contents |
 |---|---|---|
 | `secrets/barnard.yaml` | barnard default; jedha default | app/service secrets (media, bots, MCP, mail `roundcube_des_key`, `roundcube_anchor_user`, `roundcube_anchor_password`, etc.) |
-| `secrets/barnard-xray.yaml` | barnard xray | full client configs for the `kessel` and `finland` profiles |
+| `secrets/barnard-xray.yaml` | barnard xray | full client configs for the `kessel`, `finland` and `finland-hysteria` profiles |
 | `secrets/jedha.yaml` | jedha xray, explicit `sopsFile` | jedha client xray config |
 | `secrets/kessel.yaml` | kessel | xray server config, camouflage nginx config, subscription params |
 | `secrets/mos-eisley.yaml` | mos-eisley | xray server config, subscription params, htpasswords |
