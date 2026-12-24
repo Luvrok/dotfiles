@@ -19,7 +19,7 @@
 ## Tools
 
 - Web search: the `searxng_web_search` MCP tool (page text via `web_url_read`), by the rules below. Never `searxng_search` or the built-in websearch.
-- Library docs: before any web search about a tool, library, command, API, option, config or error, call `docs_list_libraries` to see what the local `docs` MCP indexes (once per session is enough; call again after an index update). If the subject is in the list, call `docs_search_docs` (`docs_read_page` for a cut passage; skill `docs`) before `context7_*` or the web. Only a library not listed, or nothing useful in the index, goes to `context7_*`, then web search. Never skip the check because you think the library is not indexed.
+- Library docs: before answering from memory, writing code, or searching the web about a tool, library, framework, command, API, option, config or error, check what the local `docs` MCP indexes: `docs_list_libraries` once per session, again after an index update (in Code Mode these are `tools.docs.*` through the `execute` tool, namespace `docs`). If the subject is listed, load the `docs` skill and use `docs_search_docs` (`docs_read_page` for a cut passage) before `context7_*` or the web. Only a library not listed, or nothing useful in the index, goes to `context7_*`, then web search. Never skip the check because you think you know the answer or that the library is not indexed.
 - The user's Obsidian notes: the `notes` skill to find and answer from them, the `obsidian` skill to write or change them.
 - Animation in EffectCraft: the `effectcraft-motion` skill before keying anything, and the `effectcraft` MCP tools to run it.
 - Images: the `qwen-generate` skill, it runs the local Qwen model on this machine for a picture from text or from a reference photo.
