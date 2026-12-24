@@ -311,7 +311,7 @@ models:
     cmd: |
       ${muse-args}
       -m ${models}/muse-glimmer-1.5-30b/Muse-Glimmer-1.5-30B-GSQ-RCO-IQ3_XXS.gguf
-      --ctx-size 524288
+      --ctx-size 262144
     capabilities:
       reasoning: true
       reasoning_efforts: [low, medium, high, xhigh]
