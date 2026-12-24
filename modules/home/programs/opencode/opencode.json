@@ -4,10 +4,10 @@
   "small_model": "opencode/deepseek-v4.1-flash-free",
   "agents": {
     "general": {
-      "model": "llama-swap/glimmer-gsq"
+      "model": "llama-swap/glimmer-gsq-iq3-xxs"
     },
     "explore": {
-      "model": "llama-swap/glimmer-gsq"
+      "model": "llama-swap/glimmer-gsq-iq3-xxs"
     }
   },
   "enabled_providers": [
@@ -505,8 +505,8 @@
             { "id": "xhigh", "body": { "reasoning_effort": "xhigh" } }
           ]
         },
-        "glimmer-gsq": {
-          "name": "Muse Glimmer 1.5 30B GSQ-RCO",
+        "glimmer-gsq-iq3-xxs": {
+          "name": "Muse Glimmer 1.5 30B GSQ-RCO IQ3_XXS",
           "capabilities": {
             "tools": true,
             "input": ["text", "image"],
@@ -517,7 +517,29 @@
             }
           },
           "limit": {
-            "context": 524288,
+            "context": 262144,
+            "output": 65536
+          },
+          "variants": [
+            { "id": "low", "body": { "reasoning_effort": "low" } },
+            { "id": "medium", "body": { "reasoning_effort": "medium" } },
+            { "id": "high", "body": { "reasoning_effort": "high" } },
+            { "id": "xhigh", "body": { "reasoning_effort": "xhigh" } }
+          ]
+        },
+        "glimmer-gsq-iq3-s": {
+          "name": "Muse Glimmer 1.5 30B GSQ-RCO IQ3_S",
+          "capabilities": {
+            "tools": true,
+            "input": ["text", "image"],
+            "output": ["text"],
+            "reasoning": {
+              "supported": true,
+              "effort": ["low", "medium", "high", "xhigh"]
+            }
+          },
+          "limit": {
+            "context": 196608,
             "output": 65536
           },
           "variants": [

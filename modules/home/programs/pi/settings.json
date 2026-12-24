@@ -35,7 +35,8 @@
     "llama-swap/inkling-uncensored-coding",
     "llama-swap/glimmer-small",
     "llama-swap/glimmer-big",
-    "llama-swap/glimmer-gsq",
+    "llama-swap/glimmer-gsq-iq3-xxs",
+    "llama-swap/glimmer-gsq-iq3-s",
     "llama-swap/gemma-26b",
     "llama-swap/gemma-12b",
     "llama-swap/gpt-oss"
