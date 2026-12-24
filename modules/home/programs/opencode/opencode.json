@@ -1,7 +1,15 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "opencode/deepseek-v4.1-flash-free",
+  "model": "opencode-go/muse-ember-1.1",
   "small_model": "opencode/deepseek-v4.1-flash-free",
+  "agents": {
+    "general": {
+      "model": "llama-swap/glimmer-gsq"
+    },
+    "explore": {
+      "model": "llama-swap/glimmer-gsq"
+    }
+  },
   "enabled_providers": [
     "opencode",
     "opencode-go",
