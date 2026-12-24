@@ -15,10 +15,12 @@ Both VPS run `services.xray` with `DynamicUser`, credentials via
 
 - Inbound `xhttp-in`: VLESS + REALITY + xhttp, listens `127.0.0.1:10443`.
   The public listener is nginx stream on `443`.
-- Mos-eisley only: inbound `hy2-in`, hysteria2 + TLS (self-signed cert,
-  pinned by the client) on UDP `39281` — a personal test exit for barnard's
-  `finland-hysteria` profile, one test user. The subscription module does
-  not read it (it renders only `xhttp-in` clients).
+- Mos-eisley only: inbound `hy2-in`, hysteria2 + TLS with the host's ACME
+  cert and salamander obfuscation on UDP `443` — a personal test exit for
+  barnard's `finland-hysteria` profile, one test user. No masquerade: with
+  salamander on, plain probes are dropped before masquerade can answer
+  (sandbox-verified). The subscription module does not read it (it renders
+  only `xhttp-in` clients).
 - nginx stream reads SNI: the REALITY SNI goes to xray `10443`; every other SNI
   goes to the local TLS vhosts on `127.0.0.1:8443`. Unknown SNI goes to web, not
   xray: sending it to xray makes REALITY close the handshake, which is an

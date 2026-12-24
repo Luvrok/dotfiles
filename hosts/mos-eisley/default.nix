@@ -93,6 +93,9 @@
       RuntimeDirectoryMode = "0750";
       ReadWritePaths = [ "/run/xray" ];
 
+      # hy2-in reads the acme cert for its tls settings (key is group nginx)
+      SupplementaryGroups = [ "nginx" ];
+
       MemoryMax = "512M";
       Restart = "always";
     };

@@ -29,7 +29,7 @@ in
         443
       ];
       # xray hy2-in test inbound, udp only (docs/xray.md)
-      allowedUDPPorts = [ 39281 ];
+      allowedUDPPorts = [ 443 ];
     };
   };
 
