@@ -21,13 +21,14 @@ let
     "all_proxy"
   ];
   wrap =
-    binary: package:
+    binary: package: extraFlags:
     pkgs.symlinkJoin {
       name = "${binary}-wrapped";
       paths = [ package ];
       nativeBuildInputs = [ pkgs.makeWrapper ];
       postBuild = ''
         wrapProgram $out/bin/${binary} \
+          ${extraFlags} \
           ${proxyFlags} \
           --set no_proxy ${noProxy} \
           --set NO_PROXY ${noProxy} \
@@ -44,12 +45,43 @@ let
           }
       '';
     };
-  opencode = wrap "opencode" pkgs.opencode;
+  opencode = wrap "opencode" pkgs.opencode "";
+  # the browser engine is downloaded at runtime (trust pins in flake.nix)
+  # and its RUNPATH is $ORIGIN only: on NixOS it dies at load
+  # (libglib-2.0.so.0 not found, exit 127), which the app reports as
+  # "Browser engine failed to start". this is libcef's direct NEEDED set,
+  # libgbm is its own package now, not part of mesa's lib output
+  browserEngineLibs = lib.makeLibraryPath [
+    pkgs.glib
+    pkgs.nspr
+    pkgs.nss
+    pkgs.atk
+    pkgs.at-spi2-atk
+    pkgs.at-spi2-core
+    pkgs.dbus
+    pkgs.cups
+    pkgs.libX11
+    pkgs.libXcomposite
+    pkgs.libXdamage
+    pkgs.libXext
+    pkgs.libXfixes
+    pkgs.libXrandr
+    pkgs.libxcb
+    pkgs.libgbm
+    pkgs.mesa
+    pkgs.expat
+    pkgs.libxkbcommon
+    pkgs.cairo
+    pkgs.pango
+    pkgs.systemdLibs
+    pkgs.alsa-lib
+  ];
+
   # the desktop bundles its own copy of the cli and runs that, not the one in
   # PATH: the child inherits the env of the app, so the proxy and PATH go on
   # the app. the config, the skills, the sessions and the mcp servers are the
   # same files as the tui's, only cli.json (themes, keybinds) stays terminal
-  opencode-desktop = wrap "opencode-desktop" pkgs.opencode-desktop;
+  opencode-desktop = wrap "opencode-desktop" pkgs.opencode-desktop "--prefix LD_LIBRARY_PATH : ${browserEngineLibs}";
 
   # ccusage pinned, telemetry off. npx caches the package; a buildNpmPackage
   # would need an npmDepsHash for every bump, and npm -g does not work here
