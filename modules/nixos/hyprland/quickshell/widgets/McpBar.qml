@@ -4,7 +4,8 @@ import qs
 
 // the two manual index updates (Mcp.qml): notes and docs. dim when the
 // index is fresh, orange when the check says it is behind, bouncing while
-// the update runs. a click starts the unit, the polkit rule allows it
+// the update runs. a click starts the unit, the polkit rule allows it;
+// a right click on docs also refreshes upstream (see Mcp.qml)
 Item {
     id: root
 
@@ -85,8 +86,9 @@ Item {
 
                 MouseArea {
                     anchors.fill: parent
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
                     cursorShape: Mcp.notesRun || Mcp.docsRun ? Qt.ArrowCursor : Qt.PointingHandCursor
-                    onClicked: Mcp.start(label.key)
+                    onClicked: e => Mcp.start(label.key, e.button === Qt.RightButton)
                 }
             }
         }

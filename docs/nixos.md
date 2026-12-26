@@ -124,8 +124,11 @@ Other shared modules:
   the bar. A note just written is read by path, not search.
 - `mcp-update` — the bar's two manual index updates: a check timer marks a
   button orange, a click waits for the current llama-swap request to finish,
-  then refreshes notes/docs on the GPU (`llama-embed-gpu` on
-  `127.0.0.1:5801`, while llama-swap is paused).
+  then syncs notes/docs on the GPU (`llama-embed-gpu` on `127.0.0.1:5801`,
+  while llama-swap is paused). The docs click syncs only entries whose
+  sources key changed; a right click on the docs button
+  (`docs-mcp-refresh`) also refreshes every unchanged github/web source
+  against upstream.
 - `opencode-keys` — reads `secrets/opencode.json` and creates per-provider sops
   secrets; no keys in the store.
 - `jedha-tunnel` — desktop SSH tunnel to jedha (host in git-crypt): exposes
@@ -156,12 +159,19 @@ Host-specific pieces:
 
 ## Gotchas
 
-- `docs-mcp`/`notes-mcp` indexes: no automatic sync. The bar's notes/docs
-  buttons start `notes-mcp-update`/`docs-mcp-update`, which wait for an
-  active llama-swap request to finish, pause llama-swap (the chat model is
-  unloaded), run the sync on `llama-embed-gpu` (`:5801`), then resume. A
-  check every 15 min marks a button orange. A just-written note is read by
-  path. The notes library excludes `memory/`, `_meta`, templates.
+- `docs-mcp`/`notes-mcp` indexes: no automatic sync. The bar's notes button
+  starts `notes-mcp-update`; the docs button's click starts
+  `docs-mcp-update` (sync only: entries whose key changed are scraped,
+  unchanged ones are skipped with no fetch at all) and a right click starts
+  `docs-mcp-refresh` (the same sync, plus a refresh of every unchanged
+  github/web source — one conditional request per stored page, for upstream
+  edits `sources.nix` knows nothing about). Both wait for an active
+  llama-swap request to finish, pause llama-swap (the chat model is
+  unloaded), run on `llama-embed-gpu` (`:5801`), then resume. A check every
+  15 min marks a button orange (for docs: the sources key differs, or the
+  last success is a week old — the weekly orange is the refresh reminder).
+  A just-written note is read by path. The notes library excludes `memory/`,
+  `_meta`, templates.
 - SearXNG engines: `outgoing.request_timeout = 8.0`, since the default 3 s
   leaves too little for the xray hop (`extra_proxy_timeout` only applies to
   Tor). Brave is removed because it answers 429 through the exit and now wraps

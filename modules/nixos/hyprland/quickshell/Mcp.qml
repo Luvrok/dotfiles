@@ -6,7 +6,9 @@ import Quickshell.Io
 
 // the two manual index updates (modules/nixos/mcp-update): a button is
 // orange while the check says the index is behind, bounces while the unit
-// runs, a click starts it. the check writes the state, systemd owns running
+// runs, a click starts it. docs: a click syncs the changed sources, a
+// right click also refreshes the unchanged ones against upstream.
+// the check writes the state, systemd owns running
 Singleton {
     id: root
 
@@ -36,10 +38,10 @@ Singleton {
         }
         const running = u => ["active", "activating", "reloading"].includes(active[u] ?? "");
         notesRun = running("notes-mcp-update.service");
-        docsRun = running("docs-mcp-update.service");
+        docsRun = running("docs-mcp-update.service") || running("docs-mcp-refresh.service");
     }
 
-    function start(what) {
+    function start(what, full) {
         if (notesRun || docsRun)
             return;
         // the unit takes a moment to show up as active; start the animation
@@ -48,7 +50,8 @@ Singleton {
             notesRun = true;
         else
             docsRun = true;
-        Quickshell.execDetached(["systemctl", "start", "--no-block", `${what}-mcp-update.service`]);
+        const unit = what === "notes" ? "notes-mcp-update.service" : full ? "docs-mcp-refresh.service" : "docs-mcp-update.service";
+        Quickshell.execDetached(["systemctl", "start", "--no-block", unit]);
     }
 
     // 2 s is plenty for a manual update button; one systemctl call and a
@@ -80,7 +83,8 @@ Singleton {
             "-p", "Id",
             "-p", "ActiveState",
             "notes-mcp-update.service",
-            "docs-mcp-update.service"
+            "docs-mcp-update.service",
+            "docs-mcp-refresh.service"
         ]
         stdout: StdioCollector {
             id: runOut

@@ -1,4 +1,6 @@
 # the manual notes/docs index update: two bar buttons start these units,
+# a click on docs syncs only the sources whose key changed, a right click
+# also refreshes the unchanged github/web ones (upstream edits).
 # the check keeps a button orange while its index is behind. the update runs
 # on the gpu: llama-swap pauses the chat model after the current request
 # finishes, llama-embed-gpu loads the same embeddinggemma with the same
@@ -74,8 +76,8 @@ let
     ];
     text = ''
       mode=''${1:-}
-      if [ "$mode" != notes ] && [ "$mode" != docs ]; then
-        echo "usage: mcp-update notes|docs" >&2
+      if [ "$mode" != notes ] && [ "$mode" != docs ] && [ "$mode" != docs-refresh ]; then
+        echo "usage: mcp-update notes|docs|docs-refresh" >&2
         exit 2
       fi
 
@@ -139,8 +141,10 @@ let
       export OPENAI_API_BASE=http://127.0.0.1:${toString port}/v1
       if [ "$mode" = notes ]; then
         ${lib.getExe notes.sync}
-      else
+      elif [ "$mode" = docs-refresh ]; then
         ${lib.getExe docs.sync} ${lib.escapeShellArg docs.sourcesJson} refresh
+      else
+        ${lib.getExe docs.sync} ${lib.escapeShellArg docs.sourcesJson}
       fi
 
       # clear the buttons now, not on the next check
@@ -270,6 +274,34 @@ in
         };
       };
 
+      # the docs button's right click: the sync above, plus a refresh of every
+      # unchanged github/web source for upstream edits
+      systemd.services.docs-mcp-refresh = {
+        description = "Refresh the docs-mcp index against upstream on the GPU";
+        wants = [ "podman-docs-mcp.service" ];
+        after = [
+          "podman-docs-mcp.service"
+          "xray.service"
+        ];
+        restartIfChanged = false;
+        serviceConfig = {
+          Type = "oneshot";
+          ExecStart = "${lib.getExe update} docs-refresh";
+          StateDirectory = "docs-mcp-sync";
+          KillMode = "mixed";
+          TimeoutStartSec = "2h";
+          Environment = [
+            "DOCS_MCP_UNIT=docs-mcp-refresh"
+            "DOCS_MCP_FILES=${docs.filesDir}"
+            "DOCS_MCP_DEDUPE=${docs.dedupe}"
+            "MCP_SOURCES_KEY=${docs.sourcesKey}"
+          ]
+          ++ lib.optional (docs.proxy != null) "https_proxy=${docs.proxy}";
+          ExecStopPost = "-${lib.getExe cleanup}";
+          Nice = 10;
+        };
+      };
+
       systemd.services.mcp-update-check = {
         description = "Check whether the notes/docs indexes are behind";
         serviceConfig = {
@@ -296,7 +328,8 @@ in
             var unit = action.lookup("unit");
             var verb = action.lookup("verb");
             if ((unit == "notes-mcp-update.service" ||
-                 unit == "docs-mcp-update.service") &&
+                 unit == "docs-mcp-update.service" ||
+                 unit == "docs-mcp-refresh.service") &&
                 (verb == "start" || verb == "stop" || verb == "restart"))
               return polkit.Result.YES;
           }
