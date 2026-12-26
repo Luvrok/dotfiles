@@ -64,7 +64,19 @@
       # nftables/iptables notes and the wireguard openwrt guide are txt
       include = [ "**/*.txt" ];
     };
-    zapret2 = "https://github.com/bol-van/zapret2/tree/master/docs";
+    zapret2 = {
+      url = "https://github.com/bol-van/zapret2/tree/master/docs";
+      # build howtos and changes.txt are txt, like zapret above
+      include = [ "**/*.txt" ];
+    };
+    # the user guide only; the blog under docs/ stays out
+    ccusage = "https://github.com/ccusage/ccusage/tree/main/docs/guide";
+    # the skin being vibe-coded (Luvrok/kodi), as searchable xml;
+    # the engine docs are the `kodi` web source below
+    kodi-skin = {
+      url = "https://github.com/Luvrok/kodi/tree/main/kodi/skin-gruvbox";
+      include = [ "**/*.xml" ];
+    };
     # openwrt.org is behind an anti-bot challenge, this is the generated
     # markdown corpus of the official wiki and source repos
     openwrt = {
@@ -136,6 +148,18 @@
       include = [ "**/docs/**" ];
       # /docs/next is the same docs for the unreleased version
       exclude = [ "**/docs/next/**" ];
+    };
+    # the skinning engine: the wiki's skin-development category (99 pages,
+    # all linked from the start page), then what they link to. the exclude
+    # keeps wiki navigation and the other categories out
+    kodi = {
+      url = "https://kodi.wiki/view/Category:Skin_development";
+      pages = 150;
+      scope = "hostname";
+      include = [ "**/view/**" ];
+      exclude = [
+        "/^https:\\/\\/kodi\\.wiki\\/view\\/(Special:|Main_Page|Development|Talk:|User:|File:|MediaWiki:|Template:|Help:|Category:)/"
+      ];
     };
   };
 }
