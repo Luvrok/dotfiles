@@ -25,6 +25,7 @@
 - Images: the `qwen-generate` skill, it runs the local Qwen model on this machine for a picture from text or from a reference photo.
 - A web page screenshot or its console errors: the `web-screenshot` skill (Playwright MCP). Never start chromium by hand.
 - Finding where a photo appears online, or what/where is in it: the `reverse-image` skill. Default path uploads the image to free web engines (Bing/Lens/Yandex/TinEye) in the Playwright browser, no key or card; warn once per session which engines get the photo. Its optional Vision script runs only if a key already exists, never ask the user to add billing for it.
+- A photo pasted or attached in chat has no disk path. With `experimental.session_asset` on, fetch it before asking for a path: `python3 ~/.config/opencode/skills/reverse-image/scripts/fetch_session_image.py` saves the newest attached image under `/tmp/opencode/reverse-image/` and prints its path; then work with that file. If it finds no image asset, ask for a file path instead.
 - A running Electron app: the `electron-app` skill; it must run with `--remote-debugging-port=9222`.
 - A diagram, dashboard, card grid or infographic: the `web-diagrams` skill (HTML/CSS, Cytoscape.js, Chart.js), rendered with `web-screenshot`.
 - Any other visual (screen, slide, poster, logo, mockup): the `craft-design` skill before the first shape.

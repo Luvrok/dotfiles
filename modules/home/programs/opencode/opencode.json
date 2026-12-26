@@ -21,6 +21,10 @@
     "google"
   ],
   "autoupdate": false,
+  "experimental": {
+    "session_asset": true,
+    "media_blob": true
+  },
   "instructions": [
     "~/HOME/wizzard/Holocron/memory/MEMORY.md",
     "~/HOME/wizzard/Holocron/memory/wiki/overview.md"

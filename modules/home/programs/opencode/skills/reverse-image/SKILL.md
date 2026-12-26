@@ -18,7 +18,7 @@ The user gives a photo (a file path, or a picture in the message). You look at i
 
 ## Steps
 
-1. **Capsule.** Save the input under `/tmp/opencode/reverse-image/` if it is not already a file path. Look at the image yourself and write down what is in it: people, faces, signs and readable text, landmarks, architecture, vehicles, license plates, vegetation. This list decides what to crop later.
+1. **Capsule.** If the user attached or pasted a photo in the chat and gave no file path, materialize it first: `python3 ~/.config/opencode/skills/reverse-image/scripts/fetch_session_image.py` (uses the session asset API; needs `experimental.session_asset` on and a service restart after enabling). If it finds no image asset, ask for a file path. Save the input under `/tmp/opencode/reverse-image/` if it is not already a file path. Look at the image yourself and write down what is in it: people, faces, signs and readable text, landmarks, architecture, vehicles, license plates, vegetation. This list decides what to crop later.
 2. **EXIF, local.** `nix shell nixpkgs#exiftool -c exiftool -s -s -s -GPSPosition -- <file>` plus `-DateTimeOriginal -Model` in the same call. GPS in EXIF is a fact to quote; its absence is normal for social-media copies.
 3. **Browser reverse search (the main path).** Use the Playwright MCP (`playwright_browser_*`, see the `web-screenshot` skill). For each engine, in this order, until one returns usable results — two engines for anything identity- or place-critical:
    - **Bing** (`https://www.bing.com/images`): snapshot, click the "Search using an image" camera button, click "upload an image", then `playwright_browser_file_upload` with the absolute image path. Works headless without a captcha in the 2026-12-26 smoke test; a contentless test image answered "Unable to process this search", which is processing, not a block.
@@ -43,4 +43,5 @@ The user gives a photo (a file path, or a picture in the message). You look at i
 ## Files
 
 - `scripts/vision_web_detect.py` — optional, only when a key already exists; stdlib only, read it before trusting it.
+- `scripts/fetch_session_image.py` — saves the newest image attached in the current session to a file, via the local `opencode api` asset/blob endpoints; stdlib only, its only subprocess is that CLI.
 - `references/sources.md` — official docs and the OSINT pages behind the workflow, including the 2026-12-26 browser smoke-test results.
