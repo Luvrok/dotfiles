@@ -78,6 +78,7 @@ in
     ".pi/agent/skills/psychologist".source = ../opencode/skills/psychologist;
     ".pi/agent/skills/verify".source = ../opencode/skills/verify;
     ".pi/agent/skills/wiki".source = ../opencode/skills/wiki;
+    ".pi/agent/skills/reverse-image".source = ../opencode/skills/reverse-image;
   };
 
   # pi writes these itself (/model, /thinking, /mcp, lastChangelogVersion),

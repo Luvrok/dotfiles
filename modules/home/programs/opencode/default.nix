@@ -146,6 +146,7 @@ in
     "opencode/skills/qwen-generate".source = ./skills/qwen-generate;
     "opencode/skills/learning".source = ./skills/learning;
     "opencode/skills/web-screenshot".source = ./skills/web-screenshot;
+    "opencode/skills/reverse-image".source = ./skills/reverse-image;
     "opencode/skills/electron-app".source = ./skills/electron-app;
     "opencode/skills/web-diagrams".source = ./skills/web-diagrams;
     "opencode/skills/impeccable".source = ./skills/impeccable;
