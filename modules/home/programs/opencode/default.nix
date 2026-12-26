@@ -81,7 +81,9 @@ let
   # PATH: the child inherits the env of the app, so the proxy and PATH go on
   # the app. the config, the skills, the sessions and the mcp servers are the
   # same files as the tui's, only cli.json (themes, keybinds) stays terminal
-  opencode-desktop = wrap "opencode-desktop" pkgs.opencode-desktop "--prefix LD_LIBRARY_PATH : ${browserEngineLibs}";
+  opencode-desktop =
+    wrap "opencode-desktop" pkgs.opencode-desktop
+      "--prefix LD_LIBRARY_PATH : ${browserEngineLibs}";
 
   # ccusage pinned, telemetry off. npx caches the package; a buildNpmPackage
   # would need an npmDepsHash for every bump, and npm -g does not work here
