@@ -55,6 +55,17 @@ Singleton {
     property double vramTotal: 0
     property double ramUsed: 0
     property double ramTotal: 0
+    // llama's own share of them, bytes
+    property double llamaRam: 0
+    property double llamaVram: 0
+    // vramUsed while no chat model was up: llamaVram is the delta over it.
+    // an approximation: desktop vram drift while the model is up is counted
+    property double vramBase: 0
+    // true once a sample was taken after /running confirmed no chat model:
+    // a sample before the first /running reply may already include a
+    // model that was up before quickshell started
+    property bool vramBaseValid: false
+    property bool runningKnown: false
     // the dgpu's busy percent, 0..100
     property int gpuBusy: 0
     // the dgpu's edge temperature in °C, hwmon temp1_input, 0 when unknown
@@ -111,6 +122,8 @@ Singleton {
         // the system meters (vram, ram, gpu) are not model state: reset()
         // runs on every /running poll while no model is up, and zeroing
         // them here made the gpu row blink between polls
+        llamaVram = 0;
+        llamaRam = 0;
         samples = [];
         // an unloaded model has no last request to show
         lastDecodeTps = 0;
@@ -122,9 +135,11 @@ Singleton {
         try {
             list = JSON.parse(text).running ?? [];
         } catch (e) {
+            runningKnown = false;
             reset();
             return;
         }
+        runningKnown = true;
         // local llama.cpp models only: sd-server has no tokens, --embeddings
         // is a different kind of work
         const chat = list.filter(m => (m.cmd ?? "").includes("llama-server") && !(m.cmd ?? "").includes("--embeddings"));
@@ -247,6 +262,27 @@ Singleton {
             lastDecodeTps = parseFloat(m[1]);
     }
 
+    // the glimmer slots' totals at 192k from the llama-swap config
+    // (weights on the gpu + kv + compute + draft delta), used only
+    // when no valid baseline was captured: quickshell started while
+    // the model was already up
+    function estimateVram(m) {
+        const mib = 1048576;
+        if (m.includes("ora31-draft"))
+            return 13939 * mib;
+        if (m.includes("ora31"))
+            return 13049 * mib;
+        if (m.includes("iq3xxs-draft"))
+            return 13692 * mib;
+        if (m.includes("iq3s-draft"))
+            return 14462 * mib;
+        if (m.includes("iq3xxs"))
+            return 12802 * mib;
+        if (m.includes("iq3s"))
+            return 13572 * mib;
+        return 0;
+    }
+
     // the largest vram of the machine: the dgpu, not the igpu. the fourth
     // field is the edge temperature, millidegrees from hwmon temp1_input
     function parseVram(text) {
@@ -259,7 +295,22 @@ Singleton {
             gpuTemp = isNaN(t) ? 0 : Math.round(t);
             if (gpuTemp > 0)
                 gpuKnown = true;
+            if (model === "") {
+                vramBase = vramUsed;
+                llamaVram = 0;
+                if (runningKnown)
+                    vramBaseValid = true;
+            } else if (vramBaseValid) {
+                llamaVram = Math.max(0, vramUsed - vramBase);
+            } else {
+                llamaVram = estimateVram(model);
+            }
         }
+    }
+
+    function parseLlamaRam(text) {
+        const b = parseFloat(text.trim());
+        llamaRam = isNaN(b) ? 0 : b;
     }
 
     function parseMeminfo(text) {
@@ -299,6 +350,7 @@ Singleton {
         }
         onExited: code => {
             if (code !== 0) {
+                root.runningKnown = false;
                 // llama-swap restarts: hide only after a few misses, not on
                 // one slow reply
                 if (++root.runFails >= 3)
@@ -345,6 +397,7 @@ Singleton {
         triggeredOnStart: true
         onTriggered: {
             vramProc.running = true;
+            llamaRamProc.running = true;
             meminfo.reload();
         }
     }
@@ -364,6 +417,25 @@ Singleton {
         onExited: code => {
             if (code === 0)
                 root.parseVram(vramOut.text);
+        }
+    }
+
+    // llama-server's own rss: the persistent embed server is a different job
+    // and is skipped, though it runs as the same comm; vanishing pids just
+    // read as empty
+    Process {
+        id: llamaRamProc
+        command: [
+            "sh",
+            "-c",
+            "for p in /proc/[0-9]*; do [ \"$(cat \"$p/comm\" 2>/dev/null)\" = llama-server ] || continue; grep -qa -- --embeddings \"$p/cmdline\" 2>/dev/null && continue; awk '/^VmRSS:/ {print $2}' \"$p/status\" 2>/dev/null; done | awk '{s+=$1} END {printf \"%d\", s*1024}'"
+        ]
+        stdout: StdioCollector {
+            id: llamaRamOut
+        }
+        onExited: code => {
+            if (code === 0)
+                root.parseLlamaRam(llamaRamOut.text);
         }
     }
 

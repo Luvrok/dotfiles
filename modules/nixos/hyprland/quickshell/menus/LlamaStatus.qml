@@ -27,6 +27,9 @@ Menu {
         return `${g.toFixed(2).replace(/\.?0+$/, "")} GiB`;
     }
 
+    // the pale second segment: llama's own share of the system row
+    readonly property color llamaColor: "#ebdbb2"
+
     // the gpu edge temperature, in gruvbox dark: cold blue, normal aqua,
     // warm yellow, red at the limit. the rx 7800 xt's temp1_crit is 100 °C
     // (its junction crit is 110 °C, a different sensor), so 95 °C is the
@@ -325,6 +328,8 @@ Menu {
                 label: "ram"
                 text: `${menu.bytes(menu.eng.ramUsed)} / ${menu.bytes(menu.eng.ramTotal)}`
                 value: menu.eng.ramTotal > 0 ? menu.eng.ramUsed / menu.eng.ramTotal : -1
+                subValue: menu.eng.model !== "" && menu.eng.ramTotal > 0 ? menu.eng.llamaRam / menu.eng.ramTotal : -1
+                subColor: menu.llamaColor
                 reserve: true
                 labelWidth: menu.labelW
                 barWidth: menu.barW
@@ -336,6 +341,8 @@ Menu {
                 label: "vram"
                 text: `${menu.bytes(menu.eng.vramUsed)} / ${menu.bytes(menu.eng.vramTotal)}`
                 value: menu.eng.vramTotal > 0 ? menu.eng.vramUsed / menu.eng.vramTotal : -1
+                subValue: menu.eng.model !== "" && menu.eng.vramTotal > 0 ? menu.eng.llamaVram / menu.eng.vramTotal : -1
+                subColor: menu.llamaColor
                 reserve: true
                 labelWidth: menu.labelW
                 barWidth: menu.barW

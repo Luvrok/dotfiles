@@ -13,6 +13,13 @@ Item {
     property string text: ""
     property string info: ""
     property font font
+    // a second fill over the left of the main one: a subset of value (the
+    // llama part of the system total), hidden below 0
+    property real subValue: -1
+    property color subColor: Theme.fg
+    property color infoColor: Theme.dim
+    // pixel size for the info text, 0 keeps meter.font
+    property int infoSize: 0
     // the same on every line, so the bars line up
     property real labelWidth: 40
     property real barWidth: 160
@@ -65,6 +72,25 @@ Item {
                 }
             }
         }
+
+        // after the main fill so it paints on top of its left part
+        Rectangle {
+            visible: meter.subValue > 0
+            width: Math.round(track.width * Math.max(0, Math.min(1, meter.subValue)))
+            height: parent.height
+            color: meter.subColor
+            Behavior on width {
+                NumberAnimation {
+                    duration: meter.animation
+                    easing.type: Easing.OutCubic
+                }
+            }
+            Behavior on color {
+                ColorAnimation {
+                    duration: 200
+                }
+            }
+        }
     }
 
     Text {
@@ -91,7 +117,14 @@ Item {
         elide: Text.ElideLeft
         text: meter.info
         textFormat: Text.PlainText
-        color: Theme.dim
-        font: meter.font
+        color: meter.infoColor
+        font: meter.infoSize > 0
+            ? Qt.font({
+                family: meter.font.family,
+                pixelSize: meter.infoSize,
+                weight: meter.font.weight,
+                italic: meter.font.italic
+            })
+            : meter.font
     }
 }
