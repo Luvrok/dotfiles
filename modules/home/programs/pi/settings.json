@@ -37,6 +37,7 @@
     "llama-swap/glimmer-big",
     "llama-swap/glimmer-gsq-iq3-xxs",
     "llama-swap/glimmer-gsq-iq3-s",
+    "llama-swap/glimmer-ora-3p1-draft",
     "llama-swap/gemma-26b",
     "llama-swap/gemma-12b",
     "llama-swap/gpt-oss"

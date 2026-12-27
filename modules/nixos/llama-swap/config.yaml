@@ -73,9 +73,9 @@ macros:
   # of desktop vram in use that leaves ~1 GiB free and 53/53 layers on
   # the gpu (128k was 13956 total). --fit-target 256 instead of the 1 GiB
   # default: at 192k the default margin is on the edge with a 1 GiB
-  # desktop, and --fit moves layers instead of lowering ctx. 256k also
-  # fits at 14968 MiB but leaves only ~0.5 GiB, tight with gpu apps. --fit
-  # moving one layer means lower the ctx, not the quant. the 1.5 projector needs llama.cpp pr #35153 (merged
+  # desktop. 256k also fits at 14968 MiB but leaves only ~0.5 GiB, tight
+  # with gpu apps. a fit warning or a failed load means lower the ctx,
+  # not the quant. the 1.5 projector needs llama.cpp pr #35153 (merged
   # 18 dec): an older llama-src fails on the mmproj. it stays on the cpu
   # except on the GSQ-RCO slots: q4_k_m 1.66 GiB is the exact int4 conversion, the
   # same pattern as inkling and qwen. --jinja renders reasoning_effort
@@ -85,11 +85,19 @@ macros:
   # level, not disabled; default and none/off fall back to xhigh. the
   # template ignores preserve_reasoning, so --no-reasoning-preserve is a
   # no-op here and old reasoning_content from history is still rendered
+  # explicit -ngl is never adjusted by --fit: when memory is short fit
+  # logs a warning and the load proceeds with all layers on the gpu,
+  # failing on allocation if they do not fit. every glimmer slot is
+  # sized to fit whole, so a load that does not fit because the
+  # desktop is eating vram fails instead of silently slowing down on
+  # cpu layers. --fit in the pinned llama.cpp cannot measure the
+  # dflash draft ("fitting without it" in the journal), so the Ora
+  # slot's total below is a manual estimate, not a fit check.
   muse-base-args: >
     ${chat}
     --jinja
     --no-reasoning-preserve
-    --fit-target 256
+    -ngl 999 --fit-target 256
     -fa on -ctk q8_0 -ctv q8_0
     --temp 1.0 --top-p 0.95 --top-k 64 --min-p 0
   # the cpu projector below is the default; the GSQ-RCO slots run it on the gpu
@@ -310,7 +318,7 @@ models:
   # the gpu: weights ~9.48k MiB, mmproj ~1.59k, kv at 256k ~1.8k (scaled
   # from the 1378 MiB measure at 192k; the 39 window layers stay at
   # ~2560 cells) and compute ~354 come to ~13.3k MiB, leaving ~1.2 GiB
-  # with a ~1 GiB desktop. if --fit moves a layer, lower the context.
+  # with a ~1 GiB desktop. if --fit warns or the load fails, lower the context.
   #   hfget -d /var/lib/models/muse-glimmer-1.5-30b \
   #     ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF \
   #     Muse-Glimmer-1.5-30B-GSQ-RCO-IQ3_XXS.gguf
@@ -329,7 +337,7 @@ models:
   # 196608 and the mmproj runs on the gpu: weights ~10.25k MiB, mmproj
   # ~1.59k, kv ~1378 at 192k (the ud-q3_k_xl measure) and compute ~354
   # come to ~13.6k MiB, leaving ~1 GiB with a ~1 GiB desktop. if --fit
-  # moves a layer, lower the ctx.
+  # warns or the load fails, lower the ctx.
   #   hfget -d /var/lib/models/muse-glimmer-1.5-30b \
   #     ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF \
   #     Muse-Glimmer-1.5-30B-GSQ-RCO-IQ3_S.gguf
@@ -339,6 +347,32 @@ models:
       ${muse-mmproj-gpu-args}
       -m ${models}/muse-glimmer-1.5-30b/Muse-Glimmer-1.5-30B-GSQ-RCO-IQ3_S.gguf
       --ctx-size 196608
+    capabilities:
+      reasoning: true
+      reasoning_efforts: [low, medium, high, xhigh]
+    <<: *muse-filters
+
+  # Ora 3.1bpw (10.7 GB file; ~9.5 GiB of weights on the gpu, the
+  # quantized token embedding ~0.5 GB stays in system memory like the
+  # GSQ-RCO builds) with Meta's DFlash-2 draft. the draft adds a
+  # measured ~2.6 GB of gpu memory at 65k on NVIDIA (file only 1.9 GB;
+  # the draft's own kv is sliding-window, ~50 MiB at any ctx, the rest
+  # is its buffers). ctx 262144 on q8_0 kv (~1.8k mib) plus the draft
+  # bring the text-only total to ~14.4k mib, so the mmproj stays on
+  # the cpu (${muse-args}); on the gpu the total would not fit whole.
+  # if the load fails, lower the ctx.
+  #   hfget -d /var/lib/models/muse-glimmer-1.5-30b \
+  #     oracomputing/Muse-Glimmer-1.5-30B-Ora-GGUF \
+  #     Muse-Glimmer-1.5-30B-Ora-3.1bpw.gguf \
+  #     dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf
+  "glimmer-ora-3p1-draft":
+    description: "Muse Glimmer 1.5 30B dense, Ora 3.1bpw + DFlash draft, Vulkan, 256K. Coding and agents, vision on CPU."
+    cmd: |
+      ${muse-args}
+      -m ${models}/muse-glimmer-1.5-30b/Muse-Glimmer-1.5-30B-Ora-3.1bpw.gguf
+      -md ${models}/muse-glimmer-1.5-30b/dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf
+      --spec-type draft-dflash --spec-draft-n-max 4 -ngld 999
+      --ctx-size 262144
     capabilities:
       reasoning: true
       reasoning_efforts: [low, medium, high, xhigh]
@@ -707,6 +741,7 @@ routing:
             - glimmer-big
             - glimmer-gsq-iq3-xxs
             - glimmer-gsq-iq3-s
+            - glimmer-ora-3p1-draft
             - gemma-26b
             - gemma-12b
             - jarvis
