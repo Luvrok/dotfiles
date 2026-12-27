@@ -68,10 +68,6 @@ in
   videoDrivers = [ "amdgpu" ];
   fontSize = 11;
 
-  # the MoE engine's user service (modules/home/services), its router points
-  # at the model collection under /var/lib/models
-  dotfiles.rustingstrata.enable = true;
-
   # the token usage dashboard for opencode and pi on 127.0.0.1:11436, a user
   # service so it reads the desktop user's agent data
   dotfiles.ccusage-dashboard.enable = true;

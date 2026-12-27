@@ -118,17 +118,35 @@ Other shared modules:
 - `docs-mcp` — docs index container, MCP on `127.0.0.1:6280`, embeddings from
   llama-swap, sources in `sources.nix`. Both agents' global rules require
   `list_libraries` before web search, then `search_docs` for a listed library.
-  Read-only for agents; refreshed by hand from the bar.
+  Read-only for agents; refreshed by hand from the bar. The server
+  instructions carry the `descriptions` map from `sources.nix` (what each
+  library holds) plus the tool semantics, so a client learns the names and
+  their scope without an extra call. `fetch_url` is enabled on both agents
+  (one live page as markdown, nothing indexed; upstream refuses private
+  addresses), and for a missing library the agent only proposes name + URL
+  to the user in chat — it cannot queue or scrape anything (the queue tree
+  is root-only, below).
 - `notes-mcp` — the Obsidian vault in its own container, MCP on
   `127.0.0.1:6281`; libraries `notes`, `self`, `wiki`. Refreshed by hand from
-  the bar. A note just written is read by path, not search.
+  the bar. A note just written is read by path, not search. `fetch_url` is
+  enabled here too, through the same xray proxy as `docs-mcp`.
 - `mcp-update` — the bar's two manual index updates: a check timer marks a
   button orange, a click waits for the current llama-swap request to finish,
   then syncs notes/docs on the GPU (`llama-embed-gpu` on `127.0.0.1:5801`,
   while llama-swap is paused). The docs click syncs only entries whose
   sources key changed; a right click on the docs button
   (`docs-mcp-refresh`) also refreshes every unchanged github/web source
-  against upstream.
+  against upstream. The same machinery runs the docs queue
+  (`docs-mcp-queue`/`docs-mcp-queue-now`): libraries queued by hand (root)
+  in `/var/lib/docs-mcp-queue` are scraped on the GPU embed with
+  `--replace`, strict https-only JSON in, records and logs under
+  `done/`/`failed/`; the sources sync preserves queued libraries as
+  hand-added until one is promoted into `sources.nix`. Agents cannot queue
+  or scrape at all — the queue tree is root-only and the timer/path units
+  are not auto-enabled; an agent only proposes a library (name + URL) to
+  the user, who decides if and when to add it and starts the queue himself
+  (`systemctl start docs-mcp-queue.service` for now+pending,
+  `docs-mcp-queue-now.service` for now only).
 - `opencode-keys` — reads `secrets/opencode.json` and creates per-provider sops
   secrets; no keys in the store.
 - `jedha-tunnel` — desktop SSH tunnel to jedha (host in git-crypt): exposes
@@ -256,13 +274,9 @@ Host-specific pieces:
   database do not win.
 - the llama bar glyph opens a menu under itself (`menus/LlamaStatus.qml`) with
   the speeds, prefill, context and memory and an unload button; `mod+shift+i`
-  opens the same menu in the corner. the glyph and
-  the menu cover both local engines: llama-swap, whose numbers come from the
+  opens the same menu in the corner. the numbers come from the
   model's `/slots` and the `llama-swap` journal (`prompt processing`,
-  `print_timing`), and the rustingstrata user service, whose numbers come from
-  its `/api/stats` (`quickshell/Strata.qml`). `s` or the tabs switch pages;
-  the bar shows the live rate of whichever one decodes. with no model loaded
-  the menu opens on the llama page. the gpu line shows the edge temperature
+  `print_timing`). the bar shows the live rate while it decodes. the gpu line shows the edge temperature
   (`hwmon temp1_input`, polled with the vram in `Llama.qml`) next to the busy
   percent, colored blue/aqua/yellow/red in the gruvbox palette, red at
   95 °C, five below the RX 7800 XT's `temp1_crit` of 100 °C.

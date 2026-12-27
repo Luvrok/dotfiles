@@ -1,8 +1,13 @@
 # docs that nix keeps in the docs-mcp index, by where they come from. no
 # crawl patterns: each kind is a page list someone already made. a changed
 # entry is scraped again from scratch, a removed one leaves the index,
-# libraries added by hand stay. `docs_list_libraries` returns the live names;
-# both agents' global rules require calling it before web search
+# libraries added by hand stay — including the ones queued by hand in
+# /var/lib/docs-mcp-queue (queue.sh), whose done/ records are the provenance
+# until an entry lands here. `docs_list_libraries` returns the live names;
+# both agents' global rules require calling it before web search. the
+# descriptions below are what the server instructions tell the agent each
+# library holds (default.nix asserts they cover exactly these names); they
+# are not part of an entry, so rewording one never rescrapes anything
 { pkgs, config }:
 {
   # curated pages from devdocs.io, slug as in https://devdocs.io/docs.json
@@ -161,5 +166,50 @@
         "/^https:\\/\\/kodi\\.wiki\\/view\\/(Special:|Main_Page|Development|Talk:|User:|File:|MediaWiki:|Template:|Help:|Category:)/"
       ];
     };
+  };
+
+  # one line per library above: what it holds, for an agent choosing a name
+  descriptions = {
+    anki = "Anki manual (ankitects/anki-manual)";
+    ansible = "Ansible user documentation (no contributor or plugin-dev guides)";
+    bash = "Bash manual (devdocs)";
+    ccusage = "ccusage user guide";
+    disko = "disko documentation";
+    docker = "Docker docs (devdocs)";
+    docs-mcp = "documentation of the docs-mcp-server itself";
+    git = "Git documentation (devdocs)";
+    go-std = "Go standard library (devdocs)";
+    home-manager = "Home Manager manual";
+    hyprland = "Hyprland wiki";
+    i3 = "i3 window manager users guide";
+    jq = "jq manual (devdocs)";
+    kodi = "Kodi wiki, skin-development category pages";
+    kodi-skin = "the skin being developed in Luvrok/kodi (skin-gruvbox XML)";
+    linux = "kernel docs: admin-guide, networking, filesystems only";
+    llama-cpp = "llama.cpp docs";
+    llama-swap = "llama-swap docs and its config.example.yaml reference";
+    lua = "Lua 5.5 reference (devdocs)";
+    mpv = "mpv manual (master)";
+    nginx = "nginx documentation (devdocs)";
+    nix-dev = "nix.dev tutorials and guides";
+    nix-manual = "Nix manual: language and CLI (no release notes)";
+    nixos-manual = "NixOS manual: options and modules only";
+    nixpkgs-manual = "nixpkgs manual: builders, fetchers, overrides";
+    opencode = "OpenCode docs (English source, no translations)";
+    openwrt = "OpenWrt wiki and source repos, chunked-reference pages only";
+    pi = "pi coding agent docs";
+    pipewire = "PipeWire config documentation (subset)";
+    postgresql = "PostgreSQL 19 docs (devdocs)";
+    python = "Python 3.14 documentation (devdocs)";
+    quickshell = "Quickshell source docs (src tree)";
+    redis = "Redis documentation (devdocs)";
+    sops-nix = "sops-nix module documentation";
+    sqlite = "SQLite documentation (devdocs)";
+    systemd = "systemd man pages, latest (no sd_* C API pages)";
+    xray = "Xray core documentation (English)";
+    yazi = "Yazi documentation (no /docs/next)";
+    zapret = "zapret docs and txt notes";
+    zapret2 = "zapret2 docs and txt notes";
+    zsh = "Zsh manual (devdocs)";
   };
 }

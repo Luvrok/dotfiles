@@ -6,7 +6,11 @@
 # finishes, llama-embed-gpu loads the same embeddinggemma with the same
 # alias (the index is keyed on it), the sync writes the index, then the gpu
 # stops and llama-swap resumes. searches keep the cpu embed and never wait
-# for the update.
+# for the update. the same machinery scrapes libraries queued by hand in
+# /var/lib/docs-mcp-queue (../docs-mcp queue.sh). the queue units are
+# deliberately not auto-enabled for now: an agent only asks the user before
+# anything is queued, and the scrape runs when the user starts the queue
+# service or timer himself — nothing launches it on its own.
 {
   config,
   lib,
@@ -32,6 +36,7 @@ let
     notes.sync != null
     && notes.vaultHash != null
     && docs.sync != null
+    && docs.queue != null
     && docs.sourcesJson != null
     && docs.dedupe != null;
 
@@ -57,7 +62,7 @@ let
       pkgs.systemd
     ];
     text = ''
-      for label in notes-mcp-unit=notes-mcp-sync docs-mcp-unit=docs-mcp-refresh; do
+      for label in notes-mcp-unit=notes-mcp-sync docs-mcp-unit=docs-mcp-refresh docs-mcp-unit=docs-mcp-queue; do
         ${podman} ps -q --filter "label=$label" | xargs -r ${podman} stop >/dev/null 2>&1 || true
       done
       systemctl stop llama-embed-gpu.service >/dev/null 2>&1 || true
@@ -76,8 +81,8 @@ let
     ];
     text = ''
       mode=''${1:-}
-      if [ "$mode" != notes ] && [ "$mode" != docs ] && [ "$mode" != docs-refresh ]; then
-        echo "usage: mcp-update notes|docs|docs-refresh" >&2
+      if [ "$mode" != notes ] && [ "$mode" != docs ] && [ "$mode" != docs-refresh ] && [ "$mode" != docs-queue ] && [ "$mode" != docs-queue-now ]; then
+        echo "usage: mcp-update notes|docs|docs-refresh|docs-queue|docs-queue-now" >&2
         exit 2
       fi
 
@@ -143,6 +148,10 @@ let
         ${lib.getExe notes.sync}
       elif [ "$mode" = docs-refresh ]; then
         ${lib.getExe docs.sync} ${lib.escapeShellArg docs.sourcesJson} refresh
+      elif [ "$mode" = docs-queue ]; then
+        ${lib.getExe docs.queue} /var/lib/docs-mcp-queue/now /var/lib/docs-mcp-queue/pending
+      elif [ "$mode" = docs-queue-now ]; then
+        ${lib.getExe docs.queue} /var/lib/docs-mcp-queue/now
       else
         ${lib.getExe docs.sync} ${lib.escapeShellArg docs.sourcesJson}
       fi
@@ -299,6 +308,77 @@ in
           ++ lib.optional (docs.proxy != null) "https_proxy=${docs.proxy}";
           ExecStopPost = "-${lib.getExe cleanup}";
           Nice = 10;
+        };
+      };
+
+      # queued libraries, hourly when started by hand: drains now/ and
+      # pending/. not auto-enabled (no wantedBy on the timer) — for now an
+      # agent only asks the user, and the user starts this himself.
+      # ExecCondition keeps an empty queue from pausing llama-swap and
+      # loading the GPU embed for nothing; no ExecStopPost here — the
+      # update trap already cleans up once the lock is held, and a second
+      # trigger that lost the lock must not stop the run that holds it
+      systemd.services.docs-mcp-queue = {
+        description = "Scrape libraries queued by agents into the docs index (GPU)";
+        wants = [ "podman-docs-mcp.service" ];
+        after = [
+          "podman-docs-mcp.service"
+          "xray.service"
+        ];
+        restartIfChanged = false;
+        serviceConfig = {
+          Type = "oneshot";
+          ExecStart = "${lib.getExe update} docs-queue";
+          ExecCondition = "${pkgs.bash}/bin/bash -c 'compgen -G \"/var/lib/docs-mcp-queue/now/*.json\" >/dev/null || compgen -G \"/var/lib/docs-mcp-queue/pending/*.json\" >/dev/null'";
+          StateDirectory = "docs-mcp-sync";
+          KillMode = "mixed";
+          TimeoutStartSec = "2h";
+          Environment = [
+            "DOCS_MCP_UNIT=docs-mcp-queue"
+          ]
+          ++ lib.optional (docs.proxy != null) "https_proxy=${docs.proxy}";
+          Nice = 10;
+        };
+      };
+
+      systemd.timers.docs-mcp-queue = {
+        timerConfig = {
+          OnCalendar = "hourly";
+          Persistent = true;
+          Unit = "docs-mcp-queue.service";
+        };
+      };
+
+      # queued libraries, right away when started by hand: drains now/
+      # only. like the timer above it is not auto-enabled — nothing
+      # launches a scrape on its own for now
+      systemd.services.docs-mcp-queue-now = {
+        description = "Scrape a library queued for immediate indexing (GPU)";
+        wants = [ "podman-docs-mcp.service" ];
+        after = [
+          "podman-docs-mcp.service"
+          "xray.service"
+        ];
+        restartIfChanged = false;
+        serviceConfig = {
+          Type = "oneshot";
+          ExecStart = "${lib.getExe update} docs-queue-now";
+          ExecCondition = "${pkgs.bash}/bin/bash -c 'compgen -G \"/var/lib/docs-mcp-queue/now/*.json\" >/dev/null'";
+          StateDirectory = "docs-mcp-sync";
+          KillMode = "mixed";
+          TimeoutStartSec = "2h";
+          Environment = [
+            "DOCS_MCP_UNIT=docs-mcp-queue"
+          ]
+          ++ lib.optional (docs.proxy != null) "https_proxy=${docs.proxy}";
+          Nice = 10;
+        };
+      };
+
+      systemd.paths.docs-mcp-queue-now = {
+        pathConfig = {
+          PathChanged = "/var/lib/docs-mcp-queue/now";
+          Unit = "docs-mcp-queue-now.service";
         };
       };
 

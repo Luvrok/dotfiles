@@ -22,11 +22,10 @@ LAN-only; the firewalls are in Networking and DNS below.
 | desktop | local DoH | 127.0.0.1:3053 | browsers |
 | desktop/jedha | xray mixed | 127.0.0.1:10808 | client proxy |
 | desktop | llama-swap | 127.0.0.1:11434 | local models |
-| barnard | rustingstrata | 127.0.0.1:11435 | MoE engine + chat page, user service |
 | barnard | ccusage-dashboard | 127.0.0.1:11436 | token usage dashboard for opencode/pi, user service |
 | desktop | SearXNG | 127.0.0.1:11433 | web search |
 | desktop | FlareSolverr | 127.0.0.1:8191 | browser solver for mcp-searxng |
-| barnard | docs/notes MCP | 127.0.0.1:6280/6281 | read-only |
+| barnard | docs/notes MCP | 127.0.0.1:6280/6281 | read-only search + fetch_url; queued libraries scraped on GPU embed (manual start) |
 | barnard | llama-embed-gpu (manual) | 127.0.0.1:5801 | GPU embed for the bar's index update, not enabled at boot |
 | jedha | navidrome | 127.0.0.1:4533 | music |
 | jedha | qbittorrent | 8129 | webui; torrent 51413 |

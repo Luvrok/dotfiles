@@ -56,12 +56,21 @@ let
     };
   };
 
+  # the same proxy as ../docs-mcp: fetch_url pages leave through xray,
+  # loopback (llama-swap, the vault mount) stays direct
+  proxy = "http://127.0.0.1:10808";
+
   environment = {
     DOCS_MCP_SERVER_HOST = "127.0.0.1";
     DOCS_MCP_SERVER_PORTS_MCP = toString port;
     DOCS_MCP_CONFIG = "/etc/docs-mcp/config.json";
     OPENAI_API_BASE = "${llamaSwap}/v1";
     OPENAI_API_KEY = "none";
+  }
+  // lib.optionalAttrs (proxy != null) {
+    HTTPS_PROXY = proxy;
+    HTTP_PROXY = proxy;
+    NO_PROXY = "127.0.0.1,localhost";
   };
 
   # the server too: read_page may read a note from its file:// url

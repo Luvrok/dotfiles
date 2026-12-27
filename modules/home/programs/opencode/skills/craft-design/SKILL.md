@@ -7,6 +7,8 @@ description: Create or revise visual artifacts with StoryTold Craft apps, HTML/C
 
 Make the artifact serve its purpose, not the process. Match the amount of planning and checking to the task; preserve the user's requested tool, format, and constraints.
 
+In pi the Craft MCP servers are codemode servers: call them from the `codemode` tool as `tools.mcp__<server>__<tool>({...})` (for example `tools.mcp__photocraft__doc_new({...})`), while in opencode they are called directly. Server names are `photocraft`, `vectorcraft`, `wordcraft`, `gridcraft`, `pdfcraft`, `deckcraft`, `soundcraft`, `effectcraft`, `figcraft`, `filmcraft`; tool names below and in the references are the `<tool>` part.
+
 ## Workflow
 
 1. **Brief.** Establish purpose, audience, output format/size, required content or assets, constraints, and what counts as done. Ask only about missing choices that would materially change the result; otherwise use and state sensible defaults.

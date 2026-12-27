@@ -55,20 +55,25 @@ in
     # notify-send on permission asks, ask_user_question and agent_settled
     ".pi/agent/extensions/notify.ts".source = ./extensions/notify.ts;
     ".pi/agent/prompts".source = ./prompts;
-    # the pi copy is adapted to pi's mcp__<server>__<tool> names, --ref paths
-    # and pi-web-access; generic skills link straight to the opencode copies
-    ".pi/agent/skills/craft-design".source = ./skills/craft-design;
+    # one copy serves both harnesses where the difference was only tool
+    # naming (the skills use the servers' own tool names; AGENTS.md carries
+    # each harness's prefix): those link straight to the opencode copies.
+    # adapted pi copies stay only where tool availability or behaviour
+    # really differs: deep-research (pi-web-access modes), effectcraft-motion
+    # (codemode call snippets), electron-app and web-screenshot (pi exposes
+    # a subset of the tools), news (scratch directory)
+    ".pi/agent/skills/craft-design".source = ../opencode/skills/craft-design;
     ".pi/agent/skills/deep-research".source = ./skills/deep-research;
-    ".pi/agent/skills/docs".source = ./skills/docs;
+    ".pi/agent/skills/docs".source = ../opencode/skills/docs;
     ".pi/agent/skills/effectcraft-motion".source = ./skills/effectcraft-motion;
     ".pi/agent/skills/electron-app".source = ./skills/electron-app;
-    ".pi/agent/skills/figcraft-design".source = ./skills/figcraft-design;
-    ".pi/agent/skills/learning".source = ./skills/learning;
+    ".pi/agent/skills/figcraft-design".source = ../opencode/skills/figcraft-design;
+    ".pi/agent/skills/learning".source = ../opencode/skills/learning;
     ".pi/agent/skills/news".source = ./skills/news;
-    ".pi/agent/skills/notes".source = ./skills/notes;
-    ".pi/agent/skills/obsidian".source = ./skills/obsidian;
-    ".pi/agent/skills/qwen-generate".source = ./skills/qwen-generate;
-    ".pi/agent/skills/web-diagrams".source = ./skills/web-diagrams;
+    ".pi/agent/skills/notes".source = ../opencode/skills/notes;
+    ".pi/agent/skills/obsidian".source = ../opencode/skills/obsidian;
+    ".pi/agent/skills/qwen-generate".source = ../opencode/skills/qwen-generate;
+    ".pi/agent/skills/web-diagrams".source = ../opencode/skills/web-diagrams;
     ".pi/agent/skills/web-screenshot".source = ./skills/web-screenshot;
     ".pi/agent/skills/debugging".source = ../opencode/skills/debugging;
     ".pi/agent/skills/letterboxd".source = ../opencode/skills/letterboxd;

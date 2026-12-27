@@ -2,8 +2,8 @@ import QtQuick
 import Quickshell
 import qs
 
-// the local engines in the bar: the glyph, and while one decodes its live
-// speed. dim while nothing is loaded, pulsing while an engine loads, prefills
+// the local engine in the bar: the glyph, and while it decodes its live
+// speed. dim while nothing is loaded, pulsing while it loads, prefills
 // or decodes; the menu under it has the detail. a click opens that menu
 Item {
     id: root
@@ -12,14 +12,10 @@ Item {
     // the left edge of the glyph on the screen, for the menu
     signal openAt(int x)
 
-    // either engine turns the glyph on: llama-swap or rustingstrata
-    readonly property bool llamaLive: Llama.phase === "decode"
-    readonly property bool strataLive: Strata.phase === "decode"
-    readonly property bool live: llamaLive || strataLive
-    // with both decoding at once (they should not) llama gets the number
-    readonly property double liveTps: llamaLive ? Llama.decodeTps : Strata.decodeTps
-    readonly property bool working: Llama.phase === "prefill" || Llama.phase === "decode" || Strata.phase === "prefill" || Strata.phase === "decode"
-    readonly property bool pulsing: working || Llama.phase === "loading" || Strata.phase === "loading"
+    readonly property bool live: Llama.phase === "decode"
+    readonly property double liveTps: Llama.decodeTps
+    readonly property bool working: Llama.phase === "prefill" || Llama.phase === "decode"
+    readonly property bool pulsing: working || Llama.phase === "loading"
 
     // always in the bar: the menu has the state even with no model up
     visible: true

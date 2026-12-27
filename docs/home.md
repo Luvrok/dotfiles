@@ -40,9 +40,7 @@ writes `lua/host.lua` from `local.repoDir`, so no lua file hardcodes a path.
     `opencode`.
 - `modules/home/services/`: `gopass-secret-service` (D-Bus Secret Service
   daemon backed by gopass; `local/sh/gopass-import-secret-service` converts
-  old `pass-secret-service` entries); `rustingstrata` (the
-  MoE engine's user service on barnard only, chat page on `127.0.0.1:11435`,
-  the run menu entry only opens the page); `ccusage-dashboard` (the
+  old `pass-secret-service` entries); `ccusage-dashboard` (the
   token-usage dashboard for opencode/pi on `127.0.0.1:11436`, barnard only,
   from the project's home-manager module; reads the user's agent data);
   `vault-git` commits the Obsidian vault every 10 minutes
@@ -77,11 +75,21 @@ repo copies. Its pinned npm packages in `settings.json`
 include `pi-context-view@0.10.0` (`/context usage`, `/context injections`,
 `/context config`; optional config at
 `~/.pi/agent/extensions/pi-context-view.json`; adds nothing to model context).
-Skills live under `modules/home/programs/opencode/skills`; pi mirrors all of
-them under `modules/home/programs/pi/skills` or links the generic ones from
-opencode, and has its own adapted copies where tool names differ (`docs`,
-`notes`, `deep-research`, `web-screenshot`, `web-diagrams`, `electron-app`,
-craft skills). Pi's craft MCP servers use codemode exposure; `nixos`, `docs`,
+Skills live under `modules/home/programs/opencode/skills`; pi links most of
+them straight from there and keeps its own adapted copies only where tool
+availability or behaviour really differs (`deep-research` web modes,
+`effectcraft-motion` codemode snippets, `electron-app`/`web-screenshot`
+tool subsets, `news` scratch path). Skills that serve both harnesses use
+the MCP servers' own tool names; each harness's AGENTS.md carries its
+prefix convention. For a missing docs library the agent only proposes
+name + URL to the user in chat — it cannot queue or scrape anything (the
+queue tree is root-only and its units are not auto-enabled, see
+`docs/nixos.md`); adding a library is the user's manual decision.
+`fetch_url` is enabled on the docs and notes servers in both harnesses. TODO (future): a per-project generated docs inventory — only the
+libraries a project actually uses, with descriptions, generated from
+`sources.nix` and the queue records rather than maintained by hand (the
+aitvann/skills model); the global server instructions with descriptions are
+the interim step. Pi's craft MCP servers use codemode exposure; `nixos`, `docs`,
 `notes`, `context7` and `anki` are direct. Pi prompts mirror opencode commands
 (`commit`, `review`) in `modules/home/programs/pi/prompts`, and its
 `extensions/notify.ts` sends desktop notifications for permission asks,
@@ -113,13 +121,3 @@ deny/ask bash rules, keeping `"*": "ask"` as the safer default.
   `gopass-import-secret-service`, then start `gopass-secret-service`. The
   flake patches gopass 1.17.4 to accept libsecret/GnuTLS's 129-byte DH public
   value.
-- `rustingstrata` is a store build: its own `rustingstrata update` refuses to
-  replace the binary, the start notice says to use the package manager. Update
-  it with `nix flake update rustingstrata-src` and a rebuild. Its router is
-  the whole model list: the unit passes no `--models-dir`, since the folder
-  is offered to the chat page on top of the router and `/var/lib/models`
-  would add every llama-swap model too. A model exists here when the router
-  has a section for it, with the same list in the opencode provider. The
-  chat page's chats and the kernel cache live in
-  `~/.local/share/rusting_strata` and `~/.cache/rusting_strata` (or under
-  `XDG_*`).

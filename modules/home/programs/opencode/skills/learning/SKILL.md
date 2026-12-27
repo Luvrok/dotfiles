@@ -1,5 +1,5 @@
 ---
-name: Learning
+name: learning
 description: >
   Run a learning session that produces durable knowledge and independent skill:
   probe what is already held, plan a minimal dependency path, teach one reasoning
@@ -153,6 +153,10 @@ That is why state and cards are checkpointed after each concept, not only at the
 end.
 
 ## Anki
+
+Tool names below are the anki server's own; in pi they are called as
+`mcp__anki__<tool>`, in opencode under the names the anki server is exposed
+with (see AGENTS.md).
 
 Use Anki only for atomic facts, commands, flags, syntax, definitions, and short
 checkable tasks. Long procedures, projects and diagnosis stay in the vault and

@@ -1,6 +1,7 @@
 # Anki cards
 
 Anki is for atomic recall and short checkable tasks, not for the whole lesson.
+Tool names are the anki server's own; in pi prefix them with `mcp__anki__`.
 
 ## Card mode
 

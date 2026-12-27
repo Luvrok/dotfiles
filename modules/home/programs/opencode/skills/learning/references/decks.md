@@ -1,7 +1,8 @@
 # Decks
 
 One deck per topic, not per concept. The deck lives as long as the topic is
-being learned or maintained.
+being learned or maintained. Tool names are the anki server's own; in pi prefix
+them with `mcp__anki__`.
 
 ## Tree
 

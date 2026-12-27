@@ -1,3 +1,6 @@
 __pycache__/
 .playwright-mcp/
-archive/
+archive/*
+# except the rustingstrata restore archive (see its RESTORE.md)
+!archive/rustingstrata/
+!archive/rustingstrata/**

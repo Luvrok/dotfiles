@@ -9,18 +9,7 @@ import qs.widgets
 Menu {
     id: menu
 
-    readonly property var llama: Llama
-    readonly property var strata: Strata
-    // llama-swap or rustingstrata, the two local engines
-    property string page: "llama"
-    readonly property bool hasStrata: strata.running
-    // the engine this page shows; rustingstrata falls back to llama once
-    // its tab goes
-    readonly property var eng: page === "rustingstrata" && strata.running ? strata : llama
-
-    // the menu may be open when the strata service stops
-    onHasStrataChanged: if (!hasStrata && page === "rustingstrata")
-        page = "llama"
+    readonly property var eng: Llama
 
     function tokens(n) {
         if (n >= 1000000)
@@ -101,9 +90,9 @@ Menu {
         onTriggered: menu.visionSettled = true
     }
 
-    title: page === "rustingstrata" ? "rustingstrata" : "llama"
+    title: "llama"
     icon: "\u{f09cb}"
-    status: eng.model !== "" ? eng.model : page === "rustingstrata" && strata.running ? "no model" : "off"
+    status: eng.model !== "" ? eng.model : "off"
     statusAccent: eng.phase !== "off"
     lines: 0
     menuWidth: menu.ch(48)
@@ -113,7 +102,6 @@ Menu {
     readonly property real barW: menu.ch(13)
     hints: [
         ...(eng.model !== "" ? [["u", eng.unloading ? "unloading…" : "unload"]] : []),
-        ...(hasStrata ? [["s", page === "rustingstrata" ? "llama" : "rustingstrata"]] : []),
         ...upHint,
         ["esc", "close"]
     ]
@@ -123,58 +111,10 @@ Menu {
             eng.unload();
             return true;
         }
-        if (hasStrata && key(e, "s")) {
-            page = page === "rustingstrata" ? "llama" : "rustingstrata";
-            return true;
-        }
         return false;
     }
 
-    Component.onCompleted: {
-        // with no model loaded anywhere the default is llama; a loaded
-        // rustingstrata model is the only case that opens on its page
-        page = llama.model === "" && strata.model !== "" ? "rustingstrata" : "llama";
-        show([]);
-    }
-
-    // llama / rustingstrata, the menu's two pages. the active label is fg
-    // and has
-    // an orange underline
-    component Tab: Item {
-        id: tab
-
-        property string text: ""
-        property bool active: false
-        signal clicked
-
-        implicitWidth: label.implicitWidth
-        implicitHeight: label.implicitHeight + 8
-
-        Text {
-            id: label
-
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: 5
-            text: tab.text
-            color: tab.active ? Theme.fg : Theme.dim
-            font.family: Theme.font
-            font.pixelSize: 10
-        }
-
-        Rectangle {
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            height: 1
-            color: tab.active ? Theme.selBg : "transparent"
-        }
-
-        MouseArea {
-            anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
-            onClicked: tab.clicked()
-        }
-    }
+    Component.onCompleted: show([])
 
     // one of the two big cards at the top: the live number while the phase
     // runs, no data and the last request otherwise. the prefill card fills
@@ -320,25 +260,6 @@ Menu {
             topPadding: 8
             bottomPadding: 10
             spacing: 9
-
-            // two engines, two pages; one label while rustingstrata is down
-            Row {
-                x: 12
-                spacing: 16
-                visible: menu.hasStrata
-
-                Tab {
-                    text: "llama"
-                    active: menu.page === "llama"
-                    onClicked: menu.page = "llama"
-                }
-
-                Tab {
-                    text: "rustingstrata"
-                    active: menu.page === "rustingstrata"
-                    onClicked: menu.page = "rustingstrata"
-                }
-            }
 
             // the short state line, small and out of the meters' way
             Row {

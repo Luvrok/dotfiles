@@ -123,16 +123,16 @@ Transparent background: wrap the description as `This is an RGBA image with tran
 
 ## Launching
 
-The launcher is `scripts/qwen-gen.sh` in the directory of this file. Call it by absolute path, once per picture:
+The launcher is `scripts/qwen-gen.sh` in the directory of this file. Call it by the absolute path of this skill's directory (the directory given when the skill was loaded), once per picture:
 
 ````bash
-bash ~/.config/opencode/skills/qwen-generate/scripts/qwen-gen.sh --size 1248x832 --cfg 2.5 --steps 40 --neg 'illustration, cartoon, plastic skin' --prompt 'A wide realistic photograph of …'
+bash <this-skill-dir>/scripts/qwen-gen.sh --size 1248x832 --cfg 2.5 --steps 40 --neg 'illustration, cartoon, plastic skin' --prompt 'A wide realistic photograph of …'
 ````
 
 With an image file from the user:
 
 ````bash
-bash ~/.config/opencode/skills/qwen-generate/scripts/qwen-gen.sh --ref /path/the/user/gave.jpg --cfg 2.5 --steps 40 --neg 'illustration, painting, drawing' --prompt 'Turn the image into … Keep … exactly as they are in the image.'
+bash <this-skill-dir>/scripts/qwen-gen.sh --ref /path/the/user/gave.jpg --cfg 2.5 --steps 40 --neg 'illustration, painting, drawing' --prompt 'Turn the image into … Keep … exactly as they are in the image.'
 ````
 
 | Option | Value |

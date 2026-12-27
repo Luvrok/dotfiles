@@ -15,11 +15,6 @@ inputs, pins, overlays, package sets or upgrade commands.
 - `nixpkgs-llama-cpp`, `llama-src`, `nixpkgs-sd` — the local AI stack. llama.cpp
   is built from `llama-src` with the llama snapshot's dependencies; ROCm targets
   only `gfx1101`; Vulkan is the other build. `llama-swap` follows the same snapshot.
-- `rustingstrata-src` — RustingStrata, the pure-Rust engine for MoE models that
-  do not fit in VRAM. Upstream has no flake, so the source is a `flake = false`
-  input and `modules/nixos/desktop/rustingstrata.nix` builds it from the
-  source's own `Cargo.lock` (no cargo hash to bump). Bump with
-  `nix flake update rustingstrata-src`.
 - `opencode` — a separate nixpkgs snapshot for `opencode` and
   `opencode-desktop`, overlaid as `pkgs.opencode*`. Follows `master`, not
   `nixos-unstable`, because only those two packages come from it and the
@@ -31,13 +26,13 @@ inputs, pins, overlays, package sets or upgrade commands.
 
 The `pkgs` overlay adds the StoryTold craft AppImages (`photocraft` …
 `filmcraft`), `xray`, `opencode`, `opencode-desktop`,
-`llama-cpp-vulkan`, `llama-cpp-rocm`, `llama-swap`, `rustingstrata`, and
+`llama-cpp-vulkan`, `llama-cpp-rocm`, `llama-swap`, and
 `stable-diffusion-cpp` (Vulkan). `pkgs-hypr` is a separate
 import with the quickshell peak-mono patch. `make_hm <user>` wires home-manager
 with the same `pkgs` and passes `inputs`, `system`, `videoDrivers`, `fontSize`.
 
 Outputs: `nixosConfigurations.{barnard,dash,kessel,mos-eisley,jedha}`,
-`packages.{llama-cpp-rocm,llama-cpp-vulkan,rustingstrata}`, and
+`packages.{llama-cpp-rocm,llama-cpp-vulkan}`, and
 `apps.update-craft-apps` (`nix run .#update-craft-apps` updates the AppImage
 versions/hashes in `modules/nixos/desktop/craft-apps.nix`).
 

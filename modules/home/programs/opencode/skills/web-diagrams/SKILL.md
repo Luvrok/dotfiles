@@ -57,18 +57,18 @@ Fixed geometry: hand-build the SVG. `references/sequence-template.py` is the sta
 
 ## Render
 
-Use the `web-screenshot` skill (Playwright MCP, `file://` allowed), not a local browser.
+Use the `web-screenshot` skill (Playwright MCP, `file://` allowed), not a local browser. Tool names below are the server's own; call them under whatever prefix this harness puts on MCP tools.
 
-1. `playwright_browser_navigate` to the absolute `file://` path.
+1. `browser_navigate` to the absolute `file://` path.
 2. Wait for fonts and drawing: `document.fonts.ready`, then the page's `window.__ready` flag (the templates set it after the chart or layout).
-3. `playwright_browser_take_screenshot` with `target: "#canvas"`, `scale: "device"` and a filename.
+3. `browser_take_screenshot` with `target: "#canvas"`, `scale: "device"` and a filename.
 4. Read the PNG. A 200 response or an exit code is not a visual pass.
 
 ## Check
 
 Before saying it is ready:
 
-- Console: `playwright_browser_console_messages {level: "error"}` is empty.
+- Console: `browser_console_messages {level: "error"}` is empty.
 - Overflow: for every `.card`, `scrollWidth <= clientWidth` and `scrollHeight <= clientHeight`.
 - Padding: computed `padding` on `.card` is 12px or 16px on all sides.
 - Leading: computed `line-height` / `font-size` is at least 1.4 on body text.

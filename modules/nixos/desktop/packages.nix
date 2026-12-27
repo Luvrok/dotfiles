@@ -146,9 +146,6 @@
       qpwgraph
       v4l-utils
 
-      # --- ai ---
-      rustingstrata # moe models bigger than the vram, its own chat page
-
       # --- ocr (the tools menu), x11 bits ---
       (tesseract.override {
         enableLanguages = [

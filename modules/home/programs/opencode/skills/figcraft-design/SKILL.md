@@ -34,8 +34,10 @@ design system always wins over them.
 
 The MCP tools: `create_node`, `set_properties`, `get_node`, `inspect_document`, `screenshot`,
 `run_command`, `batch`, `list_commands`, `select`, `export`, `open_file`, `save_file`, `undo`,
-`redo`, `pointer`, `key`, `type_text`, `inspect_ui`. In OpenCode these tools are exposed directly as `figcraft_*` (for example `figcraft_batch`);
-call them as they are, there is no separate schema-loading step.
+`redo`, `pointer`, `key`, `type_text`, `inspect_ui`. Names below are the server's own tool names: in opencode
+they are exposed directly as `figcraft_*` (for example `figcraft_batch`); in pi the server is connected
+through codemode, so call them as `tools.mcp__figcraft__<tool>({...})`. There is no separate
+schema-loading step in either harness.
 
 - **Discover before guessing.** Every menu action is a command. Run `list_commands {filter}` with a
   narrow filter (`"variable."`, `"style."`, `"component."`, `"proto."`, `"inspect."`, `"export"`)

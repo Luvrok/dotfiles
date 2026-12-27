@@ -1,7 +1,11 @@
 # docs-mcp-server: docs in a sqlite index, read-only search over MCP for pi
 # (modules/home/programs/pi, opencode). the docs are in sources.nix, the
 # manual update from the bar (../mcp-update) scrapes them with the cli on the
-# gpu. vectors come from llama-swap's embed (CPU) for searches
+# gpu. vectors come from llama-swap's embed (CPU) for searches. a library
+# queued by hand (root) in /var/lib/docs-mcp-queue is scraped the same way
+# (queue.sh, driven by ../mcp-update); the queue is root-only and its units
+# are not auto-enabled — agents cannot queue or scrape at all, they only
+# propose a library to the user, who decides if and when it is added
 {
   config,
   lib,
@@ -22,12 +26,25 @@ let
   embeddingModel = "embeddinggemma-2-bf16";
   proxy = "http://127.0.0.1:10808";
   sources = import ./sources.nix { inherit pkgs config; };
+  # what each library holds, told to every MCP client in the server
+  # instructions below; kept out of the entries so a rewording never changes
+  # a scrape key (the assertion further down keeps it covering every name)
+  descriptions = sources.descriptions or { };
   # devdocs and local sources are copied here as plain html first
   filesDir = "/var/lib/docs-mcp-sync/files";
   filesMount = "/sources";
   podman = lib.getExe config.virtualisation.podman.package;
 
   configFile = (pkgs.formats.json { }).generate "docs-mcp.json" {
+    # configured instructions replace the built-in ones, so the tool
+    # semantics stay spelled out here, followed by the library list a
+    # search has to pick a name from
+    server.instructions = ''
+      This server indexes software documentation. Tools: list_libraries first in a session to see the live names; search_docs needs a library name exactly as listed and accepts version as an exact version or an X-range (omitted means the newest); read_page reads a whole page by its search-result URL; list_pages lists a library's indexed pages; find_version resolves a version pattern; fetch_url fetches one live http(s) page as markdown without indexing it, private and loopback addresses refused — use it for a documentation page that is not indexed.
+      Indexed libraries (name — what it holds):
+      ${lib.concatStringsSep "\n" (lib.mapAttrsToList (n: d: "- ${n} — ${d}") descriptions)}
+      A name not in this list is not indexed: tell the user the name and URL that could be added to this index, and leave the decision to him — indexing is manual and yours to do, never the client's. Use fetch_url in the meantime, and do not guess a similar name.
+    '';
     app = {
       telemetryEnabled = false; # posthog is on by default
       inherit embeddingModel;
@@ -187,12 +204,31 @@ let
     text = builtins.readFile ./sync.sh;
   };
 
+  # the queued-library worker (queue.sh); ../mcp-update runs it on the GPU
+  # embed under the update lock, from a path unit (now/) and an hourly timer
+  # (now/ + pending/)
+  queue = pkgs.writeShellApplication {
+    name = "docs-mcp-queue";
+    runtimeInputs = [
+      docs-mcp
+      pkgs.coreutils
+      pkgs.jq
+    ];
+    text = builtins.readFile ./queue.sh;
+  };
+
 in
 {
   options.dotfiles.docs-mcp = {
     enable = lib.mkEnableOption "the local docs index for the agents";
     # for ../mcp-update, the manual update from the bar
     sync = lib.mkOption {
+      type = lib.types.nullOr lib.types.package;
+      default = null;
+      internal = true;
+    };
+    # for ../mcp-update, the queued-library worker (queue.sh)
+    queue = lib.mkOption {
       type = lib.types.nullOr lib.types.package;
       default = null;
       internal = true;
@@ -227,6 +263,7 @@ in
   config = lib.mkIf cfg.enable {
     dotfiles.docs-mcp = {
       sync = sync;
+      queue = queue;
       inherit sourcesKey filesDir;
       sourcesJson = "${sourcesJson}";
       dedupe = ./dedupe.py;
@@ -244,6 +281,12 @@ in
         ) entries;
         message = "docs-mcp/sources.nix: drop/keep paths stay inside the source";
       }
+      {
+        assertion =
+          lib.all (e: builtins.hasAttr e.name descriptions) entries
+          && lib.length (lib.attrNames descriptions) == lib.length entries;
+        message = "docs-mcp/sources.nix: descriptions must cover every library name exactly";
+      }
     ];
 
     # the image runs as uid 1000
@@ -251,6 +294,17 @@ in
       "d ${dataDir} 0750 1000 1000 -"
       # the cli mounts it, so it has to exist before the first sync
       "d ${filesDir} 0755 root root -"
+      # root-only, all of it: agents run as the desktop user and must not
+      # be able to queue or scrape anything — a missing library is only
+      # ever proposed to the user in chat, and queue files are written by
+      # hand with root. this also keeps the worker's log redirects and
+      # record moves from ever following a planted symlink
+      "d /var/lib/docs-mcp-queue 0755 root root -"
+      "d /var/lib/docs-mcp-queue/now 0755 root root -"
+      "d /var/lib/docs-mcp-queue/pending 0755 root root -"
+      "d /var/lib/docs-mcp-queue/running 0755 root root -"
+      "d /var/lib/docs-mcp-queue/done 0755 root root -"
+      "d /var/lib/docs-mcp-queue/failed 0755 root root -"
     ];
 
     environment.systemPackages = [ docs-mcp ];
