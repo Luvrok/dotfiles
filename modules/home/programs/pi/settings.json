@@ -1,6 +1,6 @@
 {
   "defaultProvider": "llama-swap",
-  "defaultModel": "qwen",
+  "defaultModel": "glimmer-ora31-vision",
   "defaultThinkingLevel": "high",
   "defaultTools": ["read", "bash", "edit", "write", "grep", "find", "ls"],
   "packages": [
@@ -13,31 +13,22 @@
   "compaction": {
     "enabled": true,
     "reserveTokens": 16384,
-    "keepRecentTokens": 24576,
-    "modelOverrides": {
-      "llama-swap/qwen-uncensored-vision": {
-        "reserveTokens": 24576,
-        "keepRecentTokens": 12288
-      }
-    }
+    "keepRecentTokens": 24576
   },
   "httpIdleTimeoutMs": 900000,
   "shellCommandPrefix": "export http_proxy=http://127.0.0.1:10808 https_proxy=http://127.0.0.1:10808 HTTP_PROXY=http://127.0.0.1:10808 HTTPS_PROXY=http://127.0.0.1:10808 ALL_PROXY=http://127.0.0.1:10808 all_proxy=http://127.0.0.1:10808 no_proxy=localhost,127.0.0.1,::1 NO_PROXY=localhost,127.0.0.1,::1 NODE_USE_ENV_PROXY=1",
   "lastChangelogVersion": "1.4.0",
   "enabledModels": [
-    "llama-swap/qwen",
-    "llama-swap/qwen-coding",
-    "llama-swap/qwen-uncensored",
-    "llama-swap/qwen-uncensored-vision",
     "llama-swap/inkling",
     "llama-swap/inkling-coding",
     "llama-swap/inkling-uncensored",
     "llama-swap/inkling-uncensored-coding",
-    "llama-swap/glimmer-small",
-    "llama-swap/glimmer-big",
-    "llama-swap/glimmer-gsq-iq3-xxs",
-    "llama-swap/glimmer-gsq-iq3-s",
-    "llama-swap/glimmer-ora-3p1-draft",
+    "llama-swap/glimmer-gsq-iq3xxs-vision",
+    "llama-swap/glimmer-gsq-iq3s-vision",
+    "llama-swap/glimmer-ora31-draft",
+    "llama-swap/glimmer-ora31-vision",
+    "llama-swap/glimmer-gsq-iq3xxs-draft",
+    "llama-swap/glimmer-gsq-iq3s-draft",
     "llama-swap/gemma-26b",
     "llama-swap/gemma-12b",
     "llama-swap/gpt-oss"

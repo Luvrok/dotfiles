@@ -15,13 +15,6 @@ let
   # the igpu is hidden from it, below
   nvidia = lib.elem "nvidia" config.services.xserver.videoDrivers;
   llama-cpp = pkgs.llama-cpp-vulkan;
-  # qwen runs on rocm (config.yaml, chat-rocm): with its mtp drafts it gave
-  # ~36 t/s there, ~25 on vulkan, though vulkan is faster without them
-  # (llama-bench tg 34 vs 24 at 10k). the nvidia host has no rocm, the name
-  # is its vulkan llama-server there
-  llama-server-rocm = pkgs.writeShellScriptBin "llama-server-rocm" ''
-    exec ${if nvidia then llama-cpp else pkgs.llama-cpp-rocm}/bin/llama-server "$@"
-  '';
   # vulkan build from the nixpkgs-sd snapshot (flake.nix); no gpu variant of
   # it in nixpkgs, hence the override there
   sd-cpp = pkgs.stable-diffusion-cpp;
@@ -54,7 +47,6 @@ in
 
     path = [
       llama-cpp
-      llama-server-rocm
       sd-cpp
     ];
 

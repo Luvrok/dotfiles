@@ -11,114 +11,6 @@
       },
       "models": [
         {
-          "id": "qwen",
-          "name": "Qwen3.8 27B",
-          "input": ["text"],
-          "contextWindow": 98304,
-          "maxTokens": 65536,
-          "reasoning": true,
-          "thinkingLevelMap": {
-            "minimal": null,
-            "high": "xhigh"
-          },
-          "compat": {
-            "chatTemplateKwargs": {
-              "enable_thinking": { "$var": "thinking.enabled" },
-              "reasoning_effort": { "$var": "thinking.effort", "omitWhenOff": true },
-              "preserve_thinking": false
-            }
-          },
-          "samplingParamsByThinkingLevel": {
-            "off": {
-              "temperature": 0.7,
-              "top_p": 0.8,
-              "presence_penalty": 1.5,
-              "thinking_budget_tokens": 0
-            }
-          }
-        },
-        {
-          "id": "qwen-coding",
-          "name": "Qwen3.8 27B coding",
-          "input": ["text"],
-          "contextWindow": 65536,
-          "maxTokens": 32768,
-          "reasoning": true,
-          "thinkingLevelMap": {
-            "minimal": null,
-            "high": "xhigh"
-          },
-          "compat": {
-            "chatTemplateKwargs": {
-              "enable_thinking": { "$var": "thinking.enabled" },
-              "reasoning_effort": { "$var": "thinking.effort", "omitWhenOff": true },
-              "preserve_thinking": false
-            }
-          },
-          "samplingParamsByThinkingLevel": {
-            "off": {
-              "temperature": 0.7,
-              "top_p": 0.8,
-              "presence_penalty": 1.5,
-              "thinking_budget_tokens": 0
-            }
-          }
-        },
-        {
-          "id": "qwen-uncensored",
-          "name": "Qwen3.8 27B uncensored",
-          "input": ["text"],
-          "contextWindow": 98304,
-          "maxTokens": 65536,
-          "reasoning": true,
-          "thinkingLevelMap": {
-            "minimal": null,
-            "high": "xhigh"
-          },
-          "compat": {
-            "chatTemplateKwargs": {
-              "enable_thinking": { "$var": "thinking.enabled" },
-              "reasoning_effort": { "$var": "thinking.effort", "omitWhenOff": true },
-              "preserve_thinking": false
-            }
-          },
-          "samplingParamsByThinkingLevel": {
-            "off": {
-              "temperature": 0.7,
-              "top_p": 0.8,
-              "presence_penalty": 1.5,
-              "thinking_budget_tokens": 0
-            }
-          }
-        },
-        {
-          "id": "qwen-uncensored-vision",
-          "name": "Qwen3.8 27B uncensored vision",
-          "input": ["text", "image"],
-          "contextWindow": 65536,
-          "maxTokens": 24576,
-          "reasoning": true,
-          "thinkingLevelMap": {
-            "minimal": null,
-            "high": "xhigh"
-          },
-          "compat": {
-            "chatTemplateKwargs": {
-              "enable_thinking": { "$var": "thinking.enabled" },
-              "reasoning_effort": { "$var": "thinking.effort", "omitWhenOff": true },
-              "preserve_thinking": false
-            }
-          },
-          "samplingParamsByThinkingLevel": {
-            "off": {
-              "temperature": 0.7,
-              "top_p": 0.8,
-              "presence_penalty": 1.5,
-              "thinking_budget_tokens": 0
-            }
-          }
-        },
-        {
           "id": "qwen4",
           "name": "Qwen4 35B-A3B",
           "input": ["text", "image"],
@@ -224,80 +116,10 @@
           }
         },
         {
-          "id": "qwen4-q4-256k",
-          "name": "Qwen4 35B-A3B quality 256K",
-          "input": ["text", "image"],
-          "contextWindow": 262144,
-          "maxTokens": 65536,
-          "reasoning": true,
-          "thinkingLevelMap": {
-            "minimal": null,
-            "high": "xhigh"
-          },
-          "compat": {
-            "chatTemplateKwargs": {
-              "enable_thinking": { "$var": "thinking.enabled" },
-              "reasoning_effort": { "$var": "thinking.effort", "omitWhenOff": true },
-              "preserve_thinking": false
-            }
-          },
-          "samplingParams": {
-            "temperature": 1.0,
-            "top_p": 0.95,
-            "top_k": 20,
-            "min_p": 0.0
-          },
-          "samplingParamsByThinkingLevel": {
-            "off": {
-              "temperature": 0.7,
-              "top_p": 0.8,
-              "top_k": 20,
-              "min_p": 0.0,
-              "presence_penalty": 1.5,
-              "thinking_budget_tokens": 0
-            }
-          }
-        },
-        {
           "id": "qwen4-uncensored",
           "name": "Qwen4 35B-A3B uncensored quality",
           "input": ["text", "image"],
           "contextWindow": 131072,
-          "maxTokens": 65536,
-          "reasoning": true,
-          "thinkingLevelMap": {
-            "minimal": null,
-            "high": "xhigh"
-          },
-          "compat": {
-            "chatTemplateKwargs": {
-              "enable_thinking": { "$var": "thinking.enabled" },
-              "reasoning_effort": { "$var": "thinking.effort", "omitWhenOff": true },
-              "preserve_thinking": false
-            }
-          },
-          "samplingParams": {
-            "temperature": 1.0,
-            "top_p": 0.95,
-            "top_k": 20,
-            "min_p": 0.0
-          },
-          "samplingParamsByThinkingLevel": {
-            "off": {
-              "temperature": 0.7,
-              "top_p": 0.8,
-              "top_k": 20,
-              "min_p": 0.0,
-              "presence_penalty": 1.5,
-              "thinking_budget_tokens": 0
-            }
-          }
-        },
-        {
-          "id": "qwen4-uncensored-256k",
-          "name": "Qwen4 35B-A3B uncensored quality 256K",
-          "input": ["text", "image"],
-          "contextWindow": 262144,
           "maxTokens": 65536,
           "reasoning": true,
           "thinkingLevelMap": {
@@ -514,35 +336,8 @@
           }
         },
         {
-          "id": "glimmer-small",
-          "name": "Muse Glimmer 1.5 30B small",
-          "input": ["text", "image"],
-          "contextWindow": 92160,
-          "maxTokens": 32768,
-          "reasoning": true,
-          "thinkingLevelMap": {
-            "off": "low",
-            "minimal": "low",
-            "low": "low",
-            "medium": "medium",
-            "high": "high",
-            "xhigh": "xhigh"
-          },
-          "compat": {
-            "chatTemplateKwargs": {
-              "reasoning_effort": { "$var": "thinking.effort" }
-            }
-          },
-          "samplingParams": {
-            "temperature": 1.0,
-            "top_p": 0.95,
-            "top_k": 64,
-            "min_p": 0.0
-          }
-        },
-        {
-          "id": "glimmer-big",
-          "name": "Muse Glimmer 1.5 30B big",
+          "id": "glimmer-gsq-iq3xxs-vision",
+          "name": "Muse Glimmer 1.5 30B GSQ-RCO IQ3_XXS Vision",
           "input": ["text", "image"],
           "contextWindow": 196608,
           "maxTokens": 32768,
@@ -568,35 +363,8 @@
           }
         },
         {
-          "id": "glimmer-gsq-iq3-xxs",
-          "name": "Muse Glimmer 1.5 30B GSQ-RCO IQ3_XXS",
-          "input": ["text", "image"],
-          "contextWindow": 262144,
-          "maxTokens": 32768,
-          "reasoning": true,
-          "thinkingLevelMap": {
-            "off": "low",
-            "minimal": "low",
-            "low": "low",
-            "medium": "medium",
-            "high": "high",
-            "xhigh": "xhigh"
-          },
-          "compat": {
-            "chatTemplateKwargs": {
-              "reasoning_effort": { "$var": "thinking.effort" }
-            }
-          },
-          "samplingParams": {
-            "temperature": 1.0,
-            "top_p": 0.95,
-            "top_k": 64,
-            "min_p": 0.0
-          }
-        },
-        {
-          "id": "glimmer-gsq-iq3-s",
-          "name": "Muse Glimmer 1.5 30B GSQ-RCO IQ3_S",
+          "id": "glimmer-gsq-iq3s-vision",
+          "name": "Muse Glimmer 1.5 30B GSQ-RCO IQ3_S Vision",
           "input": ["text", "image"],
           "contextWindow": 196608,
           "maxTokens": 32768,
@@ -622,10 +390,91 @@
           }
         },
         {
-          "id": "glimmer-ora-3p1-draft",
+          "id": "glimmer-ora31-draft",
           "name": "Muse Glimmer 1.5 30B Ora 3.1bpw + DFlash",
           "input": ["text", "image"],
-          "contextWindow": 262144,
+          "contextWindow": 196608,
+          "maxTokens": 32768,
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "off": "low",
+            "minimal": "low",
+            "low": "low",
+            "medium": "medium",
+            "high": "high",
+            "xhigh": "xhigh"
+          },
+          "compat": {
+            "chatTemplateKwargs": {
+              "reasoning_effort": { "$var": "thinking.effort" }
+            }
+          },
+          "samplingParams": {
+            "temperature": 1.0,
+            "top_p": 0.95,
+            "top_k": 64,
+            "min_p": 0.0
+          }
+        },
+        {
+          "id": "glimmer-ora31-vision",
+          "name": "Muse Glimmer 1.5 30B Ora 3.1bpw Vision",
+          "input": ["text", "image"],
+          "contextWindow": 196608,
+          "maxTokens": 32768,
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "off": "low",
+            "minimal": "low",
+            "low": "low",
+            "medium": "medium",
+            "high": "high",
+            "xhigh": "xhigh"
+          },
+          "compat": {
+            "chatTemplateKwargs": {
+              "reasoning_effort": { "$var": "thinking.effort" }
+            }
+          },
+          "samplingParams": {
+            "temperature": 1.0,
+            "top_p": 0.95,
+            "top_k": 64,
+            "min_p": 0.0
+          }
+        },
+        {
+          "id": "glimmer-gsq-iq3xxs-draft",
+          "name": "Muse Glimmer 1.5 30B GSQ-RCO IQ3_XXS + DFlash",
+          "input": ["text", "image"],
+          "contextWindow": 196608,
+          "maxTokens": 32768,
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "off": "low",
+            "minimal": "low",
+            "low": "low",
+            "medium": "medium",
+            "high": "high",
+            "xhigh": "xhigh"
+          },
+          "compat": {
+            "chatTemplateKwargs": {
+              "reasoning_effort": { "$var": "thinking.effort" }
+            }
+          },
+          "samplingParams": {
+            "temperature": 1.0,
+            "top_p": 0.95,
+            "top_k": 64,
+            "min_p": 0.0
+          }
+        },
+        {
+          "id": "glimmer-gsq-iq3s-draft",
+          "name": "Muse Glimmer 1.5 30B GSQ-RCO IQ3_S + DFlash",
+          "input": ["text", "image"],
+          "contextWindow": 196608,
           "maxTokens": 32768,
           "reasoning": true,
           "thinkingLevelMap": {
