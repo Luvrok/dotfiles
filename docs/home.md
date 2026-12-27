@@ -60,9 +60,13 @@ keeps the `searxng` MCP server; pi uses the configured pi-web-access tools,
 which try the local SearXNG first. `mcp-searxng` reads blocked pages through
 the local FlareSolverr; the search engines themselves still go through the
 proxy. `anki` is the AnkiMCP addon's local HTTP server; Anki must be open.
-Both agents' global `AGENTS.md` require calling the `docs` MCP's
-`list_libraries` before web search and `search_docs` for a library it lists, so
-the live index (including hand-added libraries) is the source of truth; the
+Both agents' global `AGENTS.md` carry an early "Library docs — check first"
+section requiring the `docs` MCP's `list_libraries` as the first call on any
+library/tool/API task (before memory, code written from memory, context7 or
+web search) and `search_docs` for a library it lists, with call-context7-first
+advice explicitly overridden; the `docs` skill's description is a routing aid
+for the same check, the AGENTS section is the main trigger. The live index
+(including hand-added libraries) is the source of truth; the
 declarative list stays in `modules/nixos/docs-mcp/sources.nix`. The opencode
 config is a store file, read-only: edit
 `modules/home/programs/opencode/opencode.json` and the module, never the

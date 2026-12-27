@@ -117,7 +117,10 @@ Other shared modules:
   Wikidata and Wikipedia are removed (see Gotchas).
 - `docs-mcp` — docs index container, MCP on `127.0.0.1:6280`, embeddings from
   llama-swap, sources in `sources.nix`. Both agents' global rules require
-  `list_libraries` before web search, then `search_docs` for a listed library.
+  `list_libraries` as the first call on library tasks (before memory,
+  context7, web search or code written from memory), then `search_docs` for
+  a listed library; the server instructions in `default.nix` carry the same
+  priority.
   Read-only for agents; refreshed by hand from the bar. The server
   instructions carry the `descriptions` map from `sources.nix` (what each
   library holds) plus the tool semantics, so a client learns the names and

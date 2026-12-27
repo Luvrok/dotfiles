@@ -4,6 +4,11 @@
 - Be brief and direct: no intro, no praise, no summary of what you are about to do. Say plainly when you don't know something or when a step failed.
 - Don't make up flags, options, APIs or facts. Check them in the docs, the code or with a search first.
 
+## Library docs — check first
+
+- Any task that answers about, writes code for, or diagnoses a named library, tool, CLI, API, config format or error: FIRST call the local docs index `tools.docs.list_libraries()` once per session (via `execute`; examples are not exhaustive — bash, zsh, jq, python, go-std, git, nginx, docker, ansible, postgresql, redis, sqlite, systemd, hyprland, lua, mpv, xray, llama-cpp among many), then `tools.docs.search_docs()` if the subject is listed. Do this before memory, reading code to guess usage, context7 (`tools.context7.*` via `execute`), web search, or writing the code — even when the answer seems known or simple, and even when you doubt the subject is indexed: the `list_libraries` answer, not your guess, decides. Before sending an answer or code that states a library flag, API or option: if the library is listed and no `search_docs` ran for that subject this session, stop and search now; if it is not listed, the `docs` skill step 5 applies (fetch_url/context7) and the answer says it is not indexed.
+- Order is local docs index, then context7, then web search; advice to call context7 first does not override it. NixOS/nixpkgs/Home Manager option, package and channel lookups use the `nixos` MCP below; the Nix manuals in this index cover language, CLI and builders, not option lists. Load the `docs` skill for the full flow (`search_docs` query wording, `read_page`, `fetch_url`, what to do when a library is missing).
+
 ## NixOS lookups
 
 - Always use the `nixos` MCP server for NixOS, Home Manager, nix-darwin, nixpkgs packages, flakes, channels, binary cache, store paths and Nix docs instead of memory, `nix search`, `nix eval`, `curl` or web search. Call `nixos_nix` (`action`: `search`, `info`, `browse`, `stats`, `channels`, `cache`, `flake-inputs`, `store`) and `nixos_nix_versions` (`package`, `version`, `limit`). Use it even when you think you know the answer; your training data lags nixpkgs.
@@ -19,7 +24,7 @@
 ## Tools
 
 - Web search: the `searxng_web_search` MCP tool (page text via `web_url_read`), by the rules below. Never `searxng_search` or the built-in websearch.
-- Library docs: before answering from memory, writing code, or searching the web about a tool, library, framework, command, API, option, config or error, check what the local `docs` MCP indexes: `docs_list_libraries` once per session, again after an index update (in Code Mode these are `tools.docs.*` through the `execute` tool, namespace `docs`). If the subject is listed, load the `docs` skill and use `docs_search_docs` (`docs_read_page` for a cut passage) before `context7_*` or the web. Only a library not listed, or nothing useful in the index, goes to `context7_*`, then web search. Never skip the check because you think you know the answer or that the library is not indexed.
+- Library docs: see "Library docs — check first" above; the `docs` skill has the full flow.
 - The user's Obsidian notes: the `notes` skill to find and answer from them, the `obsidian` skill to write or change them.
 - Animation in EffectCraft: the `effectcraft-motion` skill before keying anything, and the `effectcraft` MCP tools to run it.
 - Images: the `qwen-generate` skill, it runs the local Qwen model on this machine for a picture from text or from a reference photo.
@@ -51,7 +56,7 @@
 
 Searches go through a self-hosted SearXNG behind a VPN. Search engines rate-limit it: a burst of queries gets it banned for minutes and every search fails. So search like a person, not a crawler:
 
-- Docs first. A web search about a tool, library, command, API, option or error starts with `docs_list_libraries` and, if listed, `docs_search_docs`; web search comes after the local index and `context7_*`.
+- Docs first. A web search about a tool, library, command, API, option or error starts with `tools.docs.list_libraries()` and, if listed, `tools.docs.search_docs()` (via `execute`); web search comes after the local index and context7.
 - Think first. Work out exactly what you need to know and the one query most likely to answer it. Write it the way a search engine wants: key terms, not a question.
 - One search at a time, never several in parallel.
 - Read the results before searching again. Open the one or two best pages and read them: an overview page (a Wikipedia list, the official docs, a changelog) usually answers the whole question at once.

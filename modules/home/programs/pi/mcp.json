@@ -8,7 +8,7 @@
     },
     "docs": {
       "url": "http://127.0.0.1:6280/mcp",
-      "description": "Search the local documentation index. Call list_libraries first to see what is indexed.",
+      "description": "Local documentation index — FIRST source for any library, tool, CLI, API, config or error question or code, before context7, web search or memory, even when the answer seems known: call mcp__docs__list_libraries once per session, then mcp__docs__search_docs if the subject is listed.",
       "exposure": "direct",
       "timeout": 120
     },
@@ -23,7 +23,7 @@
     },
     "context7": {
       "url": "https://mcp.context7.com/mcp",
-      "description": "Current library documentation online; resolve a library id, then query the docs.",
+      "description": "Only after the local docs index misses: current library documentation online; resolve a library id, then query the docs.",
       "exposure": "direct",
       "timeout": 30
     },

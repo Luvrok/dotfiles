@@ -3,8 +3,9 @@
 # entry is scraped again from scratch, a removed one leaves the index,
 # libraries added by hand stay — including the ones queued by hand in
 # /var/lib/docs-mcp-queue (queue.sh), whose done/ records are the provenance
-# until an entry lands here. `docs_list_libraries` returns the live names;
-# both agents' global rules require calling it before web search. the
+# until an entry lands here. `list_libraries` returns the live names;
+# both agents' global rules require calling it first on library tasks,
+# before memory, context7, web search or code written from memory. the
 # descriptions below are what the server instructions tell the agent each
 # library holds (default.nix asserts they cover exactly these names); they
 # are not part of an entry, so rewording one never rescrapes anything
@@ -193,7 +194,7 @@
     nginx = "nginx documentation (devdocs)";
     nix-dev = "nix.dev tutorials and guides";
     nix-manual = "Nix manual: language and CLI (no release notes)";
-    nixos-manual = "NixOS manual: options and modules only";
+    nixos-manual = "NixOS manual chapters (no options list; options go to the nixos MCP)";
     nixpkgs-manual = "nixpkgs manual: builders, fetchers, overrides";
     opencode = "OpenCode docs (English source, no translations)";
     openwrt = "OpenWrt wiki and source repos, chunked-reference pages only";
