@@ -152,16 +152,26 @@ x-gemma-filters: &gemma-filters
 
 # glimmer's template rejects anything outside low, medium, high and xhigh
 # with an exception, so no-think is the lowest level rather than off; pi
-# sends its own reasoning_effort per thinking level
+# sends its own reasoning_effort per thinking level. its template also
+# writes the server date into the system prompt (strftime_now in the gguf),
+# so the tokenised prefix changes at midnight and the kv cache is rebuilt;
+# an empty current_date suppresses the date line (null falls back to it).
+# the dotted setParams key adds it without touching pi's reasoning_effort,
+# and the aliases carry it in their own object because setParamsByID
+# replaces the whole chat_template_kwargs
 x-muse-filters: &muse-filters
   filters:
+    setParams:
+      chat_template_kwargs.current_date: ""
     setParamsByID:
       "${MODEL_ID}:no-think":
         chat_template_kwargs:
           reasoning_effort: "low"
+          current_date: ""
       "${MODEL_ID}:think":
         chat_template_kwargs:
           reasoning_effort: "high"
+          current_date: ""
 
 # sd-server flags like --cfg-scale and --steps are only request defaults
 x-sd: &sd
