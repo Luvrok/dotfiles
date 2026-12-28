@@ -110,7 +110,11 @@ Other shared modules:
 
 - `llama-swap` — local OpenAI-compatible gateway on `127.0.0.1:11434`, config
   validated at build time from `config.yaml`; models/aliases/contexts live
-  there. ROCm/Vulkan choice and the iGPU hiding are in `default.nix`.
+  there. ROCm/Vulkan choice and the iGPU hiding are in `default.nix`. It runs
+  as the desktop user (`username`) rather than a dynamic user so the
+  quickshell menu can read `drm-total-vram` from its llama-server `fdinfo`;
+  the filesystem/process hardening stays, but the service inherits the user's
+  supplementary groups, and its cache is `/var/cache/llama-swap-<user>`.
 - `llama-swap/searxng.nix` — SearXNG on `127.0.0.1:11433`, outgoing through
   xray `10808`; the agent web search tool. Google CSE is the main engine;
   Mwmbl, Mojeek and Seznam are enabled as fallbacks, while Brave, DuckDuckGo,
@@ -282,7 +286,11 @@ Host-specific pieces:
   `print_timing`). the bar shows the live rate while it decodes. the gpu line shows the edge temperature
   (`hwmon temp1_input`, polled with the vram in `Llama.qml`) next to the busy
   percent, colored blue/aqua/yellow/red in the gruvbox palette, red at
-  95 °C, five below the RX 7800 XT's `temp1_crit` of 100 °C.
+  95 °C, five below the RX 7800 XT's `temp1_crit` of 100 °C. the llama share
+  of the ram bar is `RssAnon + RssShmem` of the chat `llama-server` (mmap
+  page cache and the embed server excluded); its vram share is
+  `drm-total-vram` from the process fdinfo, the whole process with draft and
+  mmproj, not a baseline delta.
 - a vision model with `--mmproj` and `--no-mmproj-offload` encodes images
   on the cpu: text prefill on its target keeps the gpu busy, while the image
   chunk (anywhere in the prompt) leaves it idle and takes seconds to minutes

@@ -55,17 +55,11 @@ Singleton {
     property double vramTotal: 0
     property double ramUsed: 0
     property double ramTotal: 0
-    // llama's own share of them, bytes
+    // llama's own share of them, bytes: its anonymous rss (clean mmap pages
+    // are page cache, not ramUsed) and the process's drm-total-vram from
+    // fdinfo, which covers weights, draft, mmproj, context and compute
     property double llamaRam: 0
     property double llamaVram: 0
-    // vramUsed while no chat model was up: llamaVram is the delta over it.
-    // an approximation: desktop vram drift while the model is up is counted
-    property double vramBase: 0
-    // true once a sample was taken after /running confirmed no chat model:
-    // a sample before the first /running reply may already include a
-    // model that was up before quickshell started
-    property bool vramBaseValid: false
-    property bool runningKnown: false
     // the dgpu's busy percent, 0..100
     property int gpuBusy: 0
     // the dgpu's edge temperature in °C, hwmon temp1_input, 0 when unknown
@@ -135,11 +129,9 @@ Singleton {
         try {
             list = JSON.parse(text).running ?? [];
         } catch (e) {
-            runningKnown = false;
             reset();
             return;
         }
-        runningKnown = true;
         // local llama.cpp models only: sd-server has no tokens, --embeddings
         // is a different kind of work
         const chat = list.filter(m => (m.cmd ?? "").includes("llama-server") && !(m.cmd ?? "").includes("--embeddings"));
@@ -163,6 +155,8 @@ Singleton {
             lastPromptTps = 0;
             ctxUsed = 0;
             ctxSize = 0;
+            llamaRam = 0;
+            llamaVram = 0;
         }
         const wasLoading = loading;
         loading = active.state !== "ready";
@@ -262,27 +256,6 @@ Singleton {
             lastDecodeTps = parseFloat(m[1]);
     }
 
-    // the glimmer slots' totals at 192k from the llama-swap config
-    // (weights on the gpu + kv + compute + draft delta), used only
-    // when no valid baseline was captured: quickshell started while
-    // the model was already up
-    function estimateVram(m) {
-        const mib = 1048576;
-        if (m.includes("ora31-draft"))
-            return 13939 * mib;
-        if (m.includes("ora31"))
-            return 13049 * mib;
-        if (m.includes("iq3xxs-draft"))
-            return 13692 * mib;
-        if (m.includes("iq3s-draft"))
-            return 14462 * mib;
-        if (m.includes("iq3xxs"))
-            return 12802 * mib;
-        if (m.includes("iq3s"))
-            return 13572 * mib;
-        return 0;
-    }
-
     // the largest vram of the machine: the dgpu, not the igpu. the fourth
     // field is the edge temperature, millidegrees from hwmon temp1_input
     function parseVram(text) {
@@ -295,22 +268,17 @@ Singleton {
             gpuTemp = isNaN(t) ? 0 : Math.round(t);
             if (gpuTemp > 0)
                 gpuKnown = true;
-            if (model === "") {
-                vramBase = vramUsed;
-                llamaVram = 0;
-                if (runningKnown)
-                    vramBaseValid = true;
-            } else if (vramBaseValid) {
-                llamaVram = Math.max(0, vramUsed - vramBase);
-            } else {
-                llamaVram = estimateVram(model);
-            }
         }
     }
 
-    function parseLlamaRam(text) {
-        const b = parseFloat(text.trim());
-        llamaRam = isNaN(b) ? 0 : b;
+    function parseLlamaMem(text, gen) {
+        if (gen !== generation || model === "")
+            return;
+        const parts = text.trim().split(/\s+/);
+        const ram = parseFloat(parts[0]);
+        const vram = parseFloat(parts[1]);
+        llamaRam = isNaN(ram) ? 0 : ram;
+        llamaVram = isNaN(vram) ? 0 : vram;
     }
 
     function parseMeminfo(text) {
@@ -350,7 +318,6 @@ Singleton {
         }
         onExited: code => {
             if (code !== 0) {
-                root.runningKnown = false;
                 // llama-swap restarts: hide only after a few misses, not on
                 // one slow reply
                 if (++root.runFails >= 3)
@@ -397,7 +364,10 @@ Singleton {
         triggeredOnStart: true
         onTriggered: {
             vramProc.running = true;
-            llamaRamProc.running = true;
+            if (!llamaMemProc.running) {
+                llamaMemProc.gen = root.generation;
+                llamaMemProc.running = true;
+            }
             meminfo.reload();
         }
     }
@@ -420,22 +390,27 @@ Singleton {
         }
     }
 
-    // llama-server's own rss: the persistent embed server is a different job
-    // and is skipped, though it runs as the same comm; vanishing pids just
-    // read as empty
+    // llama-server's own memory: rss anon + shmem (VmRSS also counts clean
+    // mmap pages the kernel treats as available) and drm-total-vram from its
+    // fdinfo, the whole process including draft and mmproj. drm-memory-vram
+    // is not used: it includes purgeable cache. the persistent embed server
+    // is a different job and is skipped; vanishing pids and unreadable
+    // fdinfo just read as zero. llama-swap runs as the desktop user, the
+    // same uid.
     Process {
-        id: llamaRamProc
+        id: llamaMemProc
+        property int gen: 0
         command: [
             "sh",
             "-c",
-            "for p in /proc/[0-9]*; do [ \"$(cat \"$p/comm\" 2>/dev/null)\" = llama-server ] || continue; grep -qa -- --embeddings \"$p/cmdline\" 2>/dev/null && continue; awk '/^VmRSS:/ {print $2}' \"$p/status\" 2>/dev/null; done | awk '{s+=$1} END {printf \"%d\", s*1024}'"
+            "ram=0; vram=0; for p in /proc/[0-9]*; do [ \"$(cat \"$p/comm\" 2>/dev/null)\" = llama-server ] || continue; grep -qa -- --embeddings \"$p/cmdline\" 2>/dev/null && continue; r=$(awk '/^RssAnon:/ {a=$2} /^RssShmem:/ {b=$2} END {print (a+b)*1024}' \"$p/status\" 2>/dev/null); v=0; for f in \"$p\"/fdinfo/*; do x=$(awk '/^drm-total-vram:/ {s+=$2} END {print s*1024}' \"$f\" 2>/dev/null); v=$((v + ${x:-0})); done; ram=$((ram + ${r:-0})); vram=$((vram + v)); done; echo \"$ram $vram\""
         ]
         stdout: StdioCollector {
-            id: llamaRamOut
+            id: llamaMemOut
         }
         onExited: code => {
             if (code === 0)
-                root.parseLlamaRam(llamaRamOut.text);
+                root.parseLlamaMem(llamaMemOut.text, llamaMemProc.gen);
         }
     }
 

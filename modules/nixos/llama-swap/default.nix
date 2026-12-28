@@ -2,6 +2,7 @@
   pkgs,
   lib,
   config,
+  username,
   ...
 }:
 
@@ -63,6 +64,20 @@ in
         "render"
         "video"
       ];
+
+      # llama-server runs as the desktop user so the quickshell menu can
+      # read its /proc/<pid>/fdinfo (same uid): drm-total-vram is the exact
+      # vram of the whole process, draft and mmproj included. the systemd
+      # filesystem/process hardening stays, but the service now also gets
+      # the user's supplementary groups (wheel, kvm, ...), not just
+      # render/video as with a dynamic user: inherent to same-uid fdinfo.
+      DynamicUser = lib.mkForce false;
+      User = lib.mkForce username;
+      Group = lib.mkForce "users";
+      PrivateUsers = lib.mkForce false;
+      # the old dynamic user cache was a symlink into /var/cache/private,
+      # unreadable from the desktop user; a fixed path is owned by the user
+      CacheDirectory = lib.mkForce "llama-swap-${username}";
 
       MemoryDenyWriteExecute = lib.mkForce false;
       MemorySwapMax = "0";
