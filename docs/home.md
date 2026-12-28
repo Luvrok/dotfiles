@@ -70,8 +70,13 @@ for the same check, the AGENTS section is the main trigger. The live index
 declarative list stays in `modules/nixos/docs-mcp/sources.nix`. The opencode
 config is a store file, read-only: edit
 `modules/home/programs/opencode/opencode.json` and the module, never the
-installed copy. Its permission table denies reading `~/.ssh`, `~/.gnupg`, sops
-paths and `/run/secrets`; external paths are denied except the allow list
+installed copy. Its permission table gates secret paths (`~/.ssh`, `~/.gnupg`,
+sops paths, `/run/secrets`, `~/.password-store`, the repo `secrets/`) behind
+ask on read, edit and bash — in the bash tables the secret asks sit after the
+read-only-command allows and before the destructive denies, so a plain
+`cat ~/.ssh/...` asks while `rm -rf ~/.ssh/...` still denies; pi gates the
+same paths. External
+paths are denied except the allow list
 (`/tmp/opencode/**`, the desktop browser capture directory
 `/tmp/opencode-browser-client-*/**`, and `~/.cache/opencode/**` for browser
 exports). `pi` copies `settings.json`/`mcp.json` on every switch, so edit the
@@ -125,3 +130,16 @@ deny/ask bash rules, keeping `"*": "ask"` as the safer default.
   `gopass-import-secret-service`, then start `gopass-secret-service`. The
   flake patches gopass 1.17.4 to accept libsecret/GnuTLS's 129-byte DH public
   value.
+- opencode's bash rules glob-match the scanner-produced top-level command
+  string(s): a destructive command nested inside `bash -c ...`,
+  `python3 -c ...`, a command substitution or a redirect target is not a
+  separate top-level command, so the `rm`/`find` deny patterns do not match
+  it, and opencode bash defaults to allow, unlike pi's ask default. Accepted
+  limitation, noted 2026-12-28; secret-path asks sit before the destructive
+  denies so combined commands still deny. Revisit if a destructive nested
+  command ever slips through.
+- opencode's `grep`/`glob` tools are not path-gated: in the V2 permission
+  model the grep resource is the regex and the glob resource is the pattern,
+  not the search path, so the read/edit secret rules do not cover them. For
+  searches touching secret-adjacent paths use bash `rg` (ask-gated by the
+  bash patterns) instead of the grep tool.
