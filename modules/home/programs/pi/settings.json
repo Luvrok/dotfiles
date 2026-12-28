@@ -29,6 +29,8 @@
     "llama-swap/glimmer-ora31-vision",
     "llama-swap/glimmer-gsq-iq3xxs-draft",
     "llama-swap/glimmer-gsq-iq3s-draft",
+    "llama-swap/glimmer-uc-rco-draft",
+    "llama-swap/glimmer-uc-rco-vision",
     "llama-swap/gemma-26b",
     "llama-swap/gemma-12b",
     "llama-swap/gpt-oss"

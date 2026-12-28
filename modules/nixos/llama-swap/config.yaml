@@ -332,6 +332,45 @@ models:
       reasoning_efforts: [low, medium, high, xhigh]
     <<: *muse-filters
 
+  # AtomicChat uncensored RCO-10650M (10.65 GB file; gpu weights 9,723 MiB
+  # after the q2_k token embedding stays in system memory). the edit is in
+  # the language model only, so the shared q4_k_m projector works; the
+  # draft slot puts the projector on the cpu, like the other draft slots:
+  # weights ~9,723 + kv ~1,378 + compute ~354 + draft ~2,480 come to
+  # ~13,935 MiB. with the projector on the gpu the total would be ~15.5k
+  # MiB and would not fit whole.
+  #   hfget -d ~/Downloads \
+  #     AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF \
+  #     Muse-Glimmer-1.5-30B-Uncensored-RCO-10650M-IQ3_S_RCO.gguf
+  #   mv ~/Downloads/Muse-Glimmer-1.5-30B-Uncensored-RCO-10650M-IQ3_S_RCO.gguf \
+  #     /var/lib/models/muse-glimmer-1.5-30b/
+  "glimmer-uc-rco-draft":
+    description: "Muse Glimmer 1.5 30B dense, Uncensored RCO IQ3_S + DFlash draft, Vulkan, 192K. Coding and agents, vision on CPU."
+    cmd: |
+      ${muse-args}
+      -m ${models}/muse-glimmer-1.5-30b/Muse-Glimmer-1.5-30B-Uncensored-RCO-10650M-IQ3_S_RCO.gguf
+      -md ${models}/muse-glimmer-1.5-30b/dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf
+      --spec-type draft-dflash --spec-draft-n-max 4 -ngld 999
+      --ctx-size 196608
+    capabilities:
+      reasoning: true
+      reasoning_efforts: [low, medium, high, xhigh]
+    <<: *muse-filters
+
+  # the same uncensored RCO without the draft, mmproj on the gpu: weights
+  # ~9,723 + mmproj ~1,587 + kv ~1,378 + compute ~354 come to ~13,042
+  # MiB, so it fits whole at 192k.
+  "glimmer-uc-rco-vision":
+    description: "Muse Glimmer 1.5 30B dense, Uncensored RCO IQ3_S, Vulkan, 192K. Coding and agents, vision."
+    cmd: |
+      ${muse-mmproj-gpu-args}
+      -m ${models}/muse-glimmer-1.5-30b/Muse-Glimmer-1.5-30B-Uncensored-RCO-10650M-IQ3_S_RCO.gguf
+      --ctx-size 196608
+    capabilities:
+      reasoning: true
+      reasoning_efforts: [low, medium, high, xhigh]
+    <<: *muse-filters
+
   # qwen4: 35B total, 3B active, hybrid attention (10 of 40 layers keep kv),
   # so 131k in q4_0 is about 0.7 GiB, 0.88 with the mtp head. vulkan beats
   # rocm on this card (102 vs 66 t/s on qwen4-fast), and mtp drafts add about
@@ -641,6 +680,8 @@ routing:
             - glimmer-ora31-vision
             - glimmer-gsq-iq3xxs-draft
             - glimmer-gsq-iq3s-draft
+            - glimmer-uc-rco-draft
+            - glimmer-uc-rco-vision
             - gemma-26b
             - gemma-12b
             - jarvis
