@@ -616,11 +616,11 @@
         "zapret-flowseal": "zapret-flowseal"
       },
       "locked": {
-        "lastModified": 1796467136,
-        "narHash": "sha256-zbNlfkp6A+0yUnhQeGD5mOzPiCqEathiar5gfy8FKE8=",
+        "lastModified": 1798402380,
+        "narHash": "sha256-l63HOa2qtHJcw8mlhwbxJutrDj/YEIXhogxJLoeLpqE=",
         "owner": "kartavkun",
         "repo": "zapret-discord-youtube",
-        "rev": "b388ef00f2a74f7d25bc8b35b33f611727038472",
+        "rev": "20ed0ffc7a582a1bc6730e7aaf13699b4fae0155",
         "type": "github"
       },
       "original": {

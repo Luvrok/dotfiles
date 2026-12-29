@@ -308,3 +308,4 @@ Host-specific pieces:
 - `iwd` 3.12 removed `iwctl device ... set power on|off`; use
   `set-property Powered on|off`. The boot link unit and the wifi menu scripts
   depend on it.
+- zapret on barnard uses `general (ALT12)` with `youtubeWs = "ws-disorder"`: without the WS profile YouTube opens but video stalls on the home ISP; `ALT14` and the other built-in configs failed repeated direct playback; details in the vault note `zapret2-youtube-strategy-probe`.

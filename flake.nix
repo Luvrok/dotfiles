@@ -287,10 +287,12 @@
           {
             services.zapret-discord-youtube = {
               enable = true;
-              # ALT12 has no dedicated Googlevideo profile: Youtube keeps the
-              # zapret1 hostfakesplit with host=www.google.com.
+              # ALT12 alone opens YouTube but stalls video on the home ISP;
+              # ws-disorder adds the GooglevideoWS profile (wssize and
+              # multidisorder), verified with direct headless playback
+              # 2026-12-29. ALT14 passed once and then failed 3/3 runs.
               configName = "general (ALT12)";
-              youtubeWs = "disabled";
+              youtubeWs = "ws-disorder";
               ipv6 = false;
             };
           }
