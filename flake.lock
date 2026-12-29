@@ -165,10 +165,10 @@
         "rutracker-cf-proxy": "rutracker-cf-proxy"
       },
       "locked": {
-        "lastModified": 1797349069,
-        "narHash": "sha256-Wb4fwybvA0mDmshL1fq7p0sDLp+ihKZC2ejNgEf7t0Q=",
+        "lastModified": 1798537473,
+        "narHash": "sha256-+pN2pesbYMvNNQfzEw9Vhk64s2b9TWR6NGjItyjaXNY=",
         "ref": "refs/heads/main",
-        "rev": "ea7ac56455907d438592a5457696ca488bdad2ef",
+        "rev": "515702b077f07e9f6f0e4c0da33f2470028048d3",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/Luvrok/kodi"
