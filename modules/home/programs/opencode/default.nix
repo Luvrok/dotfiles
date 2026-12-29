@@ -152,6 +152,7 @@ in
     "opencode/skills/electron-app".source = ./skills/electron-app;
     "opencode/skills/web-diagrams".source = ./skills/web-diagrams;
     "opencode/skills/impeccable".source = ./skills/impeccable;
+    "opencode/skills/radarr-import".source = ./skills/radarr-import;
     "opencode/AGENTS.md".source = ./AGENTS.md;
     "opencode/commands".source = ./commands;
     # a notification when a permission rule says "ask"
