@@ -39,7 +39,7 @@
       },
       "models": {
         "inkling": {
-          "name": "Inkling 2 Mini",
+          "name": "Inkling Mini",
           "capabilities": {
             "tools": true,
             "input": ["text"],
@@ -51,7 +51,7 @@
           }
         },
         "inkling-uncensored": {
-          "name": "Inkling 2 Mini uncensored",
+          "name": "Inkling Mini UC",
           "capabilities": {
             "tools": true,
             "input": ["text"],
@@ -63,7 +63,7 @@
           }
         },
         "inkling-coding": {
-          "name": "Inkling 2 Mini coding",
+          "name": "Inkling Mini code",
           "capabilities": {
             "tools": true,
             "input": ["text"],
@@ -75,7 +75,7 @@
           }
         },
         "inkling-uncensored-coding": {
-          "name": "Inkling 2 Mini uncensored coding",
+          "name": "Inkling Mini UC code",
           "capabilities": {
             "tools": true,
             "input": ["text"],
@@ -87,7 +87,7 @@
           }
         },
         "qwen4": {
-          "name": "Qwen4 35B-A3B",
+          "name": "Qwen4 35B",
           "capabilities": {
             "tools": true,
             "input": ["text", "image"],
@@ -129,7 +129,7 @@
           ]
         },
         "qwen4-coding": {
-          "name": "Qwen4 35B-A3B coding",
+          "name": "Qwen4 35B code",
           "capabilities": {
             "tools": true,
             "input": ["text", "image"],
@@ -171,7 +171,7 @@
           ]
         },
         "qwen4-q4": {
-          "name": "Qwen4 35B-A3B quality",
+          "name": "Qwen4 35B Q4",
           "capabilities": {
             "tools": true,
             "input": ["text", "image"],
@@ -213,7 +213,7 @@
           ]
         },
         "qwen4-uncensored": {
-          "name": "Qwen4 35B-A3B uncensored quality",
+          "name": "Qwen4 35B UC Q4",
           "capabilities": {
             "tools": true,
             "input": ["text", "image"],
@@ -255,7 +255,7 @@
           ]
         },
         "qwen4-fast": {
-          "name": "Qwen4 35B-A3B fast",
+          "name": "Qwen4 35B fast",
           "capabilities": {
             "tools": true,
             "input": ["text", "image"],
@@ -297,7 +297,7 @@
           ]
         },
         "gemma-26b": {
-          "name": "Gemma 4 26B-A4B",
+          "name": "Gemma 26B",
           "capabilities": {
             "tools": true,
             "input": ["text"],
@@ -309,7 +309,7 @@
           }
         },
         "gemma-12b": {
-          "name": "Gemma 4 12B",
+          "name": "Gemma 12B",
           "capabilities": {
             "tools": true,
             "input": ["text"],
@@ -321,7 +321,7 @@
           }
         },
         "gpt-oss": {
-          "name": "gpt-oss 20B",
+          "name": "GPT-OSS 20B",
           "capabilities": {
             "tools": true,
             "input": ["text"],
@@ -333,7 +333,7 @@
           }
         },
         "glimmer-gsq-iq3xxs-vision": {
-          "name": "Muse Glimmer 1.5 30B GSQ-RCO IQ3_XXS Vision",
+          "name": "Glimmer GSQ XXS vis",
           "capabilities": {
             "tools": true,
             "input": ["text", "image"],
@@ -355,7 +355,7 @@
           ]
         },
         "glimmer-gsq-iq3s-vision": {
-          "name": "Muse Glimmer 1.5 30B GSQ-RCO IQ3_S Vision",
+          "name": "Glimmer GSQ S vis",
           "capabilities": {
             "tools": true,
             "input": ["text", "image"],
@@ -377,7 +377,7 @@
           ]
         },
         "glimmer-ora31-draft": {
-          "name": "Muse Glimmer 1.5 30B Ora 3.1bpw + DFlash",
+          "name": "Glimmer Ora3.1 draft",
           "capabilities": {
             "tools": true,
             "input": ["text", "image"],
@@ -399,7 +399,7 @@
           ]
         },
         "glimmer-ora31-vision": {
-          "name": "Muse Glimmer 1.5 30B Ora 3.1bpw Vision",
+          "name": "Glimmer Ora3.1 vis",
           "capabilities": {
             "tools": true,
             "input": ["text", "image"],
@@ -421,7 +421,7 @@
           ]
         },
         "glimmer-gsq-iq3xxs-draft": {
-          "name": "Muse Glimmer 1.5 30B GSQ-RCO IQ3_XXS + DFlash",
+          "name": "Glimmer GSQ XXS draft",
           "capabilities": {
             "tools": true,
             "input": ["text", "image"],
@@ -443,7 +443,7 @@
           ]
         },
         "glimmer-gsq-iq3s-draft": {
-          "name": "Muse Glimmer 1.5 30B GSQ-RCO IQ3_S + DFlash",
+          "name": "Glimmer GSQ S draft",
           "capabilities": {
             "tools": true,
             "input": ["text", "image"],
@@ -465,7 +465,7 @@
           ]
         },
         "glimmer-uc-rco-draft": {
-          "name": "Muse Glimmer 1.5 30B Uncensored RCO IQ3_S + DFlash",
+          "name": "Glimmer UC draft",
           "capabilities": {
             "tools": true,
             "input": ["text", "image"],
@@ -487,7 +487,7 @@
           ]
         },
         "glimmer-uc-rco-vision": {
-          "name": "Muse Glimmer 1.5 30B Uncensored RCO IQ3_S Vision",
+          "name": "Glimmer UC vis",
           "capabilities": {
             "tools": true,
             "input": ["text", "image"],
